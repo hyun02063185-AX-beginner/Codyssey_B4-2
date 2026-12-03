@@ -1,11 +1,61 @@
-# RESUME — B4-2 / M1.1 앱 배치 및 프로세스 관제 구축
+# RESUME — B4-2 / M1.1 앱 배치 및 프로세스 관제 구축 (WIP 체크포인트)
+
+> **2026-12-03 21:40 KST WIP 중단.** Owner가 컴퓨터를 종료해야 해서 작업을 멈췄다. M1.1은 **미완료**다. Codex 검토 판정은 **REVISE 유지**이고, 아래 [체크포인트](#체크포인트-2026-12-03-wip-중단)부터 이어서 작업한다.
 
 - 확인일 2026-12-03 · [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · [운영 표준 v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e)
 - 작업 등급 L2 · **LEAD_AGENT Claude Code** · **REVIEW_AGENT Codex** (읽기 전용) · 대상 Machine `b4-2-lab`
 - Repo / Branch / Base — `hyun02063185-AX-beginner/Codyssey_B4-2` / `feature/b42-app-monitoring` / `4e4895e` (M0.2 병합). HEAD·push는 아래 [커밋·push](#커밋push-및-다음-작업)
-- 단계 M1.1 · **START_GATE = PARTIAL** (공식 원문 전문 보관 미해결, 변화 없음) · Mission Core **0/9 PASS** (항목 1 `미검증`) · 이후 게이트 미진행
+- 단계 M1.1 **(WIP, 미완료)** · **START_GATE = PARTIAL** (공식 원문 전문 보관 미해결, 변화 없음) · Mission Core **0/9 PASS** (항목 1 `미검증`) · 이후 게이트 미진행
 - 실행 환경 macOS 15.7.7 x86_64 · OrbStack 2.2.1 · `b4-2-lab` Ubuntu 24.04.5 LTS x86_64 (bash 5.2.21, Python 3.12.3, CLK_TCK 100, CPU 6) · Herdr 0.9.5 · Claude Code 2.1.335 · Codex CLI 0.173.0. 사용 토큰 미측정.
 - 이전 단계 기록: [M0.2 RESUME](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/4e4895ef9487a31ba238ed7dbb14caa1f46369d3/docs/mission/RESUME.md) (OrbStack 진단, 파일 전달, Owner·Agent 실측 비교)
+
+## 체크포인트 (2026-12-03 WIP 중단)
+
+### 커밋 구성 (`feature/b42-app-monitoring`)
+
+| 커밋 | 내용 | 검증 상태 |
+| --- | --- | --- |
+| `4e2cc57` | B4-1 `monitor.sh` 원본 그대로 가져오기 | B4-1 blob `cacec63`과 동일 |
+| `cd4518b` | M1.1 도구·스크립트·문서. **`b4-2-lab`에 배포되어 자체 시험 78/78을 통과한 버전** | 합성 프로세스 시험 통과. Codex 1차 검토 REVISE 미반영 |
+| WIP 커밋 (이 RESUME를 포함한 커밋) | Codex 지적 5·6번을 `bin/monitor.sh`에 반영한 코드와 이 체크포인트 | **미시험·미배포**. `bash -n`만 통과. PASS 아님 |
+
+### 완료
+
+- `b4-2-lab` 앱 배치와 권한, `agent-runner` 계정, `/etc/default/agent-app`, 키(잠정값) 구성. 정적 사전 검증 OK. 제공 앱은 실행하지 않았다.
+- 관제 도구 3종과 재구성 스크립트, 합성 시험 도구, 설계 문서, 실습 안내 작성. 배포본(`cd4518b`) 기준 자체 시험 78/78, 실습 안내 1–4절을 실제로 실행해 확인, 재구성 반복·충돌 거부 시험.
+
+### 미완료
+
+| Codex 지적 | 상태 | 남은 작업 |
+| --- | --- | --- |
+| 1 RESUME·Notion 상태 | 미반영 | Notion 카드에는 아직 "M0.2 병합 대기"로 표시되어 있다. **STOP/확인 필요**(Notion 수정은 이 작업 범위 밖). RESUME HEAD는 이 체크포인트로 갱신 |
+| 2 승인 장치 우회 | 미반영 | 승인 없이 실행할 수 있는 명령을 `/opt/agent-lab/tests/` 합성 도구로 제한하고, 승인하면 제공 앱만 허용한다. `B42_*` 경로 재정의를 없앤다(검증기·관제기·env 경로 고정) |
+| 3 종료 처리 | 미반영 | 계획: Python 감독기(`bin/supervise.py`)로 실행과 대기를 옮긴다. fork 전 신호 처리기 설치, 자식은 별도 프로세스 그룹, 직접 setgid/setuid/no_new_privs 후 exec, CLOEXEC 파이프로 exec 성공 확인, pidfd로 신호 전달(PID 재사용 방지), `wait4`로 exit/signal 정확 구분과 `ru_maxrss`. `exit(143)`과 SIGTERM, `exit(137)`과 OOM SIGKILL을 구분하는 것이 OOM 분석에 필요 |
+| 4 관측 실패 처리 | 미반영 | 앱 시작 전에 `--interval`을 검증한다. 관측기 대기 시간을 간격+5초로 늘린다. 관측 실패와 앱 종료 상태를 따로 기록한다 |
+| 5 표본 신원 재확인, 스레드 키 | **코드 반영, 미시험** | 값을 모두 읽은 뒤 시작 tick을 다시 확인하고 행을 쓴다. 스레드 CPU 이력 키는 TID+스레드 시작 tick |
+| 6 시간·CSV | **코드 반영, 미시험** | `elapsed_s`·표본 일정·보조 CPU 분모에 `/proc/uptime`(단조) 사용, `CLOCK_ADJUST` 이벤트, comm·wchan 제어문자 정리, noclobber 배타 생성, 쓰기 오류 시 종료 코드 2. `--interval`은 소수 둘째 자리까지 |
+| 7 배치 대상·재실행 | 미반영 | `b4-2-lab`만 허용하고 게스트 hostname을 확인한다. 바이너리·키·env 대상 링크와 충돌을 변경 전에 검사한다. 백업 이름에 PID를 넣는다. `apt-get update` 실패 시 중단한다 |
+| 8 최소 권한·사전 검증 | 미반영 | 키 root:실행그룹 0640 강제, 기존 `agent-runner`의 셸·추가 그룹 확인, 실행마다 `--set` 3개 필수(env 파일 값으로 대체 금지), 오류 메시지의 값 정리 |
+| 9 저장소·기록 보호 | 미반영 | ZIP·키의 실제 경로(`realpath`)로 저장소 밖인지 검사한다. `.gitignore`에 `proc.csv`·`threads.csv`·`events.log`·`run.txt`·`preflight.txt`·`experiments/`·`selftest/`·`watch-*/`를 추가하고 실습 안내 문구를 고친다. 앱 로그 사본의 `chmod a+rX`(권한 확대)를 없앤다 |
+| 10 문서·시험 | 미반영 | `health`를 일반 사용자가 실행하면 로그를 쓸 수 없다(sudo 또는 `MONITOR_LOG_FILE`)는 점을 명시한다. PID 재사용 검증 범위를 "시작 시 tick 불일치 거부"로 좁힌다. 종료 시각 설명을 고친다. 시험의 `! grep` 계열은 종료 코드 1만 통과하게 한다 |
+
+Codex 중단 시 요약(원문 취지): "REVISE 유지. 5·6번은 반영되었다고 보고됐으나 검토·시험 미완료. 재개 시 실제 HEAD·작업 트리와 WIP 기록을 대조한 뒤 5·6번 변경을 정적으로 확인하고, 승인 범위에서 합성 프로세스 회귀 시험을 할 것."
+
+### 재개 순서 (다른 Mac 포함)
+
+1. `git fetch && git switch feature/b42-app-monitoring && git log --oneline -4`로 HEAD가 이 WIP 커밋인지 확인한다.
+2. 제공 ZIP을 다시 받고, 저장소 밖에 키 파일(한 줄, 0600)을 만든다. 값은 Owner 결정 1의 잠정값이고, 이 문서에는 적지 않는다.
+3. `b4-2-lab` 상태를 확인한다(`orbctl list`). 새 Mac에서 Machine이 없으면 `scripts/setup-lab.sh --zip … --key-file … --create-machine`을 실행한다(이 경로는 아직 시험하지 않았다). 이 Mac의 기존 Machine이면 그대로 둔다.
+4. **주의:** 지금 `scripts/setup-lab.sh`를 다시 실행하면 미시험 WIP `monitor.sh`가 게스트에 배포된다(기존 파일은 `/var/backups/agent-app/`에 백업된다). 시험된 버전이 필요하면 `git show cd4518b:bin/monitor.sh`를 쓴다.
+5. 미완료 표 2→3→4→7→8→9→10 순서로 반영한다. 5·6번 코드를 정적으로 검토한다. `tests/monitor-selftest.sh`에 새 경우(자발적 `exit 143`과 SIGTERM 구분, SIGKILL 단계 상승, exec 실패, 허용 목록 밖 명령 거부)를 추가하고 전체 회귀 시험을 한다.
+6. Codex 재검토 → PASS 후 커밋·push → GPT 검토 → Owner 승인. `main` 병합은 그 뒤에 한다.
+
+### 중단 시점 상태 (실측)
+
+- 게스트에 실행 중인 합성·관제·앱 프로세스 없음, tcp/15034 비어 있음, `/tmp/b42-*` 없음, `/var/lib/agent-lab/experiments` 비어 있음.
+- 게스트 배포본: `check-env.sh`·`run-agent.sh`·`fake-agent.py`·`monitor-selftest.sh`는 `cd4518b`와 같다. `monitor.sh`는 `cd4518b` 버전(sha256 `1dc5fdf6…`)이고, WIP 버전(`22037928…`)은 배포하지 않았다.
+- 시험 기록 `/var/lib/agent-lab/selftest/`(게스트 안, Git 밖)는 남겨 두었다. 도구 갱신 백업은 `/var/backups/agent-app/`에 있다.
+- 호스트: 키 파일은 저장소 밖 0700 디렉터리에 있다. Herdr의 Codex 검토 pane은 검토를 중단한 idle 상태다.
 
 ## 범위
 
@@ -15,6 +65,21 @@
 | 게스트 변경 (`b4-2-lab`만) | 사용자·그룹 `agent-runner` 생성, `/opt/agent-app` 구조와 바이너리·키·도구 배치, `/etc/default/agent-app`, `/var/log/agent-app`, `/var/lib/agent-lab`, `/opt/agent-lab/tests`, 도구 갱신 시 백업 `/var/backups/agent-app/` |
 | 보호 | B4-1 저장소·Machine 변경 없음(`--machine b4-lab` 거부 확인). 다른 Machine, 호스트 설정, OrbStack 버전, 포트 포워딩 변경 없음 |
 | 저장소 밖 | 제공 ZIP(다운로드 폴더), 키 파일(호스트 사용자 홈 아래 저장소 밖 0700 디렉터리, 0600) |
+
+## Linux 내부 변경 목록과 재구성 (`b4-2-lab`만)
+
+| 변경 | 내용 | 다시 만드는 방법 |
+| --- | --- | --- |
+| 패키지 | `psmisc`, `file` (M0.2 설치, 재구성 스크립트가 없을 때만 설치) | `scripts/setup-lab.sh` |
+| 계정 | 시스템 사용자·그룹 `agent-runner` (uid 999, 홈 `/var/lib/agent-runner`, 셸 `/usr/sbin/nologin`, sudo 그룹 아님) | 〃 (없을 때만 생성, 있으면 수정하지 않음) |
+| 앱 디렉터리 | `/opt/agent-app`(root 0755), `bin/`(root 0755), `upload_files/`(agent-runner 0750), `api_keys/`(root:agent-runner 0750) | 〃 |
+| 바이너리 | `/opt/agent-app/agent-leak-app` = 제공 `agent-leak-app-x86` (root:agent-runner 0750, sha256 `7e0a19cf…`) | 〃 (ZIP에서 다시 추출, 해시 대조) |
+| 키 | `/opt/agent-app/api_keys/secret.key` (root:agent-runner 0640, 잠정값) | 〃 `--key-file` (저장소 밖 파일) |
+| 환경 파일 | `/etc/default/agent-app` (root 0644) = `config/agent-app.env.example` | 〃 (다르면 유지하고 `.b42-new`로 저장) |
+| 로그 | `/var/log/agent-app` (agent-runner 0755) | 〃 |
+| 도구 | `/opt/agent-app/bin/{monitor,run-agent,check-env}.sh`, `/opt/agent-lab/tests/{fake-agent.py,monitor-selftest.sh}` (root 0755) | 〃 (다르면 백업 후 교체) |
+| 기록 | `/var/lib/agent-lab/experiments`(비어 있음), `/var/lib/agent-lab/selftest/`(시험 기록), `/var/backups/agent-app/`(도구 백업) | 실험·시험 실행 시 생성 |
+| 하지 않음 | B4-1 계정·그룹·ACL·SSH·UFW·cron·logrotate, 포트 포워딩, 다른 Machine 변경, 제공 앱 실행 | — |
 
 ## Owner 결정 (2026-12-03, M1.1 진행 중)
 
@@ -81,10 +146,11 @@ OrbStack 2.2.1 주의: `orbctl run`은 `--` 구분자를 받지 않는다. `orbc
 
 | 차수 | 검토자 | 판정 | 내용 |
 | --- | --- | --- | --- |
-| M1.1-1 | Codex (읽기 전용) | 대기 | 커밋 전 작업 트리 검토 |
+| M1.1-1 | Codex `b42-m11-reviewer` (새 Herdr pane, `-s read-only -a never`) | **REVISE** | 10건(위 체크포인트 표). 정적 검토이며 게스트는 재측정하지 않았다 |
+| M1.1-중단 | 같은 세션 | REVISE 유지 | Owner 종료 요청으로 검토를 중단하고 상태 요약을 받았다. 5·6번 반영분은 미검토 |
 
 ## 커밋·push 및 다음 작업
 
 - 시작 시 `origin/main` = `4e4895e`(M0.2 PR #1 병합)를 확인하고 `feature/b42-app-monitoring`를 만들었다.
-- 커밋 SHA는 push 후 `git ls-remote`로 확인해 완료 보고에 적는다. `main` 병합은 GPT 검토와 Owner 승인 뒤에 한다.
+- 커밋: `4e2cc57`(B4-1 원본), `cd4518b`(시험된 상태), 그리고 이 문서를 포함한 WIP 커밋. WIP 커밋 SHA는 자기 자신 안에 적을 수 없으므로 push 후 `git ls-remote`로 확인한다. `main` 병합은 하지 않았다.
 - 다음: GPT 검토 → Owner 승인 → **M1.2 제공 앱 첫 실행**. 키 검사, 15034 바인딩, 부팅 로그, 실행 계정을 확인한다(`run-agent.sh --approved-app-run`). 그다음 실험값 설계와 OOM/CPU/Deadlock Before/After 실험으로 넘어간다.
