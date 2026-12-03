@@ -1,20 +1,20 @@
 # RESUME — B4-2 / M0 저장소 초기 구성
 
 - Updated: 2026-12-03
-- Repo / Branch / Base SHA / HEAD: `hyun02063185-AX-beginner/Codyssey_B4-2` / `main` / 없음(빈 저장소에서 시작) / 아래 "커밋·push 상태"
+- Repo / Branch / Base SHA / HEAD: `hyun02063185-AX-beginner/Codyssey_B4-2` / `main` / 없음(빈 저장소에서 시작) / 초기 문서 `266d1e7` 다음의 RESUME 갱신 커밋 — 최신은 `git log -1`
 - Notion mission card / standard version: https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b / v1.3 (2026-12-02)
 - Phase / Gate: **M0** · START_GATE = **PARTIAL** · FEATURE/STORY/VISUAL_DESIGN/CONTENT/VISUAL_QA/RELEASE = 미진행
 - Environment (2026-12-03 확인): macOS 15.7.7 x86_64 · shell `/bin/zsh` 5.9 · Herdr 0.9.5 (TUI 안에서 실행) · OrbStack 2.2.1 (VM 미시작) · 호스트 sudo 불가 · pane PATH 조정 없음
   - Lead: Claude Code 2.1.335, 모델 Opus 5.5, 추론 수준 미확인, 샌드박스 설정 미확인, 데몬 모드 해당 없음
   - Reviewer: Codex CLI 0.173.0, 모델 GPT-6.2-Sol, 시작 인자 `-s read-only -a on-request -c model_reasoning_effort=medium` (검토 중 화면에 "Model changed to gpt-6.2-sol high" 표시), `--no-daemon` 지정 안 함(실제 데몬 모드 미확인), hook 신뢰 안 함(Owner 선택)
-- Changed files: `README.md`, `AGENTS.md`, `.gitignore`, `docs/mission/START.md`, `docs/mission/RESUME.md`, `docs/mission/evidence.md` (모두 신규)
+- Changed files (초기 커밋 `266d1e7`): `README.md`, `AGENTS.md`, `.gitignore`, `docs/mission/START.md`, `docs/mission/RESUME.md`, `docs/mission/evidence.md` (모두 신규)
 - Protected: 제공 ZIP·바이너리(저장소 밖), B4-1 저장소, B4-1 Machine `b4-lab`·`b4-recovery-test`
 
 ## 확인된 사실 (2026-12-03)
 
 | 항목 | 결과 |
 | --- | --- |
-| 원격 저장소 | 공개, 기본 브랜치 `main`, 작업 전 커밋 없음(`git ls-remote` 결과 비어 있음) → 작업 지시에 따라 초기 문서 커밋을 `main`에 생성할 예정(아래 "커밋·push 상태") |
+| 원격 저장소 | 공개, 기본 브랜치 `main`, 작업 전 커밋 없음(`git ls-remote` 결과 비어 있음) → 작업 지시에 따라 초기 문서 커밋을 `main`에 생성(아래 "커밋·push 상태") |
 | 공식 요구사항 | Notion 카드에 Mission Core 9항목·보너스·완료 기준. 전문의 영구 보관 위치 없음 |
 | 제공 ZIP | 교육장 Mac 로컬에만 있음. SHA-256과 내용 목록은 [START.md](START.md#제공-자료) |
 | B4-1 | 원격 `main` `7657111`. 이 Mac에 로컬 clone 없음, Machine 존재 여부 미확인. **아무것도 변경하지 않음** |
@@ -73,8 +73,9 @@
 
 ## 커밋·push 상태
 
-- 이 파일을 쓴 시점: 로컬·원격 모두 커밋 없음(HEAD 없음), push 전.
-- 초기 문서 커밋을 `main`에 만들고 push한 뒤, 그 SHA와 push 결과를 다음 커밋에서 이 절에 기록한다(커밋 안에 자기 SHA를 적을 수 없음).
+- 초기 문서 커밋: `266d1e7ee442afa5a6af6edc3deb4f9df181517e` (문서 6개). `git push -u origin main` 성공, `git ls-remote origin`에서 `refs/heads/main` = `266d1e7` 확인 (2026-12-03).
+- 이 절은 다음 커밋(RESUME 갱신)에서 기록했다. 커밋 안에 자기 SHA를 적을 수 없기 때문이다. 이 갱신 커밋도 `main`에 push한다.
+- 작성자 정보: 이 PC에 git 사용자 설정이 없어, B4-1 공개 커밋과 같은 작성자 이름과 GitHub noreply 메일을 이 커밋에만 지정했다(전역 설정 변경 없음).
 - 병합·PR·공개: 해당 없음(빈 저장소의 첫 커밋). GitHub Pages 미설정.
 
 ## 검토 기록
