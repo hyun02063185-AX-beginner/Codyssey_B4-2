@@ -1,7 +1,12 @@
 #!/bin/bash
-# monitor.sh - B4-1 health check (Bash only).
+# monitor.sh - B4-2 monitoring (Bash only). Based on Codyssey_B4-1@7657111 bin/monitor.sh.
 # Deploy path: $AGENT_HOME/bin/monitor.sh   (/opt/agent-app/bin/monitor.sh)
 #
+# Two modes:
+#   monitor.sh [health]   B4-1 system health check, unchanged behaviour (sections A-D below).
+#   monitor.sh watch ...  B4-2 per-process continuous observation to CSV (section W). See --help.
+#
+# ---- health mode (B4-1) ----
 # Checks: Agent process, TCP LISTEN, UFW state, CPU/MEM/DISK.
 # Output: detailed checks on stdout; $AGENT_LOG_DIR/monitor.log (written by this script itself;
 #         override path: MONITOR_LOG_FILE) gets ONE official record per run:
@@ -20,7 +25,7 @@
 # Config is loaded explicitly from /etc/default/agent-app (override: MONITOR_ENV_FILE).
 # It never relies on login-shell files. Warning thresholds are the official B4-1 values:
 # CPU > 20%, MEM > 10%, DISK_USED > 80% (strictly greater: a value exactly equal to the threshold is OK).
-# Deploy owner/mode: agent-dev:agent-core 0750 (cron runs it as agent-admin via the agent-core group).
+# B4-2 deploy owner/mode: root:root 0755 (no B4-1 accounts/groups; any user may run it, only root may change it).
 
 set -u
 export LC_ALL=C PATH=/usr/sbin:/usr/bin:/sbin:/bin
@@ -103,6 +108,266 @@ is_uint()  { [[ "${1:-}" =~ ^[0-9]+$ ]]; }
 is_pct()   { [[ "${1:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]] && awk -v v="$1" 'BEGIN{exit !(v>=0 && v<=100)}'; }
 is_pos()   { [[ "${1:-}" =~ ^[0-9]+(\.[0-9]+)?$ ]] && awk -v v="$1" 'BEGIN{exit !(v>0 && v<=10)}'; }
 gt()       { awk -v a="$1" -v b="$2" 'BEGIN{exit !(a>b)}'; }
+
+# ======================================================================= W. Process watch (B4-2)
+# `monitor.sh watch ...` observes ONE process continuously for the B4-2 fault experiments.
+# It is separate from the health check: it never writes monitor.log and does not use the
+# health-check exit codes. Output (one directory per run, never overwritten):
+#   proc.csv     one row per sample: process + system values on the same time axis
+#   threads.csv  one row per thread per sample (TID, state, CPU, wchan)
+#   events.log   watch start/end, target identity, PID reuse, disappearance time, errors
+# CPU basis (two different numbers, never mixed):
+#   proc_cpu_pct = 100 * d(utime+stime of the target, all threads) / (CLK_TCK * d(wall seconds))
+#                  100 = one CPU core fully busy; can exceed 100 when several threads run.
+#   sys_cpu_pct  = 100 * (dTotal - dIdle) / dTotal of the aggregate 'cpu' line in /proc/stat
+#                  100 = every CPU of the machine busy (same formula as the health check, D below).
+#   threads.csv cpu_pct = proc_cpu_pct formula for one TID. First sample of a PID/TID has no delta (empty).
+# rss_kib = VmRSS of /proc/PID/status (resident memory seen by the kernel, KiB). It is NOT assumed to
+# equal any memory figure the application reports itself (e.g. an internal MemoryGuard value).
+# Disappearance: the true end lies between the last sample that saw the process (last_seen) and the
+# first sample that did not (first_missing). The exit code is collected by the run wrapper, not here.
+
+W_EXIT_OK=0; W_EXIT_TARGET=1; W_EXIT_USAGE=2
+watch_usage() {
+  cat <<'EOF'
+usage: monitor.sh [health]                      B4-1 health check (default; writes monitor.log)
+       monitor.sh watch (--pid PID | --exe PATH) [options]
+  --pid PID          target process ID
+  --start-ticks N    expected start time of PID (field 22 of /proc/PID/stat); refuse if it differs
+  --exe PATH         find the single process whose executable (or argv[0]) is exactly PATH
+  --wait-start SEC   with --exe: wait up to SEC seconds for the process to appear (default 0)
+  --out DIR          output directory (created; must not already hold watch files)
+                     default: ./watch-<YYYYmmddTHHMMSS>-<pid>
+  --interval SEC     sampling interval 0.2-60, up to 3 decimals (default 1)
+  --duration SEC     stop after SEC seconds, 0 = until the process ends (default 0)
+  --port N           TCP port checked for LISTEN (default $AGENT_PORT or 15034)
+  --no-threads       do not write threads.csv rows
+exit: 0 watch finished (target ended / duration / interrupted)  1 target not found, ambiguous or
+      PID reused at start  2 usage or output error
+EOF
+}
+w_err() { printf 'monitor.sh watch: ERROR %s\n' "$*" >&2; }
+w_now() { # -> W_EPOCH_US W_EPOCH_MS W_TS (local ISO-8601, ms, UTC offset); no fork
+  local r=$EPOCHREALTIME s us
+  s=${r%.*}; us=${r#*.}
+  W_EPOCH_US=$(( s*1000000 + 10#$us )); W_EPOCH_MS=$(( W_EPOCH_US/1000 ))
+  printf -v W_TS '%(%Y-%m-%dT%H:%M:%S)T.%03d%(%z)T' "$s" $(( 10#$us/1000 )) "$s"
+}
+w_event() { # event line -> events.log and stdout
+  w_now; local line="$W_TS $W_EPOCH_MS $*"
+  printf '%s\n' "$line" >&"$W_EFD"; printf '%s\n' "$line"
+}
+w_pct2() { # numerator denominator -> REPLY = num/den with 2 decimals ("" when den<=0)
+  if (( $2 <= 0 )); then REPLY=""; return; fi
+  local x=$(( ($1*100 + $2/2) / $2 )); (( x < 0 )) && x=0
+  printf -v REPLY '%d.%02d' $(( x/100 )) $(( x%100 ))
+}
+w_read_stat() { # /proc/.../stat -> W_ST_STATE W_ST_TICKS W_ST_START ; 1 if unreadable
+  local s rest; local -a f
+  { s=$(<"$1"); } 2>/dev/null || return 1
+  [ -n "$s" ] || return 1
+  rest=${s##*) }; read -r -a f <<<"$rest"
+  W_ST_STATE=${f[0]}; W_ST_TICKS=$(( f[11] + f[12] )); W_ST_START=${f[19]}
+}
+w_read_status() { # -> W_RSS W_VSZ W_THR W_VCS W_NVCS (KiB / counts; empty if absent)
+  W_RSS=""; W_VSZ=""; W_THR=""; W_VCS=""; W_NVCS=""
+  local k v rest
+  { while read -r k v rest; do
+      case $k in VmRSS:) W_RSS=$v;; VmSize:) W_VSZ=$v;; Threads:) W_THR=$v;;
+        voluntary_ctxt_switches:) W_VCS=$v;; nonvoluntary_ctxt_switches:) W_NVCS=$v;; esac
+    done <"$1"; } 2>/dev/null
+}
+w_read_mem() { # -> W_MT W_MA W_ST W_SF (KiB)
+  W_MT=""; W_MA=""; W_SWT=""; W_SWF=""
+  local k v rest
+  while read -r k v rest; do
+    case $k in MemTotal:) W_MT=$v;; MemAvailable:) W_MA=$v;; SwapTotal:) W_SWT=$v;; SwapFree:) W_SWF=$v;; esac
+  done </proc/meminfo
+}
+w_read_sys() { # -> W_SYS_T W_SYS_I (aggregate cpu line, same fields as the health check)
+  local c u n s i w q sq st rest
+  read -r c u n s i w q sq st rest </proc/stat
+  W_SYS_T=$(( u+n+s+i+w+q+sq+st )); W_SYS_I=$(( i+w ))
+}
+w_listen() { # -> W_LISTEN yes|no|error, W_OWNER yes|no|unknown|na (owner hidden from non-root)
+  local out
+  if ! out=$(ss -H -ltnp "sport = :$W_PORT" 2>/dev/null); then W_LISTEN=error; W_OWNER=na; return; fi
+  if [ -z "$out" ]; then W_LISTEN=no; W_OWNER=na; return; fi
+  W_LISTEN=yes
+  case $out in *"pid=$W_PID,"*) W_OWNER=yes;; *pid=*) W_OWNER=no;; *) W_OWNER=unknown;; esac
+}
+w_threads() { # one threads.csv row per TID of the target
+  local d tid s rest comm wch ticks pct; local -a f
+  for d in /proc/"$W_PID"/task/[0-9]*; do
+    tid=${d##*/}
+    { s=$(<"$d/stat"); } 2>/dev/null || continue
+    comm=${s#*(}; comm=${comm%) *}; comm=${comm//[,\"]/_}
+    rest=${s##*) }; read -r -a f <<<"$rest"
+    ticks=$(( f[11] + f[12] ))
+    { wch=$(<"$d/wchan"); } 2>/dev/null || wch=""
+    [ "$wch" = 0 ] && wch=""
+    pct=""
+    if [ -n "${W_TPREV[$tid]:-}" ] && (( W_DUS > 0 )); then
+      w_pct2 $(( (ticks - W_TPREV[$tid]) * 100000000 )) $(( W_CLK * W_DUS )); pct=$REPLY
+    fi
+    W_TPREV[$tid]=$ticks
+    printf '%s,%s,%s,%s,%s,%s,%s,%s\n' "$W_TS" "$W_EPOCH_MS" "$W_PID" "$tid" "$comm" "${f[0]}" "$pct" "$wch" >&"$W_TFD"
+  done
+}
+w_find_exe() { # -> W_FOUND (space separated PIDs) and W_FOUND_BASIS
+  local p e a0 want="$1"; W_FOUND=""; W_FOUND_BASIS=""
+  for p in /proc/[0-9]*; do
+    p=${p##*/}; [ "$p" = "$$" ] && continue
+    if e=$(readlink "/proc/$p/exe" 2>/dev/null); then
+      [ "$e" = "$want" ] && { W_FOUND="$W_FOUND $p"; W_FOUND_BASIS="$W_FOUND_BASIS exe"; }
+    else  # exe link of another user's process is not readable without root: fall back to argv[0]
+      a0=""; { IFS= read -r -d '' a0 <"/proc/$p/cmdline"; } 2>/dev/null
+      [ -n "$a0" ] && [ "$a0" = "$want" ] && { W_FOUND="$W_FOUND $p"; W_FOUND_BASIS="$W_FOUND_BASIS argv0"; }
+    fi
+  done
+  W_FOUND=${W_FOUND# }; W_FOUND_BASIS=${W_FOUND_BASIS# }
+}
+w_sleep_until() { # absolute epoch microseconds; interruptible by the trap
+  local now rem; now=${EPOCHREALTIME/./}; rem=$(( $1 - 10#$now ))
+  (( rem > 0 )) || return 0
+  sleep "$(printf '%d.%06d' $(( rem/1000000 )) $(( rem%1000000 )))" & W_SLEEP=$!
+  wait "$W_SLEEP" 2>/dev/null; W_SLEEP=""
+}
+
+watch_main() {
+  local W_EXE="" W_TICKS="" W_OUT="" W_INTERVAL=1 W_DURATION=0 W_THREADS=1 W_WAIT=0 a
+  W_PID=""; W_PORT="${AGENT_PORT:-15034}"
+  while [ $# -gt 0 ]; do
+    a=$1
+    case $a in
+      --pid|--start-ticks|--exe|--wait-start|--out|--interval|--duration|--port)
+        [ $# -ge 2 ] || { w_err "$a needs a value"; return $W_EXIT_USAGE; }
+        case $a in
+          --pid) W_PID=$2;; --start-ticks) W_TICKS=$2;; --exe) W_EXE=$2;; --wait-start) W_WAIT=$2;;
+          --out) W_OUT=$2;; --interval) W_INTERVAL=$2;; --duration) W_DURATION=$2;; --port) W_PORT=$2;;
+        esac; shift 2;;
+      --no-threads) W_THREADS=0; shift;;
+      -h|--help) watch_usage; return 0;;
+      *) w_err "unknown argument: $a"; watch_usage >&2; return $W_EXIT_USAGE;;
+    esac
+  done
+  # ---- validate
+  if [ -n "$W_PID" ] && [ -n "$W_EXE" ]; then w_err "use either --pid or --exe, not both"; return $W_EXIT_USAGE; fi
+  if [ -z "$W_PID" ] && [ -z "$W_EXE" ]; then w_err "--pid or --exe is required"; watch_usage >&2; return $W_EXIT_USAGE; fi
+  if [ -n "$W_PID" ] && ! [[ $W_PID =~ ^[1-9][0-9]{0,9}$ ]]; then w_err "--pid must be a positive integer: '$W_PID'"; return $W_EXIT_USAGE; fi
+  if [ -n "$W_TICKS" ] && ! [[ $W_TICKS =~ ^[0-9]{1,20}$ ]]; then w_err "--start-ticks must be an integer: '$W_TICKS'"; return $W_EXIT_USAGE; fi
+  if [ -n "$W_TICKS" ] && [ -z "$W_PID" ]; then w_err "--start-ticks needs --pid"; return $W_EXIT_USAGE; fi
+  if [ -n "$W_EXE" ] && [[ $W_EXE != /* ]]; then w_err "--exe must be an absolute path: '$W_EXE'"; return $W_EXIT_USAGE; fi
+  [[ $W_WAIT =~ ^[0-9]{1,3}$ ]] && (( 10#$W_WAIT <= 600 )) || { w_err "--wait-start must be 0-600: '$W_WAIT'"; return $W_EXIT_USAGE; }
+  [[ $W_DURATION =~ ^[0-9]{1,5}$ ]] && (( 10#$W_DURATION <= 86400 )) || { w_err "--duration must be 0-86400: '$W_DURATION'"; return $W_EXIT_USAGE; }
+  is_uint "$W_PORT" && (( 10#$W_PORT >= 1 && 10#$W_PORT <= 65535 )) || { w_err "--port must be 1-65535: '$W_PORT'"; return $W_EXIT_USAGE; }
+  if ! [[ $W_INTERVAL =~ ^([0-9]{1,2})(\.([0-9]{1,3}))?$ ]]; then w_err "--interval must be 0.2-60 (max 3 decimals): '$W_INTERVAL'"; return $W_EXIT_USAGE; fi
+  local frac=${BASH_REMATCH[3]}000; local W_IUS=$(( 10#${BASH_REMATCH[1]}*1000000 + 10#${frac:0:3}*1000 ))
+  (( W_IUS >= 200000 && W_IUS <= 60000000 )) || { w_err "--interval must be 0.2-60: '$W_INTERVAL'"; return $W_EXIT_USAGE; }
+  local W_CLK; W_CLK=$(getconf CLK_TCK 2>/dev/null) && is_uint "$W_CLK" && (( W_CLK > 0 )) || { w_err "cannot read CLK_TCK"; return $W_EXIT_USAGE; }
+
+  # ---- resolve target (before creating any output, so a bad target leaves nothing behind)
+  local basis="pid" deadline
+  if [ -n "$W_EXE" ]; then
+    deadline=$(( ${EPOCHREALTIME%.*} + 10#$W_WAIT ))
+    while :; do
+      w_find_exe "$W_EXE"
+      [ -n "$W_FOUND" ] && break
+      (( ${EPOCHREALTIME%.*} >= deadline )) && break
+      sleep 0.2
+    done
+    case $W_FOUND in
+      "") w_err "no process runs $W_EXE"; return $W_EXIT_TARGET;;
+      *" "*) w_err "ambiguous: several processes run $W_EXE (pids: $W_FOUND); use --pid"; return $W_EXIT_TARGET;;
+    esac
+    W_PID=$W_FOUND; basis="exe-match:$W_FOUND_BASIS"
+  fi
+  if ! w_read_stat "/proc/$W_PID/stat"; then w_err "PID $W_PID does not exist"; return $W_EXIT_TARGET; fi
+  local start_ticks=$W_ST_START
+  if [ -n "$W_TICKS" ] && [ "$W_TICKS" != "$start_ticks" ]; then
+    w_err "PID $W_PID start ticks $start_ticks != expected $W_TICKS: PID was reused by another process"; return $W_EXIT_TARGET
+  fi
+  local btime k v; while read -r k v; do [ "$k" = btime ] && { btime=$v; break; }; done </proc/stat
+  local start_s=$(( btime + start_ticks / W_CLK )) start_cs=$(( (start_ticks % W_CLK) * 100 / W_CLK )) start_iso
+  printf -v start_iso '%(%Y-%m-%dT%H:%M:%S)T.%02d%(%z)T' "$start_s" "$start_cs" "$start_s"
+  local exe_now; exe_now=$(readlink "/proc/$W_PID/exe" 2>/dev/null) || exe_now="(not readable as uid $EUID)"
+
+  # ---- output directory (one per run; never overwrite)
+  umask 022
+  if [ -z "$W_OUT" ]; then printf -v W_OUT 'watch-%(%Y%m%dT%H%M%S)T-%s' -1 "$W_PID"; fi
+  if [ -L "$W_OUT" ]; then w_err "refusing symlink output path: $W_OUT"; return $W_EXIT_USAGE; fi
+  mkdir -p -- "$W_OUT" 2>/dev/null || { w_err "cannot create output dir: $W_OUT"; return $W_EXIT_USAGE; }
+  local fn; for fn in proc.csv threads.csv events.log; do
+    [ -e "$W_OUT/$fn" ] && { w_err "$W_OUT/$fn already exists; use a new --out directory"; return $W_EXIT_USAGE; }
+  done
+  exec {W_PFD}>"$W_OUT/proc.csv" {W_TFD}>"$W_OUT/threads.csv" {W_EFD}>"$W_OUT/events.log" \
+    || { w_err "cannot write in $W_OUT"; return $W_EXIT_USAGE; }
+  printf '%s\n' 'ts,epoch_ms,elapsed_s,pid,start_time,state,proc_cpu_pct,sys_cpu_pct,ncpu,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,mem_total_kib,mem_avail_kib,swap_total_kib,swap_free_kib,port,listen,listen_owner' >&"$W_PFD"
+  printf '%s\n' 'ts,epoch_ms,pid,tid,comm,state,cpu_pct,wchan' >&"$W_TFD"
+
+  local ncpu; ncpu=$(getconf _NPROCESSORS_ONLN 2>/dev/null) || ncpu=""
+  w_event "WATCH_START pid=$W_PID start_ticks=$start_ticks start_time=$start_iso identified_by=$basis exe=$exe_now" \
+          "interval_s=$W_INTERVAL duration_s=$W_DURATION port=$W_PORT clk_tck=$W_CLK ncpu=$ncpu uid=$EUID out=$W_OUT"
+
+  # ---- sampling loop
+  local -A W_TPREV=()
+  local W_STOP="" W_SLEEP="" reason="" samples=0 zombie=0
+  local p_ticks="" p_us="" s_t="" s_i="" t0_us="" next_us W_DUS last_seen_ts="" last_seen_ms=""
+  trap 'W_STOP=signal; [ -n "$W_SLEEP" ] && kill "$W_SLEEP" 2>/dev/null' INT TERM
+  next_us=${EPOCHREALTIME/./}; next_us=$(( 10#$next_us ))
+  while :; do
+    w_now
+    [ -z "$t0_us" ] && t0_us=$W_EPOCH_US
+    if ! w_read_stat "/proc/$W_PID/stat"; then
+      reason=target_gone
+      w_event "TARGET_GONE pid=$W_PID last_seen=${last_seen_ts:-none} last_seen_ms=${last_seen_ms:-none} first_missing=$W_TS first_missing_ms=$W_EPOCH_MS"
+      break
+    fi
+    if [ "$W_ST_START" != "$start_ticks" ]; then
+      reason=pid_reused
+      w_event "PID_REUSED pid=$W_PID start_ticks=$W_ST_START expected=$start_ticks last_seen=${last_seen_ts:-none} first_missing=$W_TS (original process is gone; new process not sampled)"
+      break
+    fi
+    w_read_status "/proc/$W_PID/status"; w_read_mem; w_read_sys; w_listen
+    W_DUS=0; local pcpu="" scpu=""
+    if [ -n "$p_us" ]; then
+      W_DUS=$(( W_EPOCH_US - p_us ))
+      w_pct2 $(( (W_ST_TICKS - p_ticks) * 100000000 )) $(( W_CLK * W_DUS )); pcpu=$REPLY
+      w_pct2 $(( (W_SYS_T - s_t - (W_SYS_I - s_i)) * 100 )) $(( W_SYS_T - s_t )); scpu=$REPLY
+    fi
+    local el=$(( W_EPOCH_US - t0_us )); printf -v el '%d.%03d' $(( el/1000000 )) $(( el%1000000/1000 ))
+    printf '%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n' \
+      "$W_TS" "$W_EPOCH_MS" "$el" "$W_PID" "$start_iso" "$W_ST_STATE" "$pcpu" "$scpu" "$ncpu" \
+      "$W_RSS" "$W_VSZ" "$W_THR" "$W_VCS" "$W_NVCS" "$W_MT" "$W_MA" "$W_SWT" "$W_SWF" \
+      "$W_PORT" "$W_LISTEN" "$W_OWNER" >&"$W_PFD"
+    (( W_THREADS )) && w_threads
+    samples=$(( samples + 1 ))
+    p_ticks=$W_ST_TICKS; p_us=$W_EPOCH_US; s_t=$W_SYS_T; s_i=$W_SYS_I
+    last_seen_ts=$W_TS; last_seen_ms=$W_EPOCH_MS
+    if [ "$W_ST_STATE" = Z ] && (( ! zombie )); then
+      zombie=1; w_event "TARGET_EXITED pid=$W_PID state=Z (exited, not yet reaped by its parent) at=$W_TS"
+      reason=target_exited_zombie; break
+    fi
+    if (( 10#$W_DURATION > 0 && W_EPOCH_US - t0_us >= 10#$W_DURATION * 1000000 )); then reason=duration_reached; break; fi
+    [ -n "$W_STOP" ] && { reason=interrupted; break; }
+    next_us=$(( next_us + W_IUS ))
+    local now=${EPOCHREALTIME/./}; (( next_us < 10#$now )) && next_us=$(( 10#$now ))   # never burst to catch up
+    w_sleep_until "$next_us"
+    [ -n "$W_STOP" ] && { reason=interrupted; break; }
+  done
+  trap - INT TERM
+  w_event "WATCH_END pid=$W_PID reason=$reason samples=$samples"
+  exec {W_PFD}>&- {W_TFD}>&- {W_EFD}>&-
+  return $W_EXIT_OK
+}
+
+# ---------------------------------------------------------------- mode dispatch
+case "${1:-}" in
+  watch) shift; watch_main "$@"; exit $?;;
+  ""|health) [ $# -gt 0 ] && shift; [ $# -eq 0 ] || { printf 'monitor.sh: health takes no arguments\n' >&2; watch_usage >&2; exit 2; };;
+  -h|--help|help) watch_usage; exit 0;;
+  *) printf 'monitor.sh: unknown mode: %s\n' "$1" >&2; watch_usage >&2; exit 2;;
+esac
 
 # ---------------------------------------------------------------- tools
 for t in ss pgrep df awk date sleep; do

@@ -6,9 +6,10 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M0 시작·사전 확인** (미션 실습 미시작) |
-| START_GATE | **PARTIAL** — 근거는 [START.md](docs/mission/START.md#start_gate) |
-| 장애 재현·리포트 | 미착수. M1은 GPT 검토와 Owner 단계 전환 승인 뒤 시작 |
+| 단계 | **M1.1 앱 배치·프로세스 관제 구축** — 제공 앱은 아직 실행하지 않음 |
+| START_GATE | **PARTIAL** — 실습 환경 PASS, 공식 원문 전문 보관 미해결. 근거는 [START.md](docs/mission/START.md#start_gate) |
+| 실습 환경 | `b4-2-lab`(Ubuntu 24.04.5, x86_64)에 앱 배치 구조·실행 계정·환경변수·키(잠정값) 구성, 관제 도구 자체 시험 78/78 통과 (합성 프로세스) |
+| 장애 재현·리포트 | 미착수. 제공 앱 실행은 다음 승인 단계 |
 | 최신 재개 정보 | [docs/mission/RESUME.md](docs/mission/RESUME.md) |
 
 ## 관리 자료
@@ -20,18 +21,32 @@
 | 시작 정보 | [docs/mission/START.md](docs/mission/START.md) | 공식 요구사항 출처, 안전 제약, 시작 게이트 |
 | 재개 기록 | [docs/mission/RESUME.md](docs/mission/RESUME.md) | 현재 상태, 검증 결과, 다음 작업 |
 | 증빙 색인 | [docs/mission/evidence.md](docs/mission/evidence.md) | 공식 요구사항별 증빙 위치 |
+| 관제 설계 | [docs/monitoring.md](docs/monitoring.md) | 배치 구조, CSV 형식, CPU·RSS 기준, 종료 감지 |
+| 실습 안내 | [docs/lab-guide.md](docs/lab-guide.md) | 학습자가 직접 실행해 보는 순서 |
 | 에이전트 규칙 | [AGENTS.md](AGENTS.md) | 작업 전 읽을 순서와 권한 |
 | 선행 미션 | [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) | Linux 실습 환경과 `monitor.sh` 원본 |
 
-## 실행 진입점
+## 저장소 구성
 
-아직 실행할 프로그램이나 스크립트가 없습니다. 작업을 이어받는 사람과 에이전트는 다음 순서로 시작합니다.
+| 경로 | 내용 |
+| --- | --- |
+| `bin/monitor.sh` | B4-1 Health Check(기본 모드) + B4-2 프로세스 연속 관측(`watch`) |
+| `bin/run-agent.sh` | 실험 실행 래퍼: 사전 검증, 실행 계정 전환, 관측 동시 시작, 종료 코드 기록 |
+| `bin/check-env.sh` | 환경변수·경로·권한·포트 사전 검증 |
+| `config/agent-app.env.example` | 게스트 `/etc/default/agent-app` 원본 (비밀값 없음) |
+| `scripts/setup-lab.sh`, `scripts/guest-setup.sh` | 새 Mac에서 재구성 (반복 실행 안전) |
+| `tests/` | 합성 테스트 프로세스와 관제 도구 자체 시험 |
+| `docs/` | 미션 문서, 관제 설계, 실습 안내, 도구 시험 기록 |
+
+## 실행 진입점
 
 ```sh
 git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2.git
 cd Codyssey_B4-2
 git status -sb && git log --oneline -5
-# 이어서 AGENTS.md → docs/mission/START.md → docs/mission/RESUME.md 순서로 읽는다
+# AGENTS.md → docs/mission/START.md → docs/mission/RESUME.md 순서로 읽는다
+scripts/setup-lab.sh --zip <제공 ZIP 경로> --key-file <저장소 밖 키 파일>   # 환경 재구성
+# 이후 docs/lab-guide.md
 ```
 
-제공 ZIP과 바이너리는 이 저장소에 없고 앞으로도 올리지 않습니다. 받는 방법과 확인 해시는 [START.md](docs/mission/START.md#제공-자료)에 있습니다.
+제공 ZIP, 바이너리, `secret.key`는 이 저장소에 없고 앞으로도 올리지 않습니다. 받는 방법과 확인 해시는 [START.md](docs/mission/START.md#제공-자료)에 있습니다.

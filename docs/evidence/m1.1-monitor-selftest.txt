@@ -1,0 +1,84 @@
+# B4-2 M1.1 monitoring tool self-test - SYNTHETIC processes only (tests/fake-agent.py, a renamed sleep).
+# NOT evidence for the agent-leak-app fault experiments. Machine b4-2-lab, run as root via sudo.
+# Command: orbctl run -m b4-2-lab sudo -n bash /opt/agent-lab/tests/monitor-selftest.sh
+
+# selftest 2026-12-03T21:27:03+09:00  records /var/lib/agent-lab/selftest/20261203T212703
+ok 1 - watch without target -> usage error (exit 2)
+ok 2 - watch --pid abc -> usage error (exit 2)
+ok 3 - watch --pid and --exe together -> usage error (exit 2)
+ok 4 - watch --interval 0.1 -> usage error (exit 2)
+ok 5 - watch unknown option -> usage error (exit 2)
+ok 6 - health with extra argument -> usage error (exit 2)
+ok 7 - unknown mode -> usage error (exit 2)
+ok 8 - watch non-existent PID 4194297 -> target error (exit 1)
+ok 9 - no output dir left for the non-existent PID
+ok 10 - watch --exe with no such process -> target error (exit 1)
+ok 11 - --exe matching 2 processes -> ambiguous, refused (exit 1)
+ok 12 - --exe single match -> watched (exit 0)
+ok 13 - --exe identified the right PID (5964)
+ok 14 - --start-ticks mismatch (PID reuse) -> refused (exit 1)
+ok 15 - no output dir left after PID reuse refusal
+ok 16 - existing output dir is not overwritten (exit 2)
+ok 17 - non-root watch of another user's process (until it ends) (exit 0)
+ok 18 - non-root identification fell back to argv[0]
+ok 19 - non-root sees no socket owner (listen_owner na/unknown, never yes)
+ok 20 - non-root watch detected the end (TARGET_GONE)
+ok 21 - MEMORY_LIMIT=600 -> preflight refused (exit 65)
+ok 22 - preflight message names MEMORY_LIMIT range
+ok 23 - CPU_MAX_OCCUPY=9, MULTI_THREAD_ENABLE=yes -> preflight refused (exit 65)
+ok 24 - both value errors reported
+ok 25 - experiment values missing -> preflight refused (exit 65)
+ok 26 - no experiment dir created by refused runs
+ok 27 - relative command path -> usage error (exit 64)
+ok 28 - bad --name -> usage error (exit 64)
+ok 29 - provided app without --approved-app-run -> refused (exit 66)
+ok 30 - provided app was not started (no process)
+ok 31 - app log dir unchanged by the refused run
+ok 32 - no experiment dir for the refused app run
+ok 33 - wrapper returns the command's exit code (exit 3)
+ok 34 - experiment dir has proc.csv threads.csv events.log run.txt
+ok 35 - run.txt exit_kind=exit exit_code=3 stop_reason=self
+ok 36 - all proc.csv rows are the recorded PID 6441 (>= 10 rows)
+ok 37 - command ran as agent-runner (uid 999) with the validated env
+ok 38 - proc_cpu_pct reached >= 80 during the CPU phase (max 101.23; 100 = one core)
+ok 39 - sys_cpu_pct stays on the whole-machine scale (max 17.28 <= 100, ncpu 6)
+ok 40 - rss_kib rose by >= 90000 KiB during the 96 MiB phase (10012 -> 111552)
+ok 41 - threads column shows the extra waiting threads (max 4 >= 4)
+ok 42 - threads.csv recorded >= 4 distinct TIDs (4)
+ok 43 - threads.csv has per-thread state and cpu_pct
+ok 44 - threads.csv wchan collected (top:      24 futex_wait;     22 hrtimer_nanosleep)
+ok 45 - LISTEN on 15034 seen with owner=target (root watcher)
+ok 46 - LISTEN=no recorded before/after the listener existed is never 'error'
+ok 47 - events.log: WATCH_START, TARGET_GONE|TARGET_EXITED, WATCH_END
+ok 48 - epoch_ms strictly increasing in proc.csv (violations 0)
+ok 49 - median sample interval 500 ms for --interval 0.5 (400-700)
+ok 50 - disappearance window last_seen <= first_missing (1796300844351 .. 1796300844850), wrapper end 1796300844522 inside window+1s
+ok 51 - port 15034 free after the run
+ok 52 - --max-runtime 2 stops the command (128+15) (exit 143)
+ok 53 - run.txt signal=TERM stop_reason=max_runtime
+ok 54 - duration about 2 s (2006 ms)
+ok 55 - Ctrl-C (SIGINT) on the wrapper -> command stopped by SIGTERM (exit 143)
+ok 56 - run.txt stop_reason=operator_SIGINT
+ok 57 - watcher saw the end after the operator stop
+ok 58 - AGENT_PORT=15035 -> error (exit 1)
+ok 59 -   message names the official port
+ok 60 - AGENT_HOME missing -> error (exit 1)
+ok 61 - malformed line (export) -> error (exit 1)
+ok 62 - group/other-writable env file -> error (exit 1)
+ok 63 - MEMORY_LIMIT=abc -> error (exit 1)
+ok 64 - MEMORY_LIMIT=050 (leading zero) -> error (exit 1)
+ok 65 - boundary values 50/100/false -> OK (exit 0)
+ok 66 - boundary values 512/10/true -> OK (exit 0)
+ok 67 - --as nobody (no access to key/upload/log) -> error (exit 1)
+ok 68 -   nobody cannot read secret.key
+ok 69 - --set of a non-experiment key -> usage error (exit 2)
+ok 70 - non-root check-env: key dir not accessible -> warning, not a false error (exit 0)
+ok 71 -   non-root check-env reports the key as not inspectable
+ok 72 - check-env output never contains the key content
+ok 73 - health check without the app -> UNHEALTHY (exit 1)
+ok 74 - health record keeps the official one-line format
+ok 75 - health check did not touch /var/log/agent-app/monitor.log
+ok 76 - no synthetic test process left
+ok 77 - temporary dir removed
+ok 78 - port 15034 free
+# result: 78 checks, 0 failed. records: /var/lib/agent-lab/selftest/20261203T212703
