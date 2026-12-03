@@ -12,7 +12,7 @@
 
 | 자료 | 상태 |
 | --- | --- |
-| 공식 요구사항 전문 | 2026-12-03 Owner가 채팅에 제공. **영구 보관 위치 미확인** — 이 저장소와 Notion 카드 어디에도 전문이 없다 |
+| 공식 요구사항 전문 | 2026-12-03 Owner가 채팅에 제공한 것으로 기록되어 있다. M0.2에서 저장소와 Notion 카드를 다시 확인했으며 **전문의 영구 보관 위치는 미확인**이다 |
 | 공식 요구사항 목록 | Notion 미션 카드의 "Mission Core — 공식 요구사항" 9항목, 보너스 1항목, 완료 기준. Owner가 전문에서 옮긴 요약이며 전문과 글자 단위로 대조하지 못했다 |
 | 제공 프로그램 | `agent-app-leak.zip` (아래 [제공 자료](#제공-자료)) |
 
@@ -35,20 +35,21 @@ ZIP과 바이너리는 **저장소에 올리지 않는다**(`.gitignore`로 차�
 | `agent-leak-app-x86` | 6,502,016 | `7e0a19cfa80ece6b547a5008273661f0d4d71e526e96b51e0d0f341dd1bb3e40` | ELF 64-bit x86-64, Linux, stripped |
 | `agent-leak-app-arm64` | 6,261,928 | `2edd8eb1b6ae40ac611afe880b864f0399ff0977bfd72d9d0fd98aa41ca6d1ff` | ELF 64-bit ARM aarch64, Linux, stripped |
 
-확인 방법은 `unzip -l`, `shasum -a 256`, `file`뿐이다. 실행·디컴파일·문자열 추출은 하지 않았다. 두 파일 모두 Linux 실행 파일이라 macOS에서 직접 실행할 수 없고, Linux 환경이 필요하다. 교육장 Mac은 x86_64이므로 `agent-leak-app-x86`이 대상이 될 것으로 보이며, M1에서 실제 Linux 환경의 아키텍처로 확정한다.
+M0.2에서 로컬 ZIP과 두 바이너리의 크기·SHA-256·ELF 아키텍처가 표와 일치했다. ZIP의 Unix 모드에는 두 바이너리 모두 실행 비트가 있다. Intel 호스트의 `b4-2-lab` 후보는 `agent-leak-app-x86`이다. 게스트의 `uname -m`으로 대상 파일을 확정하고, 전송 후 게스트 해시·실행 권한·ELF 인터프리터 경로를 확인한다. M0.2 재개에서 ZIP 내부 엔트리 해시까지 다시 일치함을 확인했다. 게스트 `b4-2-lab`(x86_64)에 x86-64 ELF 인터프리터가 있고 HOME 마운트는 `noexec`가 아니다. 게스트 배치는 M0.2 범위 밖이라 하지 않았다.
 
 ## 개발 환경·복구
 
 | 항목 | 2026-12-03 실제 확인 결과 |
 | --- | --- |
-| 호스트 | 교육장 Mac, macOS 15.7.7 (24G720), Intel Core i5-8600 (x86_64), 메모리 32 GiB |
-| 호스트 sudo | 불가 (`sudo -n true` → 비밀번호 필요) |
-| Git·GitHub | Git 2.53.0, `gh` HTTPS 로그인 정상, 원격 쓰기 권한 있음 |
-| OrbStack | 2.2.1 설치됨. 이 Mac에서는 처음 실행되는 상태였고, VM 시작이 시간 초과로 실패해 **Linux Machine 목록은 미확인** |
-| B4-1 환경 | 이 Mac에 B4-1 로컬 clone 없음. B4-1 Machine(`b4-lab`) 존재 여부는 **미확인**(OrbStack VM 미시작; 조사 전 `~/.orbstack` 데이터 폴더가 없어 초기화된 것으로 보이나 확정 아님). 원본은 [Codyssey_B4-1](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1) `main` `7657111` |
-| `monitor.sh` | 원본 [B4-1 `bin/monitor.sh`](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/bin/monitor.sh). 배포 위치는 B4-1 Machine 안의 `/opt/agent-app/bin/monitor.sh` ([B4-1 인수인계 §5](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/docs/b4-2-environment-handoff.md)) |
+| 호스트 | 교육장 Mac, macOS 15.7.7 (24G720), x86_64. M0 기록 기준 Intel Core i5-8600, 메모리 32 GiB |
+| 호스트 sudo | 교육장 제약으로 사용 불가. `b4-2-lab` 내부 passwordless sudo는 확인 |
+| Git·GitHub | 작업 시작 시 로컬 작업 브랜치와 원격 `main` HEAD `9ab2704` 확인. M0.2 재개 세션에서 `git fetch origin` 성공 |
+| OrbStack | 2.2.1 (`2020100`). [Owner] 일반 호스트 터미널에서 정상 작동. [Agent] Claude Code 세션에서 `orbctl status` `Running`, `orbctl list` 정상. Codex 샌드박스 셸에서는 `Stopped`로 보인다. 업데이트하지 않음. 이 Mac의 2.2.1에서 `orbctl push`·`pull`은 실패했다. 파일 전달은 표준 입출력(왕복)과 `/mnt/mac`(호스트→게스트)으로 한다 |
+| B4-1 환경 | 보호 대상 `b4-lab`, `b4-recovery-test`는 이 Mac의 `orbctl list`에 없다 (다른 PC 존재 여부는 판단하지 않음). 접근·변경하지 않았다. B4-1 원본 `7657111` 읽기 전용 열람. [B4-1 환경 인수인계](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/docs/b4-2-environment-handoff.md) |
+| `b4-2-lab` | **PASS**. Owner가 생성. Ubuntu 24.04.5 LTS, x86_64(amd64), `running`, 일반 사용자, 내부 passwordless sudo, 메모리 15 GiB·Swap 16 GiB·디스크 373 GiB. `ps`·`top`·`ss` 기본 포함, `pstree`(`psmisc`)·`file`은 M0.2에서 설치. LISTEN 소켓 없음. Owner와 에이전트의 실측 비교는 [RESUME.md](RESUME.md#orbstacklinux-확인-결과) |
+| `monitor.sh` | B4-1 원본을 Health Check로 재사용 가능. B4-2 장애 관측에는 PID별 CPU·RSS·스레드와 종료 시점을 수집하는 작업이 필요하다. [RESUME.md의 분석](RESUME.md#monitorsh-재사용-검토) |
 
-**격리 환경 (M1 전 확인 필요):** B4-1 인수인계 문서는 `b4-lab`을 지우거나 초기화하지 말고, B4-2 장애 실험은 새 Machine이나 복제 환경에서 하라고 정했다. B4-1의 `scripts/bootstrap-orbstack.sh --machine <이름>`으로 같은 구성을 새 Machine에 만들 수 있다고 문서화되어 있지만, 이 Mac에서는 OrbStack VM이 아직 시작되지 않아 **가능 여부는 미확인**이다. B4-1 Agent도 TCP 15034를 쓰므로, 같은 Machine에서 두 미션을 함께 실행하지 않는다.
+**실습 환경 복구:** Owner가 승인한 전용 Machine 이름은 `b4-2-lab`이다. 정상적인 호스트 터미널에서 Machine 목록을 확인한 뒤 대상이 없으면 이 이름으로만 생성한다. 게스트 명령은 항상 `-m b4-2-lab`으로 대상을 명시한다. B4-1 Agent도 TCP 15034를 사용한다. 각 미션을 별도 머신에서 수행하고, B4-2 게스트의 리스너를 따로 확인한다.
 
 **새 PC에서 재개:** 이 저장소를 clone하고 RESUME.md의 "Rebuild on a fresh Mac" 순서를 따른다. 제공 ZIP은 다시 받는다.
 
@@ -64,12 +65,12 @@ ZIP과 바이너리는 **저장소에 올리지 않는다**(`.gitignore`로 차�
 
 ## 현재 단계·Owner 결정
 
-- 단계: **M0 시작·사전 확인**. M1 실습은 GPT 검토와 Owner 단계 전환 승인 뒤 진행한다.
+- 단계: **M0.2 실습 환경 구성 (재개·마감)**. `b4-2-lab` 신규 생성이 승인되었고 Owner가 생성했다. M1 실습, 제공 바이너리 실행 및 장애 재현은 별도 승인 뒤 진행한다.
 - Owner 결정(Notion 카드): 운영 표준 적용, 지정 저장소 사용, 격리 환경에서 실행, 원본 바이너리 공개 업로드 금지, 디컴파일 금지.
 
 ## START_GATE
 
-**PARTIAL** (2026-12-03)
+**PARTIAL** (2026-12-03 M0.2 마감). 실습 환경은 Owner와 에이전트가 각각 실측해 PASS다. 공식 원문 전문의 영구 보관 위치가 미해결이라 PASS로 올리지 않는다.
 
 | 조건 | 상태 |
 | --- | --- |
@@ -78,8 +79,8 @@ ZIP과 바이너리는 **저장소에 올리지 않는다**(`.gitignore`로 차�
 | GitHub 저장소 | 확인 (빈 공개 저장소에 이 초기 문서를 처음 커밋) |
 | 현행 운영 표준 | 확인 (Notion v1.3) |
 | Git 실행 계약 | 확인 — 미션 시작 게이트·저장소 스타터가 glossary `main`에 있고 v1.3 표기 (링크는 이 문서 머리) |
-| 로컬 상태 | 빈 원격을 새로 clone. 초기 커밋 전에는 HEAD 없음 — 실제 HEAD·push 결과는 RESUME에 기록 |
-| Owner 목표·결정 | 확인 (Notion 카드) |
-| 공식 원문 | **PARTIAL** — 요구사항 목록은 있으나 전문의 영구 보관 위치 없음 |
-| 실습 환경 | **미확인** — OrbStack VM 미시작, B4-2 전용 Machine 구성 가능 여부 미검증 |
-| 제공 자료 | 확인 (로컬 ZIP, 해시 기록) |
+| 로컬 상태 | `9ab2704`에서 `feature/b42-lab-environment` 생성. 커밋·push 상태는 [RESUME.md](RESUME.md#커밋push-및-다음-작업) |
+| Owner 목표·결정 | Notion 카드 및 M0.2 작업 지시 확인 |
+| 공식 원문 | **PARTIAL** — 요구사항 목록 확인. 전문의 영구 보관은 미해결이며 Owner 결정 대기 |
+| 실습 환경 | **PASS** — `b4-2-lab` 게스트 실측(Owner·Agent 각각), 관제 도구 준비. 파일 전달은 표준 입출력 왕복 SHA-256 일치, `/mnt/mac`은 호스트→게스트만 확인 |
+| 제공 자료 | 호스트 ZIP·압축 해제본·ZIP 내부 엔트리 해시 일치. 게스트 ABI 전제(x86_64, 인터프리터 존재) 확인. 게스트 배치·실행 권한은 M1에서 확인 |
