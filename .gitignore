@@ -1,0 +1,39 @@
+# B4-2 public repository: never commit provided files, secrets, or raw run output.
+
+# Provided program and archives (agent-app-leak.zip, agent-leak-app-x86, agent-leak-app-arm64)
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.7z
+agent-app-leak/
+agent-leak-app*
+__MACOSX/
+._*
+
+# Secrets and keys
+secret.key
+*.key
+*.pem
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+.env
+.env.*
+!.env.example
+
+# Temporary run output (copy only reviewed excerpts into docs/)
+*.log
+*.log.[0-9]*
+logs/
+tmp/
+run/
+*.core
+core
+core.[0-9]*
+
+# OS and editor files
+.DS_Store
+*.swp
+*~
