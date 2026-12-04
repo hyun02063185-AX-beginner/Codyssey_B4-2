@@ -234,6 +234,20 @@ d=$(meta "$E" duration_ms); check "  duration about 2 s ($d ms)" test "$d" -ge 1
 expect_rc "voluntary exit(137): wrapper status 137" 137 $?
 E=$(latest vol137)
 check "  run.txt exit_kind=exit exit_code=137 (NOT a SIGKILL)" test "$(meta "$E" exit_kind)/$(meta "$E" exit_code)" = "exit/137"
+check "  no child process -> no worker record (worker_observation=none)" \
+  test "$(meta "$E" worker_observation)/$(meta "$E" worker_pid)" = "none/"
+"$RUN" --name child --exp-root "$ROOT/exp" "${SETS[@]}" -- "$FAKE" --child-sec 2 --hold-sec 4 >/dev/null 2>&1
+expect_rc "command with a worker child (like the provided app): status 0" 0 $?
+E=$(latest child); W=$(meta "$E" worker_pid)
+check "  worker child found and watched: worker_pid=$W, worker/ records complete, not left running" \
+  test -n "$W" -a "$(meta "$E" worker_observation)/$(meta "$E" worker_left_running)" = "complete/no"
+check "  worker/events.log watched that PID and saw it end (gone, or zombie: the synthetic parent does not reap it)" \
+  bash -c "grep -q 'WATCH_START pid=$W ' '$E/worker/events.log' && grep -qE 'TARGET_(GONE|EXITED) pid=$W ' '$E/worker/events.log'"
+"$RUN" --name childleft --exp-root "$ROOT/exp" "${SETS[@]}" -- "$FAKE" --child-sec 60 --hold-sec 1 >"$TMP/childleft" 2>&1
+expect_rc "worker child outlives the command: wrapper still returns the command's status 0" 0 $?
+E=$(latest childleft)
+check "  run.txt worker_left_running=yes_killed and a warning" bash -c "[ '$(meta "$E" worker_left_running)' = yes_killed ] && grep -q 'was still running after the command ended' '$TMP/childleft'"
+check "  no synthetic process left running" absent pgrep -f '[f]ake-agent[.]py'
 "$RUN" --name esc --exp-root "$ROOT/exp" --max-runtime 1 "${SETS[@]}" -- "$FAKE" --ignore-term --hold-sec 30 >"$TMP/esc" 2>&1
 expect_rc "SIGTERM ignored -> SIGKILL 10 s later (status 128+9)" 137 $?
 E=$(latest esc)

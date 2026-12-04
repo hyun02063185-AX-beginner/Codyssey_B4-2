@@ -1,0 +1,930 @@
+=================================================================== run 20261204T120627-m12-oom-limit512
+--- run.txt (supervise.py record; invoked_by removed)
+name=m12-oom-limit512
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=80
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:06:27.191+0900
+start_epoch_ms=1796353587191
+started=yes
+pid=42880
+start_ticks=6349777
+pgid=42880
+watch_pid=42881
+worker_pid=42893
+worker_start_ticks=6349783
+worker_found_ts=2026-12-04T12:06:27.395+0900
+worker_watch_pid=42894
+stop_reason=none
+end_ts=2026-12-04T12:07:03.705+0900
+end_epoch_ms=1796353623705
+duration_ms=36514
+wrapper_sent=none
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18228
+ru_utime_s=0.38
+ru_stime_s=0.01
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=37
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=37
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:06:27 to 12:07:03 (this run only)
+2026-12-04 12:06:27,297 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:06:27,297 [INFO] Agent listening at port 15034
+2026-12-04 12:06:29,308 [INFO] [CpuWorker] Started. Maximum CPU Limit: 80%
+2026-12-04 12:06:29,308 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:06:32,425 [INFO] [CpuWorker] Current Load: 6.27%
+2026-12-04 12:06:35,541 [INFO] [CpuWorker] Current Load: 6.51%
+2026-12-04 12:06:38,657 [INFO] [CpuWorker] Current Load: 11.59%
+2026-12-04 12:06:41,772 [INFO] [CpuWorker] Current Load: 12.11%
+2026-12-04 12:06:44,888 [INFO] [CpuWorker] Current Load: 18.63%
+2026-12-04 12:06:48,008 [INFO] [CpuWorker] Current Load: 21.81%
+2026-12-04 12:06:51,130 [INFO] [CpuWorker] Current Load: 30.47%
+2026-12-04 12:06:54,248 [INFO] [CpuWorker] Current Load: 34.79%
+2026-12-04 12:06:57,367 [INFO] [CpuWorker] Current Load: 36.56%
+2026-12-04 12:07:00,485 [INFO] [CpuWorker] Current Load: 45.27%
+2026-12-04 12:07:03,602 [INFO] [CpuWorker] Current Load: 50.62%
+2026-12-04 12:07:03,703 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.620000000000005%).
+--- worker (pid 42893) monitor.sh watch events.log
+WATCH_START pid=42893 start_ticks=6349783 start_time=2026-12-04T12:06:26.83+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T120627-m12-oom-limit512/worker
+TARGET_GONE pid=42893 last_seen=2026-12-04T12:07:03.408+0900 last_seen_ms=1796353623408 first_missing=2026-12-04T12:07:04.408+0900 first_missing_ms=1796353624408
+WATCH_END pid=42893 reason=target_gone samples=37 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:06:27.405,0.00,S,,,18348,28676,1,1,0,yes
+12:06:28.403,1.00,S,0.00,0.33,18348,28676,1,1,0,yes
+12:06:29.411,2.01,S,0.99,0.50,18412,29700,1,3,0,yes
+12:06:30.411,3.01,S,0.00,0.00,18412,29700,1,3,0,yes
+12:06:31.409,4.00,S,0.00,0.33,18412,29700,1,3,0,yes
+12:06:32.408,5.00,S,0.00,0.33,18412,29700,1,4,0,yes
+12:06:33.407,6.00,S,1.00,0.67,18412,29700,1,6,0,yes
+12:06:34.405,7.00,S,0.00,0.17,18412,29700,1,6,0,yes
+12:06:35.404,8.00,S,0.00,0.33,18412,29700,1,7,0,yes
+12:06:36.402,9.00,S,0.00,0.33,18412,29700,1,9,0,yes
+12:06:37.411,10.01,S,0.00,0.17,18412,29700,1,9,0,yes
+12:06:38.411,11.01,S,0.00,0.33,18412,29700,1,10,0,yes
+12:06:39.409,12.01,S,2.00,0.50,18412,29700,1,12,0,yes
+12:06:40.408,13.00,S,0.00,0.17,18412,29700,1,12,0,yes
+12:06:41.406,14.00,S,0.00,0.33,18412,29700,1,13,0,yes
+12:06:42.405,15.00,S,1.00,0.50,18412,29700,1,15,0,yes
+12:06:43.403,16.00,S,0.00,0.33,18412,29700,1,15,0,yes
+12:06:44.411,17.01,S,0.00,0.17,18412,29700,1,16,0,yes
+12:06:45.411,18.01,S,2.00,0.50,18412,29700,1,18,0,yes
+12:06:46.410,19.01,S,0.00,0.17,18412,29700,1,18,0,yes
+12:06:47.410,20.01,S,0.00,0.33,18412,29700,1,19,0,yes
+12:06:48.409,21.00,S,2.00,0.83,18412,29700,1,21,0,yes
+12:06:49.407,22.00,S,0.00,0.17,18412,29700,1,21,0,yes
+12:06:50.406,23.00,S,0.00,0.33,18412,29700,1,22,0,yes
+12:06:51.406,24.00,S,3.00,0.67,18412,29700,1,24,0,yes
+12:06:52.406,25.00,S,0.00,0.33,18412,29700,1,24,0,yes
+12:06:53.405,26.00,S,0.00,0.33,18412,29700,1,25,0,yes
+12:06:54.405,27.00,S,4.00,0.67,18412,29700,1,27,0,yes
+12:06:55.405,28.00,S,0.00,0.33,18412,29700,1,27,0,yes
+12:06:56.404,29.00,S,0.00,0.17,18412,29700,1,28,0,yes
+12:06:57.404,30.00,S,3.00,0.84,18412,29700,1,29,1,yes
+12:06:58.412,31.01,S,0.00,0.33,18412,29700,1,30,1,yes
+12:06:59.411,32.01,S,0.00,0.33,18412,29700,1,30,1,yes
+12:07:00.411,33.01,S,0.00,0.17,18412,29700,1,31,1,yes
+12:07:01.411,34.01,S,5.00,0.84,18412,29700,1,33,1,yes
+12:07:02.410,35.01,S,0.00,0.33,18412,29700,1,33,1,yes
+12:07:03.408,36.00,S,0.00,0.17,18412,29700,1,34,1,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+     37 42893,S,do_select
+=================================================================== run 20261204T121028-m13-cpu-occ100
+--- run.txt (supervise.py record; invoked_by removed)
+name=m13-cpu-occ100
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=100
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:10:28.833+0900
+start_epoch_ms=1796353828833
+started=yes
+pid=45463
+start_ticks=6373941
+pgid=45463
+watch_pid=45464
+worker_pid=45476
+worker_start_ticks=6373947
+worker_found_ts=2026-12-04T12:10:29.037+0900
+worker_watch_pid=45477
+stop_reason=none
+end_ts=2026-12-04T12:10:52.879+0900
+end_epoch_ms=1796353852879
+duration_ms=24046
+wrapper_sent=none
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18328
+ru_utime_s=0.31
+ru_stime_s=0.01
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=25
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=24
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:10:28 to 12:10:52 (this run only)
+2026-12-04 12:10:28,939 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:10:28,939 [INFO] Agent listening at port 15034
+2026-12-04 12:10:30,951 [INFO] [CpuWorker] Started. Maximum CPU Limit: 100%
+2026-12-04 12:10:30,951 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:10:34,069 [INFO] [CpuWorker] Current Load: 12.21%
+2026-12-04 12:10:37,188 [INFO] [CpuWorker] Current Load: 16.06%
+2026-12-04 12:10:40,305 [INFO] [CpuWorker] Current Load: 21.44%
+2026-12-04 12:10:43,421 [INFO] [CpuWorker] Current Load: 28.68%
+2026-12-04 12:10:46,540 [INFO] [CpuWorker] Current Load: 34.88%
+2026-12-04 12:10:49,658 [INFO] [CpuWorker] Current Load: 40.83%
+2026-12-04 12:10:52,774 [INFO] [CpuWorker] Current Load: 50.61%
+2026-12-04 12:10:52,876 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.61000000000001%).
+--- worker (pid 45476) monitor.sh watch events.log
+WATCH_START pid=45476 start_ticks=6373947 start_time=2026-12-04T12:10:28.47+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T121028-m13-cpu-occ100/worker
+TARGET_GONE pid=45476 last_seen=2026-12-04T12:10:52.042+0900 last_seen_ms=1796353852042 first_missing=2026-12-04T12:10:53.051+0900 first_missing_ms=1796353853051
+WATCH_END pid=45476 reason=target_gone samples=24 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:10:29.048,0.00,S,,,18476,28676,1,1,0,yes
+12:10:30.046,1.00,S,0.00,0.33,18476,28676,1,1,0,yes
+12:10:31.045,2.00,S,0.00,0.33,18540,28676,1,2,0,yes
+12:10:32.044,3.00,S,0.00,0.17,18540,28676,1,3,0,yes
+12:10:33.052,4.01,S,0.00,0.17,18540,28676,1,3,0,yes
+12:10:34.050,5.01,S,0.00,0.50,18540,28676,1,4,0,yes
+12:10:35.050,6.01,S,1.00,0.67,18540,28676,1,6,0,yes
+12:10:36.049,7.01,S,0.00,0.17,18540,28676,1,6,0,yes
+12:10:37.049,8.00,S,0.00,0.50,18540,28676,1,7,0,yes
+12:10:38.046,9.00,S,2.01,0.33,18540,28676,1,9,0,yes
+12:10:39.046,10.00,S,0.00,0.50,18540,28676,1,9,0,yes
+12:10:40.045,11.00,S,0.00,0.17,18540,28676,1,10,0,yes
+12:10:41.045,12.00,S,2.00,1.17,18540,28676,1,12,0,yes
+12:10:42.044,13.00,S,0.00,0.17,18540,28676,1,12,0,yes
+12:10:43.043,14.00,S,0.00,0.17,18540,28676,1,13,0,yes
+12:10:44.043,15.00,S,3.00,0.67,18540,28676,1,15,0,yes
+12:10:45.052,16.01,S,0.00,0.33,18540,28676,1,15,0,yes
+12:10:46.050,17.01,S,0.00,0.33,18540,28676,1,16,0,yes
+12:10:47.049,18.00,S,4.01,0.83,18540,28676,1,18,0,yes
+12:10:48.046,19.00,S,0.00,0.33,18540,28676,1,18,0,yes
+12:10:49.044,20.00,S,0.00,0.67,18540,28676,1,19,0,yes
+12:10:50.052,21.01,S,3.97,0.83,18540,28676,1,21,0,yes
+12:10:51.043,22.00,S,0.00,0.34,18540,28676,1,21,0,yes
+12:10:52.042,23.00,S,0.00,0.17,18540,28676,1,22,0,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+     24 45476,S,do_select
+=================================================================== run 20261204T121118-m13-cpu-occ30
+--- run.txt (supervise.py record; invoked_by removed)
+name=m13-cpu-occ30
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=30
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:11:18.964+0900
+start_epoch_ms=1796353878964
+started=yes
+pid=45819
+start_ticks=6378954
+pgid=45819
+watch_pid=45820
+worker_pid=45832
+worker_start_ticks=6378961
+worker_found_ts=2026-12-04T12:11:19.169+0900
+worker_watch_pid=45833
+stop_requested_ts=2026-12-04T12:13:48.983+0900
+stop_reason=max_runtime
+end_ts=2026-12-04T12:13:48.987+0900
+end_epoch_ms=1796354028987
+duration_ms=150023
+wrapper_sent=TERM
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=556256
+ru_utime_s=1.02
+ru_stime_s=1.59
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=151
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=150
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:11:18 to 12:13:48 (this run only)
+2026-12-04 12:11:19,090 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:11:19,091 [INFO] Agent listening at port 15034
+2026-12-04 12:11:21,102 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+2026-12-04 12:11:21,102 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-04 12:11:21,103 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-04 12:11:21,103 [INFO] [Scheduler] Starting task execution...
+2026-12-04 12:11:21,103 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-04 12:11:21,155 [INFO] [Thread-A] Calculating... (40%)
+2026-12-04 12:11:21,206 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-04 12:11:21,257 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-04 12:11:21,309 [INFO] [Thread-B] Calculating... (40%)
+2026-12-04 12:11:21,361 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-04 12:11:21,412 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-04 12:11:21,464 [INFO] [Thread-C] Calculating... (40%)
+2026-12-04 12:11:21,516 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-04 12:11:21,567 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-04 12:11:21,617 [INFO] [Thread-A] Calculating... (80%)
+2026-12-04 12:11:21,669 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-04 12:11:21,720 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-04 12:11:21,772 [INFO] [Thread-B] Calculating... (80%)
+2026-12-04 12:11:21,823 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-04 12:11:21,874 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-04 12:11:21,925 [INFO] [Thread-C] Calculating... (80%)
+2026-12-04 12:11:21,976 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-04 12:11:22,028 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-04 12:11:22,079 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-04 12:11:22,131 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-04 12:11:22,183 [INFO] [Scheduler] All tasks completed.
+2026-12-04 12:11:22,222 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:11:22,222 [INFO] [CpuWorker] Started. Maximum CPU Limit: 30%
+2026-12-04 12:11:22,223 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:11:25,277 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:11:25,341 [INFO] [CpuWorker] Current Load: 9.00%
+2026-12-04 12:11:28,329 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:11:28,460 [INFO] [CpuWorker] Current Load: 16.05%
+2026-12-04 12:11:31,380 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:11:31,578 [INFO] [CpuWorker] Current Load: 21.40%
+2026-12-04 12:11:34,433 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:11:34,696 [INFO] [CpuWorker] Current Load: 24.65%
+2026-12-04 12:11:36,809 [INFO] [CpuWorker] Peak reached (30.00%). Starting cooldown...
+2026-12-04 12:11:37,485 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-04 12:11:37,815 [INFO] [CpuWorker] Current Load: 30.00%
+2026-12-04 12:11:40,549 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-04 12:11:40,933 [INFO] [CpuWorker] Current Load: 23.34%
+2026-12-04 12:11:43,604 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-04 12:11:44,050 [INFO] [CpuWorker] Current Load: 15.94%
+2026-12-04 12:11:46,656 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-04 12:11:47,167 [INFO] [CpuWorker] Current Load: 7.41%
+2026-12-04 12:11:49,280 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:11:49,698 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-04 12:11:50,285 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:11:52,752 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-04 12:11:53,431 [INFO] [CpuWorker] Current Load: 13.78%
+2026-12-04 12:11:55,806 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-04 12:11:56,549 [INFO] [CpuWorker] Current Load: 13.86%
+2026-12-04 12:11:58,859 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-04 12:11:59,667 [INFO] [CpuWorker] Current Load: 20.82%
+2026-12-04 12:12:01,913 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-04 12:12:02,783 [INFO] [CpuWorker] Current Load: 28.77%
+2026-12-04 12:12:04,896 [INFO] [CpuWorker] Peak reached (30.00%). Starting cooldown...
+2026-12-04 12:12:04,965 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-04 12:12:05,901 [INFO] [CpuWorker] Current Load: 30.00%
+2026-12-04 12:12:08,018 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-04 12:12:09,024 [INFO] [CpuWorker] Current Load: 21.39%
+2026-12-04 12:12:11,073 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-04 12:12:12,142 [INFO] [CpuWorker] Current Load: 15.45%
+2026-12-04 12:12:14,127 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-04 12:12:15,261 [INFO] [CpuWorker] Current Load: 8.02%
+2026-12-04 12:12:17,182 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-04 12:12:17,373 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:12:18,380 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:12:20,234 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-04 12:12:21,498 [INFO] [CpuWorker] Current Load: 13.19%
+2026-12-04 12:12:23,288 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-04 12:12:23,288 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-04 12:12:23,296 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+2026-12-04 12:12:24,617 [INFO] [CpuWorker] Current Load: 17.55%
+2026-12-04 12:12:27,735 [INFO] [CpuWorker] Current Load: 22.15%
+2026-12-04 12:12:28,329 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:12:29,846 [INFO] [CpuWorker] Peak reached (30.00%). Starting cooldown...
+2026-12-04 12:12:30,851 [INFO] [CpuWorker] Current Load: 30.00%
+2026-12-04 12:12:31,348 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:12:33,968 [INFO] [CpuWorker] Current Load: 24.72%
+2026-12-04 12:12:34,368 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:12:37,087 [INFO] [CpuWorker] Current Load: 19.01%
+2026-12-04 12:12:37,389 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:12:40,205 [INFO] [CpuWorker] Current Load: 9.79%
+2026-12-04 12:12:40,444 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:12:42,318 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:12:43,323 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:12:43,498 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-04 12:12:46,442 [INFO] [CpuWorker] Current Load: 7.40%
+2026-12-04 12:12:46,553 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-04 12:12:49,606 [INFO] [CpuWorker] Current Load: 14.63%
+2026-12-04 12:12:49,612 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-04 12:12:52,664 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-04 12:12:52,723 [INFO] [CpuWorker] Current Load: 22.41%
+2026-12-04 12:12:55,719 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-04 12:12:55,841 [INFO] [CpuWorker] Current Load: 27.90%
+2026-12-04 12:12:57,953 [INFO] [CpuWorker] Peak reached (30.00%). Starting cooldown...
+2026-12-04 12:12:58,772 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-04 12:12:58,959 [INFO] [CpuWorker] Current Load: 30.00%
+2026-12-04 12:13:01,878 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-04 12:13:02,076 [INFO] [CpuWorker] Current Load: 20.56%
+2026-12-04 12:13:04,933 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-04 12:13:05,194 [INFO] [CpuWorker] Current Load: 14.99%
+2026-12-04 12:13:07,988 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-04 12:13:08,311 [INFO] [CpuWorker] Current Load: 5.92%
+2026-12-04 12:13:10,425 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:13:11,040 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-04 12:13:11,431 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:13:14,094 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-04 12:13:14,550 [INFO] [CpuWorker] Current Load: 9.41%
+2026-12-04 12:13:17,149 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-04 12:13:17,666 [INFO] [CpuWorker] Current Load: 14.69%
+2026-12-04 12:13:20,182 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-04 12:13:20,784 [INFO] [CpuWorker] Current Load: 21.59%
+2026-12-04 12:13:23,235 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-04 12:13:23,902 [INFO] [CpuWorker] Current Load: 23.06%
+2026-12-04 12:13:26,296 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-04 12:13:27,091 [INFO] [CpuWorker] Current Load: 27.81%
+2026-12-04 12:13:29,224 [INFO] [CpuWorker] Peak reached (30.00%). Starting cooldown...
+2026-12-04 12:13:29,359 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-04 12:13:29,360 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-04 12:13:29,368 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+2026-12-04 12:13:30,233 [INFO] [CpuWorker] Current Load: 30.00%
+2026-12-04 12:13:33,357 [INFO] [CpuWorker] Current Load: 24.17%
+2026-12-04 12:13:34,397 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:13:36,475 [INFO] [CpuWorker] Current Load: 14.23%
+2026-12-04 12:13:37,415 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:13:39,596 [INFO] [CpuWorker] Current Load: 13.26%
+2026-12-04 12:13:40,471 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:13:42,715 [INFO] [CpuWorker] Current Load: 5.45%
+2026-12-04 12:13:43,527 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:13:44,829 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:13:45,836 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:13:46,581 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:13:48,956 [INFO] [CpuWorker] Current Load: 13.99%
+--- worker (pid 45832) monitor.sh watch events.log
+WATCH_START pid=45832 start_ticks=6378961 start_time=2026-12-04T12:11:18.61+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T121118-m13-cpu-occ30/worker
+TARGET_GONE pid=45832 last_seen=2026-12-04T12:13:48.191+0900 last_seen_ms=1796354028191 first_missing=2026-12-04T12:13:49.191+0900 first_missing_ms=1796354029191
+WATCH_END pid=45832 reason=target_gone samples=150 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:11:19.184,0.00,S,,,18476,28676,1,1,1,yes
+12:11:20.192,1.01,S,0.00,0.17,18476,28676,1,1,1,yes
+12:11:21.191,2.01,S,0.00,0.17,18540,28676,1,4,1,yes
+12:11:22.191,3.01,S,1.00,0.67,23228,128012,2,26,1,yes
+12:11:23.190,4.01,S,5.00,0.83,44376,202768,3,35,1,yes
+12:11:24.190,5.01,S,0.00,0.17,44376,202768,3,35,1,yes
+12:11:25.187,6.00,S,0.00,0.33,44376,202768,3,35,1,yes
+12:11:26.186,7.00,S,4.01,1.00,69984,228372,3,35,1,yes
+12:11:27.186,8.00,S,0.00,0.33,69984,228372,3,35,1,yes
+12:11:28.185,9.00,S,0.00,0.17,69984,228372,3,35,1,yes
+12:11:29.184,10.00,S,5.00,1.17,95588,253976,3,35,1,yes
+12:11:30.183,11.00,S,0.00,0.33,95588,253976,3,35,1,yes
+12:11:31.183,12.00,S,0.00,0.33,95588,253976,3,35,1,yes
+12:11:32.184,13.00,S,6.00,1.17,121192,279580,3,35,1,yes
+12:11:33.184,14.00,S,0.00,0.17,121192,279580,3,35,1,yes
+12:11:34.184,15.00,S,0.00,0.33,121192,279580,3,35,1,yes
+12:11:35.184,16.00,S,6.00,1.50,146796,305184,3,35,1,yes
+12:11:36.185,17.00,S,0.00,0.33,146796,305184,3,35,1,yes
+12:11:37.190,18.01,S,0.00,0.17,146796,305184,3,35,1,yes
+12:11:38.191,19.01,S,7.00,1.50,172400,330788,3,35,1,yes
+12:11:39.189,20.00,S,0.00,0.17,172400,330788,3,35,1,yes
+12:11:40.189,21.00,S,0.00,0.33,172400,330788,3,35,1,yes
+12:11:41.187,22.00,S,8.01,1.34,198004,356392,3,35,1,yes
+12:11:42.186,23.00,S,0.00,0.33,198004,356392,3,35,1,yes
+12:11:43.184,24.00,S,0.00,0.00,198004,356392,3,35,1,yes
+12:11:44.182,25.00,S,5.01,1.34,223608,381996,3,35,1,yes
+12:11:45.191,26.01,S,0.00,0.33,223608,381996,3,35,1,yes
+12:11:46.192,27.01,S,0.00,0.33,223608,381996,3,35,1,yes
+12:11:47.191,28.01,S,4.00,1.00,249212,407600,3,35,1,yes
+12:11:48.189,29.00,S,0.00,0.33,249212,407600,3,35,1,yes
+12:11:49.189,30.01,S,0.00,0.33,249212,407600,3,35,1,yes
+12:11:50.188,31.00,S,3.00,0.67,274816,433204,3,35,1,yes
+12:11:51.187,32.00,S,1.00,0.33,274816,433204,3,35,1,yes
+12:11:52.190,33.01,S,0.00,0.33,274816,433204,3,35,1,yes
+12:11:53.190,34.01,S,3.00,1.00,300420,458808,3,35,1,yes
+12:11:54.190,35.01,S,1.00,0.50,300420,458808,3,35,1,yes
+12:11:55.190,36.01,S,0.00,0.33,300420,458808,3,35,1,yes
+12:11:56.188,37.00,S,5.01,1.00,326024,484412,3,35,1,yes
+12:11:57.188,38.00,S,1.00,0.33,326024,484412,3,35,1,yes
+12:11:58.187,39.00,S,0.00,0.33,326024,484412,3,35,1,yes
+12:11:59.187,40.00,S,4.00,1.00,351628,510016,3,35,1,yes
+12:12:00.185,41.00,S,2.00,0.67,351628,510016,3,35,1,yes
+12:12:01.186,42.00,S,0.00,0.33,351628,510016,3,35,1,yes
+12:12:02.186,43.00,S,4.00,0.67,377232,535620,3,35,1,yes
+12:12:03.186,44.00,S,3.00,0.83,377232,535620,3,35,1,yes
+12:12:04.186,45.00,S,0.00,0.33,377232,535620,3,35,1,yes
+12:12:05.186,46.00,S,4.00,0.83,402836,561224,3,35,1,yes
+12:12:06.186,47.00,S,3.00,0.83,402836,561224,3,35,1,yes
+12:12:07.185,48.00,S,0.00,0.33,402836,561224,3,35,1,yes
+12:12:08.184,49.00,S,4.00,0.83,428440,586828,3,35,1,yes
+12:12:09.184,50.00,S,2.00,0.83,428440,586828,3,35,1,yes
+12:12:10.183,51.00,S,0.00,0.17,428440,586828,3,35,1,yes
+12:12:11.183,52.00,S,4.00,1.00,454044,612432,3,35,1,yes
+12:12:12.183,53.00,S,2.00,0.33,454044,612432,3,35,1,yes
+12:12:13.182,54.00,S,0.00,0.33,454044,612432,3,35,1,yes
+12:12:14.183,55.00,S,3.00,1.00,479648,638036,3,35,1,yes
+12:12:15.183,56.00,S,0.00,0.17,479648,638036,3,35,1,yes
+12:12:16.183,57.00,S,1.00,0.33,479648,638036,3,35,1,yes
+12:12:17.183,58.00,S,4.00,1.00,505252,663640,3,35,1,yes
+12:12:18.191,59.01,S,0.00,0.17,505252,663640,3,35,1,yes
+12:12:19.191,60.01,S,0.00,0.83,505252,663640,3,35,1,yes
+12:12:20.192,61.01,S,0.00,0.33,505252,663640,3,35,1,yes
+12:12:21.191,62.01,S,5.00,0.83,530856,689244,3,35,1,yes
+12:12:22.191,63.01,S,1.00,0.67,530856,689244,3,35,1,yes
+12:12:23.191,64.01,S,0.00,0.33,530856,689244,3,35,1,yes
+12:12:24.190,65.01,S,5.00,0.84,18776,177164,3,35,1,yes
+12:12:25.189,66.01,S,1.00,0.50,18776,177164,3,35,1,yes
+12:12:26.190,67.01,S,0.00,0.33,18776,177164,3,35,1,yes
+12:12:27.190,68.01,S,0.00,0.33,18776,177164,3,35,1,yes
+12:12:28.190,69.01,S,3.00,0.67,18776,177164,3,35,1,yes
+12:12:29.189,70.01,S,0.00,0.33,44368,177164,3,35,1,yes
+12:12:30.189,71.00,S,0.00,0.00,44368,177164,3,35,1,yes
+12:12:31.188,72.00,S,3.00,0.83,44368,177164,3,35,1,yes
+12:12:32.188,73.00,S,1.00,0.33,69968,177164,3,35,1,yes
+12:12:33.188,74.00,S,0.00,0.50,69964,177164,3,35,1,yes
+12:12:34.188,75.00,S,3.00,0.67,69964,177164,3,35,1,yes
+12:12:35.188,76.00,S,0.00,0.33,95580,242700,3,35,1,yes
+12:12:36.188,77.00,S,0.00,0.33,95580,242700,3,35,1,yes
+12:12:37.188,78.00,S,2.00,0.67,95580,242700,3,35,1,yes
+12:12:38.187,79.00,S,0.00,0.33,121168,242700,3,35,1,yes
+12:12:39.185,80.00,S,0.00,0.33,121168,242700,3,35,1,yes
+12:12:40.184,81.00,S,0.00,0.17,121168,242700,3,35,1,yes
+12:12:41.183,82.00,S,5.00,1.33,146784,308236,3,35,1,yes
+12:12:42.183,83.00,S,0.00,0.33,146784,308236,3,35,1,yes
+12:12:43.183,84.00,S,0.00,0.33,146784,308236,3,35,1,yes
+12:12:44.191,85.01,S,4.96,0.83,172372,308236,3,35,1,yes
+12:12:45.192,86.01,S,0.00,0.17,172372,308236,3,35,1,yes
+12:12:46.192,87.01,S,0.00,0.33,172372,308236,3,35,1,yes
+12:12:47.191,88.01,S,4.00,1.16,197988,373772,3,35,1,yes
+12:12:48.191,89.01,S,0.00,0.33,197988,373772,3,35,1,yes
+12:12:49.191,90.01,S,0.00,0.17,197988,373772,3,35,1,yes
+12:12:50.191,91.01,S,5.00,1.17,223576,373772,3,35,1,yes
+12:12:51.191,92.01,S,0.00,0.33,223576,373772,3,35,1,yes
+12:12:52.192,93.01,S,0.00,0.33,223576,373772,3,35,1,yes
+12:12:53.190,94.01,S,7.01,1.17,249192,439308,3,35,1,yes
+12:12:54.189,95.00,S,0.00,0.33,249192,439308,3,35,1,yes
+12:12:55.188,96.00,S,0.00,0.17,249192,439308,3,35,1,yes
+12:12:56.189,97.00,S,7.00,1.50,274780,439308,3,35,1,yes
+12:12:57.189,98.00,S,0.00,0.33,274780,439308,3,35,1,yes
+12:12:58.188,99.00,S,0.00,0.17,274780,439308,3,35,1,yes
+12:12:59.188,100.00,S,6.00,1.34,300396,504844,3,35,1,yes
+12:13:00.189,101.00,S,0.00,0.33,300396,504844,3,35,1,yes
+12:13:01.188,102.00,S,1.00,0.33,300396,504844,3,35,1,yes
+12:13:02.186,103.00,S,10.02,1.01,325984,504844,3,35,1,yes
+12:13:03.185,104.00,S,0.00,0.33,325984,504844,3,35,1,yes
+12:13:04.185,105.00,S,0.00,0.33,325984,504844,3,35,1,yes
+12:13:05.185,106.00,S,4.00,1.00,351600,570380,3,35,1,yes
+12:13:06.185,107.00,S,2.00,0.33,351600,570380,3,35,1,yes
+12:13:07.184,108.00,S,0.00,0.33,351600,570380,3,35,1,yes
+12:13:08.184,109.00,S,4.00,0.83,377188,570380,3,35,1,yes
+12:13:09.184,110.00,S,1.00,0.66,377188,570380,3,35,1,yes
+12:13:10.185,111.00,S,0.00,0.50,377188,570380,3,35,1,yes
+12:13:11.186,112.00,S,3.00,0.83,402804,635916,3,35,1,yes
+12:13:12.185,113.00,S,0.00,0.33,402804,635916,3,35,1,yes
+12:13:13.186,114.00,S,0.00,0.33,402804,635916,3,35,1,yes
+12:13:14.186,115.00,S,4.00,0.83,428392,635916,3,35,1,yes
+12:13:15.186,116.00,S,1.00,0.33,428392,635916,3,35,1,yes
+12:13:16.187,117.00,S,0.00,0.17,428392,635916,3,35,1,yes
+12:13:17.188,118.00,S,4.00,1.16,454008,701452,3,35,1,yes
+12:13:18.188,119.00,S,2.00,0.67,452892,701452,3,35,1,yes
+12:13:19.190,120.01,S,0.00,0.67,452892,701452,3,35,1,yes
+12:13:20.188,121.00,S,2.00,0.67,478480,701452,3,35,1,yes
+12:13:21.188,122.00,S,2.00,0.67,478480,701452,3,35,1,yes
+12:13:22.188,123.00,S,0.00,0.17,478480,701452,3,35,1,yes
+12:13:23.189,124.00,S,0.00,0.33,478480,701452,3,35,1,yes
+12:13:24.190,125.01,S,5.99,1.33,504096,766988,3,35,1,yes
+12:13:25.203,126.02,S,0.00,0.33,504096,766988,3,35,1,yes
+12:13:26.192,127.01,S,0.00,0.34,504096,766988,3,35,1,yes
+12:13:27.201,128.02,S,5.94,1.32,529684,766988,3,35,1,yes
+12:13:28.204,129.02,S,0.00,0.17,529684,766988,3,35,1,yes
+12:13:29.245,130.06,S,0.00,0.32,529684,766988,3,35,1,yes
+12:13:30.196,131.01,S,6.31,1.23,68848,177164,3,35,1,yes
+12:13:31.190,132.01,S,2.01,0.84,68848,177164,3,35,1,yes
+12:13:32.190,133.01,S,0.00,0.33,68848,177164,3,35,1,yes
+12:13:33.190,134.01,S,0.00,0.17,68848,177164,3,35,1,yes
+12:13:34.189,135.00,S,3.00,0.50,68848,177164,3,35,1,yes
+12:13:35.189,136.00,S,0.00,0.50,68848,177164,3,35,1,yes
+12:13:36.190,137.01,S,0.00,0.33,68848,177164,3,35,1,yes
+12:13:37.190,138.01,S,2.00,0.50,68848,177164,3,35,1,yes
+12:13:38.190,139.01,S,0.00,0.17,68848,177164,3,35,1,yes
+12:13:39.192,140.01,S,0.00,0.33,68848,177164,3,35,1,yes
+12:13:40.192,141.01,S,1.00,0.67,68848,177164,3,35,1,yes
+12:13:41.192,142.01,S,3.00,0.83,94464,242700,3,35,1,yes
+12:13:42.192,143.01,S,0.00,0.33,94464,242700,3,35,1,yes
+12:13:43.192,144.01,S,1.00,0.17,94464,242700,3,35,1,yes
+12:13:44.192,145.01,S,4.00,1.00,120052,242700,3,35,1,yes
+12:13:45.193,146.01,S,0.00,0.33,120052,242700,3,35,1,yes
+12:13:46.182,147.00,S,1.01,0.34,120052,242700,3,35,1,yes
+12:13:47.191,148.01,S,3.96,0.83,145668,308236,3,35,1,yes
+12:13:48.191,149.01,S,0.00,0.33,145668,308236,3,35,1,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      3 45832,S,do_select
+    147 45832,S,futex_wait
+      1 45865,R,
+      1 45865,S,
+    145 45865,S,do_select
+    146 45870,S,do_select
+=================================================================== run 20261204T121350-m13-cpu-occ10
+--- run.txt (supervise.py record; invoked_by removed)
+name=m13-cpu-occ10
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=10
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:13:50.475+0900
+start_epoch_ms=1796354030475
+started=yes
+pid=47166
+start_ticks=6394105
+pgid=47166
+watch_pid=47167
+worker_pid=47179
+worker_start_ticks=6394111
+worker_found_ts=2026-12-04T12:13:50.681+0900
+worker_watch_pid=47180
+stop_requested_ts=2026-12-04T12:16:20.584+0900
+stop_reason=max_runtime
+end_ts=2026-12-04T12:16:20.588+0900
+end_epoch_ms=1796354180588
+duration_ms=150112
+wrapper_sent=TERM
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=556320
+ru_utime_s=0.56
+ru_stime_s=1.60
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=151
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=150
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:13:50 to 12:16:20 (this run only)
+2026-12-04 12:13:50,585 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:13:50,585 [INFO] Agent listening at port 15034
+2026-12-04 12:13:52,596 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+2026-12-04 12:13:52,596 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-04 12:13:52,596 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-04 12:13:52,596 [INFO] [Scheduler] Starting task execution...
+2026-12-04 12:13:52,596 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-04 12:13:52,648 [INFO] [Thread-A] Calculating... (40%)
+2026-12-04 12:13:52,699 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-04 12:13:52,750 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-04 12:13:52,801 [INFO] [Thread-B] Calculating... (40%)
+2026-12-04 12:13:52,852 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-04 12:13:52,903 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-04 12:13:52,955 [INFO] [Thread-C] Calculating... (40%)
+2026-12-04 12:13:53,007 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-04 12:13:53,059 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-04 12:13:53,109 [INFO] [Thread-A] Calculating... (80%)
+2026-12-04 12:13:53,160 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-04 12:13:53,212 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-04 12:13:53,264 [INFO] [Thread-B] Calculating... (80%)
+2026-12-04 12:13:53,315 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-04 12:13:53,367 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-04 12:13:53,419 [INFO] [Thread-C] Calculating... (80%)
+2026-12-04 12:13:53,471 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-04 12:13:53,522 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-04 12:13:53,574 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-04 12:13:53,625 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-04 12:13:53,677 [INFO] [Scheduler] All tasks completed.
+2026-12-04 12:13:53,682 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:13:53,682 [INFO] [CpuWorker] Started. Maximum CPU Limit: 10%
+2026-12-04 12:13:53,683 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:13:55,796 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:13:56,702 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:13:56,803 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:13:58,916 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:13:59,757 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:13:59,923 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:14:02,812 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:14:03,044 [INFO] [CpuWorker] Current Load: 5.33%
+2026-12-04 12:14:05,865 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:14:06,162 [INFO] [CpuWorker] Current Load: 7.83%
+2026-12-04 12:14:08,276 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:14:08,921 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-04 12:14:09,284 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:14:11,975 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-04 12:14:12,404 [INFO] [CpuWorker] Current Load: 7.72%
+2026-12-04 12:14:14,515 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:14:15,031 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-04 12:14:15,521 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:14:18,087 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-04 12:14:18,641 [INFO] [CpuWorker] Current Load: 7.63%
+2026-12-04 12:14:20,754 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:14:21,143 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-04 12:14:21,760 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:14:23,873 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:14:24,197 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-04 12:14:24,879 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:14:26,992 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:14:27,252 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-04 12:14:27,999 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:14:30,111 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:14:30,306 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-04 12:14:31,117 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:14:33,230 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:14:33,362 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-04 12:14:34,236 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:14:36,418 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-04 12:14:37,357 [INFO] [CpuWorker] Current Load: 6.77%
+2026-12-04 12:14:39,472 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-04 12:14:40,478 [INFO] [CpuWorker] Current Load: 5.54%
+2026-12-04 12:14:42,527 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-04 12:14:42,591 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:14:43,597 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:14:45,583 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-04 12:14:45,709 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:14:46,715 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:14:48,622 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-04 12:14:49,835 [INFO] [CpuWorker] Current Load: 6.43%
+2026-12-04 12:14:51,676 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-04 12:14:51,948 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:14:52,954 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:14:54,730 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-04 12:14:54,730 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-04 12:14:54,739 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+2026-12-04 12:14:56,073 [INFO] [CpuWorker] Current Load: 7.30%
+2026-12-04 12:14:59,193 [INFO] [CpuWorker] Current Load: 8.33%
+2026-12-04 12:14:59,805 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:15:01,308 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:15:02,315 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:15:02,859 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:15:04,428 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:15:05,435 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:15:05,965 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:15:08,554 [INFO] [CpuWorker] Current Load: 9.67%
+2026-12-04 12:15:09,026 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:15:10,667 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:15:11,674 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:15:12,083 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:15:14,794 [INFO] [CpuWorker] Current Load: 5.21%
+2026-12-04 12:15:15,137 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-04 12:15:16,907 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:15:17,913 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:15:18,192 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-04 12:15:20,026 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:15:21,033 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:15:21,246 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-04 12:15:24,154 [INFO] [CpuWorker] Current Load: 6.22%
+2026-12-04 12:15:24,301 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-04 12:15:26,268 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:15:27,275 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:15:27,356 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-04 12:15:30,411 [INFO] [CpuWorker] Current Load: 9.08%
+2026-12-04 12:15:30,417 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-04 12:15:32,525 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:15:33,465 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-04 12:15:33,531 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:15:35,645 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:15:36,521 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-04 12:15:36,651 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:15:39,576 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-04 12:15:39,772 [INFO] [CpuWorker] Current Load: 9.66%
+2026-12-04 12:15:41,886 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:15:42,630 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-04 12:15:42,892 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:15:45,683 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-04 12:15:46,013 [INFO] [CpuWorker] Current Load: 8.31%
+2026-12-04 12:15:48,126 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:15:48,736 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-04 12:15:49,133 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:15:51,791 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-04 12:15:52,253 [INFO] [CpuWorker] Current Load: 9.14%
+2026-12-04 12:15:54,366 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:15:54,845 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-04 12:15:55,374 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:15:57,899 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-04 12:15:58,495 [INFO] [CpuWorker] Current Load: 8.01%
+2026-12-04 12:16:00,609 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:16:00,953 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-04 12:16:00,953 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-04 12:16:00,961 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+2026-12-04 12:16:01,616 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:16:03,729 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:16:04,735 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:16:05,990 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:16:06,847 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:16:07,854 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:16:09,009 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:16:10,974 [INFO] [CpuWorker] Current Load: 8.16%
+2026-12-04 12:16:12,064 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:16:13,088 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-04 12:16:14,095 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-04 12:16:15,118 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:16:17,215 [INFO] [CpuWorker] Current Load: 5.74%
+2026-12-04 12:16:18,152 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:16:19,329 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-04 12:16:20,337 [INFO] [CpuWorker] Current Load: 5.00%
+--- worker (pid 47179) monitor.sh watch events.log
+WATCH_START pid=47179 start_ticks=6394111 start_time=2026-12-04T12:13:50.11+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T121350-m13-cpu-occ10/worker
+TARGET_GONE pid=47179 last_seen=2026-12-04T12:16:19.699+0900 last_seen_ms=1796354179699 first_missing=2026-12-04T12:16:20.698+0900 first_missing_ms=1796354180698
+WATCH_END pid=47179 reason=target_gone samples=150 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:13:50.691,0.00,S,,,18492,28676,1,1,0,yes
+12:13:51.698,1.00,S,0.00,0.17,18492,28676,1,1,0,yes
+12:13:52.698,2.00,R,0.00,0.33,18556,28676,1,5,0,yes
+12:13:53.699,3.00,S,1.00,0.50,44392,202768,3,34,0,yes
+12:13:54.698,4.00,S,1.00,0.33,44392,202768,3,34,0,yes
+12:13:55.698,5.00,S,0.00,0.00,44392,202768,3,34,0,yes
+12:13:56.697,6.00,S,0.00,0.33,44392,202768,3,34,0,yes
+12:13:57.697,7.00,S,1.00,0.50,69996,228372,3,34,0,yes
+12:13:58.698,8.00,S,0.00,0.33,69996,228372,3,34,0,yes
+12:13:59.698,9.00,S,0.00,0.33,69996,228372,3,34,0,yes
+12:14:00.699,10.00,S,4.00,1.16,95600,253976,3,34,0,yes
+12:14:01.700,11.01,S,0.00,0.17,95600,253976,3,34,0,yes
+12:14:02.700,12.01,S,0.00,0.17,95600,253976,3,34,0,yes
+12:14:03.700,13.01,S,5.00,1.16,121204,279580,3,34,0,yes
+12:14:04.701,14.01,S,0.00,0.33,121204,279580,3,34,0,yes
+12:14:05.701,15.01,S,0.00,0.33,121204,279580,3,34,0,yes
+12:14:06.702,16.01,S,5.00,1.00,146808,305184,3,34,0,yes
+12:14:07.702,17.01,S,0.00,0.17,146808,305184,3,34,0,yes
+12:14:08.702,18.01,S,0.00,0.33,146808,305184,3,34,0,yes
+12:14:09.700,19.01,S,4.01,1.17,172412,330788,3,34,0,yes
+12:14:10.700,20.01,S,0.00,0.17,172412,330788,3,34,0,yes
+12:14:11.700,21.01,S,0.00,0.33,172412,330788,3,34,0,yes
+12:14:12.698,22.00,S,5.01,1.17,198016,356392,3,34,0,yes
+12:14:13.698,23.00,S,0.00,0.17,198016,356392,3,34,0,yes
+12:14:14.697,24.00,S,0.00,0.33,198016,356392,3,34,0,yes
+12:14:15.697,25.00,S,5.00,1.00,223620,381996,3,34,0,yes
+12:14:16.697,26.00,S,0.00,0.00,223620,381996,3,34,0,yes
+12:14:17.697,27.00,S,0.00,0.33,223620,381996,3,34,0,yes
+12:14:18.698,28.00,S,5.00,1.16,249224,407600,3,34,0,yes
+12:14:19.699,29.00,S,0.00,0.33,249224,407600,3,34,0,yes
+12:14:20.698,30.00,S,0.00,0.33,249224,407600,3,34,0,yes
+12:14:21.698,31.00,S,4.00,0.83,274828,433204,3,34,0,yes
+12:14:22.697,32.00,S,1.00,0.50,274828,433204,3,34,0,yes
+12:14:23.698,33.00,S,0.00,0.17,274828,433204,3,34,0,yes
+12:14:24.698,34.00,S,4.00,1.00,300432,458808,3,34,0,yes
+12:14:25.699,35.00,S,0.00,0.33,300432,458808,3,34,0,yes
+12:14:26.699,36.00,S,0.00,0.33,300432,458808,3,34,0,yes
+12:14:27.699,37.00,S,4.00,0.83,326036,484412,3,34,0,yes
+12:14:28.699,38.00,S,1.00,0.50,326036,484412,3,34,0,yes
+12:14:29.699,39.00,S,0.00,0.33,326036,484412,3,34,0,yes
+12:14:30.699,40.01,S,4.00,0.83,351640,510016,3,34,0,yes
+12:14:31.699,41.01,S,1.00,0.33,351640,510016,3,34,0,yes
+12:14:32.700,42.01,S,0.00,0.33,351640,510016,3,34,0,yes
+12:14:33.699,43.00,S,3.00,0.84,377244,535620,3,34,0,yes
+12:14:34.697,44.00,S,1.00,0.50,377244,535620,3,34,0,yes
+12:14:35.697,45.00,S,0.00,0.17,377244,535620,3,34,0,yes
+12:14:36.696,46.00,S,4.00,1.00,402848,561224,3,34,0,yes
+12:14:37.695,47.00,S,1.00,0.50,402848,561224,3,34,0,yes
+12:14:38.695,48.00,S,0.00,0.33,402848,561224,3,34,0,yes
+12:14:39.697,49.00,S,3.99,0.83,428452,586828,3,34,0,yes
+12:14:40.698,50.00,S,1.00,0.50,428452,586828,3,34,0,yes
+12:14:41.698,51.00,S,0.00,0.17,428452,586828,3,34,0,yes
+12:14:42.697,52.00,S,4.00,0.83,454056,612432,3,34,0,yes
+12:14:43.696,53.00,S,0.00,0.33,454056,612432,3,34,0,yes
+12:14:44.697,54.00,S,0.00,0.33,454056,612432,3,34,0,yes
+12:14:45.697,55.00,S,4.00,0.83,479660,638036,3,34,0,yes
+12:14:46.699,56.01,S,0.00,0.33,479660,638036,3,34,0,yes
+12:14:47.701,57.01,S,1.00,0.83,479660,638036,3,34,0,yes
+12:14:48.700,58.01,S,3.00,0.67,505228,663640,3,34,0,yes
+12:14:49.699,59.00,S,0.00,0.33,505228,663640,3,34,0,yes
+12:14:50.699,60.00,S,0.00,0.67,505228,663640,3,34,0,yes
+12:14:51.699,61.01,S,4.00,1.16,530832,689244,3,34,0,yes
+12:14:52.699,62.01,S,0.00,0.17,530832,689244,3,34,0,yes
+12:14:53.700,63.01,S,0.00,0.33,530832,689244,3,34,0,yes
+12:14:54.701,64.01,S,1.00,0.50,536076,714848,3,34,0,yes
+12:14:55.700,65.01,S,4.00,0.83,18752,177164,3,34,0,yes
+12:14:56.700,66.01,S,1.00,0.33,18752,177164,3,34,0,yes
+12:14:57.699,67.01,S,0.00,0.33,18752,177164,3,34,0,yes
+12:14:58.700,68.01,S,0.00,0.33,18752,177164,3,34,0,yes
+12:14:59.701,69.01,S,1.00,0.50,18752,177164,3,34,0,yes
+12:15:00.701,70.01,S,3.00,0.83,44344,177164,3,34,0,yes
+12:15:01.702,71.01,S,0.00,0.33,44344,177164,3,34,0,yes
+12:15:02.702,72.01,S,2.00,0.33,44344,177164,3,34,0,yes
+12:15:03.702,73.01,S,3.00,1.00,69944,177164,3,34,0,yes
+12:15:04.702,74.01,S,0.00,0.17,69944,177164,3,34,0,yes
+12:15:05.703,75.01,S,1.00,0.50,69944,177164,3,34,0,yes
+12:15:06.694,76.00,S,5.05,0.84,95560,242700,3,34,0,yes
+12:15:07.693,77.00,S,0.00,0.17,95560,242700,3,34,0,yes
+12:15:08.694,78.00,S,1.00,0.50,95560,242700,3,34,0,yes
+12:15:09.693,79.00,S,5.00,0.83,121148,242700,3,34,0,yes
+12:15:10.693,80.00,S,0.00,0.33,121148,242700,3,34,0,yes
+12:15:11.693,81.00,S,1.00,0.33,121148,242700,3,34,0,yes
+12:15:12.694,82.00,S,4.00,1.00,146764,308236,3,34,0,yes
+12:15:13.694,83.00,S,0.00,0.50,146764,308236,3,34,0,yes
+12:15:14.695,84.00,S,0.00,0.17,146764,308236,3,34,0,yes
+12:15:15.695,85.00,S,4.00,1.16,172352,308236,3,34,0,yes
+12:15:16.695,86.00,S,0.00,0.17,172352,308236,3,34,0,yes
+12:15:17.695,87.00,S,0.00,0.33,172352,308236,3,34,0,yes
+12:15:18.696,88.00,S,4.00,1.00,197968,373772,3,34,0,yes
+12:15:19.697,89.00,S,0.00,0.17,197968,373772,3,34,0,yes
+12:15:20.696,90.00,S,0.00,0.33,197968,373772,3,34,0,yes
+12:15:21.697,91.00,S,5.00,1.16,223556,373772,3,34,0,yes
+12:15:22.697,92.00,S,0.00,0.33,223556,373772,3,34,0,yes
+12:15:23.698,93.00,S,0.00,0.17,223556,373772,3,34,0,yes
+12:15:24.699,94.00,S,5.00,1.00,249172,439308,3,34,0,yes
+12:15:25.700,95.01,S,0.00,0.33,249172,439308,3,34,0,yes
+12:15:26.701,96.01,S,0.00,0.17,249172,439308,3,34,0,yes
+12:15:27.702,97.01,S,4.00,1.16,274760,439308,3,34,0,yes
+12:15:28.703,98.01,S,0.00,0.33,274760,439308,3,34,0,yes
+12:15:29.703,99.01,S,0.00,0.17,274760,439308,3,34,0,yes
+12:15:30.693,100.00,S,5.05,1.01,300376,504844,3,34,0,yes
+12:15:31.694,101.00,S,0.00,0.33,300376,504844,3,34,0,yes
+12:15:32.694,102.00,S,0.00,0.33,300376,504844,3,34,0,yes
+12:15:33.694,103.00,S,3.00,1.00,325940,504844,3,34,0,yes
+12:15:34.695,104.00,S,0.00,0.17,325940,504844,3,34,0,yes
+12:15:35.694,105.00,S,0.00,0.33,325940,504844,3,34,0,yes
+12:15:36.693,106.00,S,5.00,1.00,351556,570380,3,34,0,yes
+12:15:37.693,107.00,S,0.00,0.33,351556,570380,3,34,0,yes
+12:15:38.694,108.00,S,0.00,0.17,351556,570380,3,34,0,yes
+12:15:39.695,109.00,S,4.00,1.00,377144,570380,3,34,0,yes
+12:15:40.695,110.00,S,1.00,0.33,377144,570380,3,34,0,yes
+12:15:41.696,111.00,S,0.00,0.33,377144,570380,3,34,0,yes
+12:15:42.696,112.00,S,4.00,0.83,402760,635916,3,34,0,yes
+12:15:43.697,113.00,S,1.00,0.50,402760,635916,3,34,0,yes
+12:15:44.697,114.00,S,0.00,0.33,402760,635916,3,34,0,yes
+12:15:45.698,115.00,S,4.00,0.83,428348,635916,3,34,0,yes
+12:15:46.698,116.00,S,1.00,0.33,428348,635916,3,34,0,yes
+12:15:47.699,117.00,S,0.00,0.33,428348,635916,3,34,0,yes
+12:15:48.699,118.00,S,0.00,0.33,428892,701452,3,34,0,yes
+12:15:49.699,119.00,S,4.00,1.00,453964,701452,3,34,0,yes
+12:15:50.698,120.00,S,0.00,0.67,453964,701452,3,34,0,yes
+12:15:51.697,121.00,S,0.00,0.33,453964,701452,3,34,0,yes
+12:15:52.697,122.00,S,5.00,1.00,479552,701452,3,34,0,yes
+12:15:53.697,123.00,S,0.00,0.17,479552,701452,3,34,0,yes
+12:15:54.698,124.00,S,0.00,0.33,479552,701452,3,34,0,yes
+12:15:55.698,125.00,S,5.00,1.00,505168,766988,3,34,0,yes
+12:15:56.699,126.00,S,0.00,0.33,505168,766988,3,34,0,yes
+12:15:57.700,127.01,S,0.00,0.17,505168,766988,3,34,0,yes
+12:15:58.700,128.01,S,4.00,1.00,530756,766988,3,34,0,yes
+12:15:59.701,129.01,S,0.00,0.33,530756,766988,3,34,0,yes
+12:16:00.701,130.01,S,0.00,0.33,530756,766988,3,34,0,yes
+12:16:01.701,131.01,S,6.00,1.00,69920,177164,3,34,0,yes
+12:16:02.702,132.01,S,0.00,0.33,69920,177164,3,34,0,yes
+12:16:03.701,133.01,S,0.00,0.17,69920,177164,3,34,0,yes
+12:16:04.701,134.01,S,0.00,0.33,69920,177164,3,34,0,yes
+12:16:05.701,135.01,S,1.00,0.33,69920,177164,3,34,0,yes
+12:16:06.702,136.01,S,0.00,0.33,69920,177164,3,34,0,yes
+12:16:07.702,137.01,S,0.00,0.17,69920,177164,3,34,0,yes
+12:16:08.702,138.01,S,0.00,0.50,69920,177164,3,34,0,yes
+12:16:09.693,139.00,S,1.01,0.34,69920,177164,3,34,0,yes
+12:16:10.694,140.00,S,0.00,0.33,69920,177164,3,34,0,yes
+12:16:11.694,141.00,S,0.00,0.33,69920,177164,3,34,0,yes
+12:16:12.694,142.00,S,4.00,1.00,95536,242700,3,34,0,yes
+12:16:13.695,143.00,S,0.00,0.17,95536,242700,3,34,0,yes
+12:16:14.695,144.00,S,1.00,0.50,95536,242700,3,34,0,yes
+12:16:15.696,145.00,S,4.00,1.00,121124,242700,3,34,0,yes
+12:16:16.696,146.00,S,0.00,0.33,121124,242700,3,34,0,yes
+12:16:17.697,147.00,S,0.00,0.00,121124,242700,3,34,0,yes
+12:16:18.698,148.00,S,2.00,1.00,145668,308236,3,34,0,yes
+12:16:19.699,149.00,S,1.00,0.33,145668,308236,3,34,0,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      3 47179,S,do_select
+    147 47179,S,futex_wait
+      2 47212,R,
+    145 47212,S,do_select
+    147 47213,S,do_select

@@ -1,0 +1,80 @@
+# B4-2 M1.5 bonus - Scheduler log lines (app.stdout.log, reviewed excerpt) from the three healthy runs
+# (MEMORY_LIMIT=512, MULTI_THREAD_ENABLE=false; CPU_MAX_OCCUPY 30 / 10 / 30). Timestamps are the app's own.
+=== m13-cpu-occ30
+2026-12-04 12:11:21,102 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-04 12:11:21,103 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-04 12:11:21,103 [INFO] [Scheduler] Starting task execution...
+2026-12-04 12:11:21,103 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-04 12:11:21,155 [INFO] [Thread-A] Calculating... (40%)
+2026-12-04 12:11:21,206 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-04 12:11:21,257 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-04 12:11:21,309 [INFO] [Thread-B] Calculating... (40%)
+2026-12-04 12:11:21,361 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-04 12:11:21,412 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-04 12:11:21,464 [INFO] [Thread-C] Calculating... (40%)
+2026-12-04 12:11:21,516 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-04 12:11:21,567 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-04 12:11:21,617 [INFO] [Thread-A] Calculating... (80%)
+2026-12-04 12:11:21,669 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-04 12:11:21,720 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-04 12:11:21,772 [INFO] [Thread-B] Calculating... (80%)
+2026-12-04 12:11:21,823 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-04 12:11:21,874 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-04 12:11:21,925 [INFO] [Thread-C] Calculating... (80%)
+2026-12-04 12:11:21,976 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-04 12:11:22,028 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-04 12:11:22,079 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-04 12:11:22,131 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-04 12:11:22,183 [INFO] [Scheduler] All tasks completed.
+=== m13-cpu-occ10
+2026-12-04 12:13:52,596 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-04 12:13:52,596 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-04 12:13:52,596 [INFO] [Scheduler] Starting task execution...
+2026-12-04 12:13:52,596 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-04 12:13:52,648 [INFO] [Thread-A] Calculating... (40%)
+2026-12-04 12:13:52,699 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-04 12:13:52,750 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-04 12:13:52,801 [INFO] [Thread-B] Calculating... (40%)
+2026-12-04 12:13:52,852 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-04 12:13:52,903 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-04 12:13:52,955 [INFO] [Thread-C] Calculating... (40%)
+2026-12-04 12:13:53,007 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-04 12:13:53,059 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-04 12:13:53,109 [INFO] [Thread-A] Calculating... (80%)
+2026-12-04 12:13:53,160 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-04 12:13:53,212 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-04 12:13:53,264 [INFO] [Thread-B] Calculating... (80%)
+2026-12-04 12:13:53,315 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-04 12:13:53,367 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-04 12:13:53,419 [INFO] [Thread-C] Calculating... (80%)
+2026-12-04 12:13:53,471 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-04 12:13:53,522 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-04 12:13:53,574 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-04 12:13:53,625 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-04 12:13:53,677 [INFO] [Scheduler] All tasks completed.
+=== m12-port-check
+2026-12-04 12:19:38,260 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-04 12:19:38,260 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-04 12:19:38,261 [INFO] [Scheduler] Starting task execution...
+2026-12-04 12:19:38,261 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-04 12:19:38,313 [INFO] [Thread-A] Calculating... (40%)
+2026-12-04 12:19:38,363 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-04 12:19:38,415 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-04 12:19:38,466 [INFO] [Thread-B] Calculating... (40%)
+2026-12-04 12:19:38,548 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-04 12:19:38,600 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-04 12:19:38,650 [INFO] [Thread-C] Calculating... (40%)
+2026-12-04 12:19:38,702 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-04 12:19:38,752 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-04 12:19:38,804 [INFO] [Thread-A] Calculating... (80%)
+2026-12-04 12:19:38,856 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-04 12:19:38,907 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-04 12:19:38,959 [INFO] [Thread-B] Calculating... (80%)
+2026-12-04 12:19:39,010 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-04 12:19:39,062 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-04 12:19:39,113 [INFO] [Thread-C] Calculating... (80%)
+2026-12-04 12:19:39,164 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-04 12:19:39,216 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-04 12:19:39,267 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-04 12:19:39,318 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-04 12:19:39,369 [INFO] [Scheduler] All tasks completed.

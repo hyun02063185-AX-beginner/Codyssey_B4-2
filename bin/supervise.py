@@ -17,7 +17,12 @@ Order of work:
      ran, exec_error is recorded and the exit code is 70.
   3. a pidfd is opened for the child (still unreaped, so it is this child): every signal is sent through
      the pidfd, and the pidfd tells when the child ended (no PID-reuse window).
-  4. monitor.sh watch --pid PID --start-ticks T is started (own process group).
+  4. monitor.sh watch --pid PID --start-ticks T is started (own process group). The provided app runs its
+     work in a child process, so the command's first child (looked for during 15 s) gets a second watcher
+     (records in worker/). It is accepted only if, with its pidfd held, it is alive and its parent is the
+     command (no PID-reuse window). On SIGKILL escalation it is killed too; after the end it must not be left
+     running (worker_left_running=no | yes_killed | yes_already_gone | yes_kill_unconfirmed); on an unexpected
+     wrapper error it is killed as well.
   5. stop request (operator signal or --max-runtime): SIGTERM, and SIGKILL 10 s later if still alive.
   6. wait4() -> exit_kind=exit + exit_code, or exit_kind=signal + signal (+ core_dumped), ru_maxrss.
   7. the watcher gets interval + 5 s to see the end by itself, then SIGTERM, then SIGKILL; its result is
@@ -28,11 +33,13 @@ exit: the command's exit code, or 128+signal when it was killed by a signal; 70 
 import argparse, ctypes, errno, os, pwd, select, signal, stat, subprocess, sys, time
 
 KILL_AFTER_S = 10        # SIGTERM -> SIGKILL escalation delay
-WATCH_GRACE_S = 5        # watcher gets interval + this to finish by itself after the command ended
+WATCH_GRACE_S = 5
+WORKER_FIND_S = 15       # look this long after start for the command's worker child (the app forks one)        # watcher gets interval + this to finish by itself after the command ended
 PR_SET_NO_NEW_PRIVS = 38
 
 PENDING = []             # signals received (handled in the main loop, never inside the handler)
 CHILD = None             # the started command until it is reaped (killed and reaped on any unexpected error)
+WORKER_FD = None         # pidfd of the command's verified worker child (killed on any unexpected error too)
 
 
 def on_signal(num, _frame):
@@ -189,6 +196,94 @@ def copy_logs(log_dir, dst_dir):
     return n, failed
 
 
+def first_child(pid):
+    """the oldest direct child of pid, or None (the provided app runs a worker child; M1.2)"""
+    try:
+        with open(f'/proc/{pid}/task/{pid}/children') as f:
+            kids = [int(x) for x in f.read().split()]
+    except (OSError, ValueError):
+        return None
+    return min(kids) if kids else None
+
+
+def ppid_and_ticks(pid):
+    """(ppid, start ticks) from ONE read of /proc/PID/stat (fields 4 and 22, counted after the ')' that ends
+    comm), or (None, None)"""
+    try:
+        with open(f'/proc/{pid}/stat') as f:
+            rest = f.read().rsplit(')', 1)[1].split()
+        return int(rest[1]), int(rest[19])
+    except (OSError, ValueError, IndexError):
+        return None, None
+
+
+def kill_worker(fd, wait_s):
+    """SIGKILL through the pidfd and wait for the exit -> 'killed' | 'already_gone' | 'kill_unconfirmed'"""
+    try:
+        signal.pidfd_send_signal(fd, signal.SIGKILL)
+    except ProcessLookupError:
+        return 'already_gone'
+    except OSError:
+        return 'kill_unconfirmed'
+    return 'killed' if select.select([fd], [], [], wait_s)[0] else 'kill_unconfirmed'
+
+
+def start_watch(a, target, ticks, out, logname):
+    """monitor.sh watch on one process (own process group) -> (Popen, pidfd)"""
+    wlog = open(os.path.join(a.exp, logname), 'xb')
+    try:
+        w = subprocess.Popen([a.monitor, 'watch', '--pid', str(target), '--start-ticks', str(ticks),
+                              '--out', out, '--interval', a.interval, '--port', a.port],
+                             stdin=subprocess.DEVNULL, stdout=wlog, stderr=subprocess.STDOUT,
+                             process_group=0, close_fds=True)
+    finally:
+        wlog.close()
+    return w, os.pidfd_open(w.pid)
+
+
+def finish_watch(a, meta, watcher, wfd, out, early, prefix=''):
+    """give a watcher interval + grace to end by itself, then TERM, then KILL; record; -> complete?"""
+    stopped = 'no'
+    grace = float(a.interval) + WATCH_GRACE_S
+    for sig, wait_s in ((None, grace), (signal.SIGTERM, WATCH_GRACE_S), (signal.SIGKILL, WATCH_GRACE_S)):
+        if sig is not None:
+            stopped = sig_name(sig)
+            try:
+                signal.pidfd_send_signal(wfd, sig)
+            except ProcessLookupError:
+                pass
+        end = time.monotonic() + wait_s
+        while watcher.poll() is None and time.monotonic() < end:
+            if PENDING:                        # operator insists: stop waiting for the watcher
+                PENDING.clear(); break
+            select.select([wfd], [], [], max(0, min(0.2, end - time.monotonic())))
+        if watcher.poll() is not None:
+            break
+    wrc = watcher.wait()
+    os.close(wfd)
+    meta(prefix + 'watch_exit', wrc if wrc >= 0 else f'signal:{sig_name(-wrc)}')
+    meta(prefix + 'watch_stopped_by_wrapper', stopped)
+    reason = ''
+    try:
+        with open(os.path.join(out, 'events.log')) as f:
+            for line in f:
+                if ' WATCH_END ' in line:
+                    reason = line.split('reason=', 1)[1].split()[0]
+    except (OSError, IndexError):
+        pass
+    meta(prefix + 'watch_end_reason', reason or 'none')
+    live = 0                                   # samples taken while the process was alive (state not Z)
+    try:
+        with open(os.path.join(out, 'proc.csv')) as f:
+            next(f, None)
+            live = sum(1 for line in f if len(line.split(',')) > 5 and line.split(',')[5] != 'Z')
+    except OSError:
+        pass
+    meta(prefix + 'watch_live_samples', live)
+    return (wrc == 0 and not early and stopped == 'no' and live > 0
+            and reason in ('target_gone', 'target_exited_zombie'))
+
+
 def main():
     ap = argparse.ArgumentParser(prog='supervise.py')
     ap.add_argument('--exp', required=True)
@@ -239,7 +334,7 @@ def main():
         return 70
     finally:
         out.close(); err.close()
-    global CHILD
+    global CHILD, WORKER_FD
     CHILD = child
     pid = child.pid
     pidfd = os.pidfd_open(pid)                 # child is unreaped, so this pidfd is that exact process
@@ -250,13 +345,8 @@ def main():
     # 4. watcher
     wpid = wfd_pidfd = None
     try:
-        wlog = open(os.path.join(a.exp, 'watch.stdout.log'), 'xb')
-        watcher = subprocess.Popen([a.monitor, 'watch', '--pid', str(pid), '--start-ticks', str(ticks),
-                                    '--out', a.exp, '--interval', a.interval, '--port', a.port],
-                                   stdin=subprocess.DEVNULL, stdout=wlog, stderr=subprocess.STDOUT,
-                                   process_group=0, close_fds=True)
-        wlog.close()
-        wpid = watcher.pid; wfd_pidfd = os.pidfd_open(wpid)
+        watcher, wfd_pidfd = start_watch(a, pid, ticks, a.exp, 'watch.stdout.log')
+        wpid = watcher.pid
         meta('watch_pid', wpid)
     except OSError as ex:
         watcher = None
@@ -269,6 +359,9 @@ def main():
     if wfd_pidfd is not None:
         poller.register(wfd_pidfd, select.POLLIN)
     stop_reason = None; term_at = None; sent = []; watch_early = False
+    # worker: the first child of the command, looked for during the first WORKER_FIND_S seconds; it gets its
+    # own watcher (records in worker/) and a pidfd, so it can be killed too and is never left running
+    worker = wk_fd = wk_watch = wk_wfd = None; wk_early = False
     maxrt_at = t0 + a.max_runtime if a.max_runtime > 0 else None
 
     def send(sig):
@@ -277,6 +370,11 @@ def main():
             sent.append(sig_name(sig))
         except ProcessLookupError:
             pass                               # already ended
+        if sig == signal.SIGKILL and wk_fd is not None:
+            try:
+                signal.pidfd_send_signal(wk_fd, sig)
+            except ProcessLookupError:
+                pass
 
     def request_stop(reason):                  # signal first, record afterwards
         nonlocal stop_reason, term_at
@@ -296,8 +394,40 @@ def main():
             waits.append(maxrt_at - now)
         if term_at is not None and 'KILL' not in sent:
             waits.append(term_at + KILL_AFTER_S - now)
+        if worker is None and now - t0 < WORKER_FIND_S:
+            waits.append(0.2)                  # look for the worker child every 0.2 s for a while
         timeout = max(0, int(min(waits) * 1000) + 1) if waits else None
         ready = {fd for fd, _ in poller.poll(timeout)}
+        if worker is None and time.monotonic() - t0 < WORKER_FIND_S:
+            c = first_child(pid)
+            if c is not None:
+                fd = None
+                try:
+                    fd = os.pidfd_open(c)
+                    # the PID read from /proc may have ended and been reused before pidfd_open: accept it only
+                    # if, with the pidfd already held, its parent is the command (ppid and start ticks from
+                    # one /proc read) and the pidfd still says alive AFTER that read (so the read was of it)
+                    c_ppid, c_ticks = ppid_and_ticks(c)
+                    if c_ppid != pid or select.select([fd], [], [], 0)[0]:
+                        raise ProcessLookupError(errno.ESRCH, 'worker candidate ended or is not our child')
+                    wk_fd = fd; fd = None
+                    WORKER_FD = wk_fd
+                    worker = c
+                    meta('worker_pid', c); meta('worker_start_ticks', c_ticks)
+                    meta('worker_found_ts', stamp()[1])
+                    wk_watch, wk_wfd = start_watch(a, c, c_ticks, os.path.join(a.exp, 'worker'),
+                                                   'worker-watch.stdout.log')
+                    meta('worker_watch_pid', wk_watch.pid)
+                    poller.register(wk_wfd, select.POLLIN)
+                    say(f'worker child pid={c} found; watching it too -> worker/')
+                except ProcessLookupError:
+                    pass                           # candidate gone / not ours: quietly look again in 0.2 s
+                except OSError as ex:
+                    meta('worker_watch_start_error', ex.strerror)
+                    say(f'WARNING worker child {c}: watch could not start ({ex.strerror})')
+                finally:
+                    if fd is not None:             # a rejected candidate's pidfd is closed at once
+                        os.close(fd)
         try:
             while os.read(rfd, 64):
                 pass
@@ -318,6 +448,9 @@ def main():
             watch_early = True; poller.unregister(wfd_pidfd)
             meta('watch_ended_early_ts', stamp()[1])
             say('WARNING monitor.sh watch ended while the command is still running (observation incomplete)')
+        if wk_wfd is not None and wk_wfd in ready and not wk_early:
+            wk_early = True; poller.unregister(wk_wfd)  # the worker may end before the command: noted only
+            meta('worker_watch_ended_ts', stamp()[1])
 
     # 6. exact end status
     end_ms, end_ts = stamp(); dur_ms = int((time.monotonic() - t0) * 1000)
@@ -340,50 +473,25 @@ def main():
     meta('exit_status', rc)
     meta('ru_maxrss_kib', ru.ru_maxrss)
     meta('ru_utime_s', f'{ru.ru_utime:.2f}'); meta('ru_stime_s', f'{ru.ru_stime:.2f}')
+    if wk_fd is not None:                      # the worker must not outlive the command
+        if select.select([wk_fd], [], [], 2.0)[0]:
+            meta('worker_left_running', 'no')
+        else:
+            res = kill_worker(wk_fd, 5.0)         # killed | already_gone | kill_unconfirmed
+            meta('worker_left_running', 'yes_' + res)
+            say(f'WARNING worker pid {worker} was still running after the command ended: SIGKILL -> {res}')
+        WORKER_FD = None
+        os.close(wk_fd)
 
     # 7. watcher result (separate from the command's status); the command ran, so no watcher = incomplete
     observation = 'incomplete'
     if watcher is not None:
-        stopped = 'no'
-        grace = float(a.interval) + WATCH_GRACE_S
-        for sig, wait_s in ((None, grace), (signal.SIGTERM, WATCH_GRACE_S), (signal.SIGKILL, WATCH_GRACE_S)):
-            if sig is not None:
-                stopped = sig_name(sig)
-                try:
-                    signal.pidfd_send_signal(wfd_pidfd, sig)
-                except ProcessLookupError:
-                    pass
-            end = time.monotonic() + wait_s
-            while watcher.poll() is None and time.monotonic() < end:
-                if PENDING:                    # operator insists: stop waiting for the watcher
-                    PENDING.clear(); break
-                select.select([wfd_pidfd], [], [], max(0, min(0.2, end - time.monotonic())))
-            if watcher.poll() is not None:
-                break
-        wrc = watcher.wait()
-        os.close(wfd_pidfd)
-        meta('watch_exit', wrc if wrc >= 0 else f'signal:{sig_name(-wrc)}')
-        meta('watch_stopped_by_wrapper', stopped)
-        reason = ''
-        try:
-            with open(os.path.join(a.exp, 'events.log')) as f:
-                for line in f:
-                    if ' WATCH_END ' in line:
-                        reason = line.split('reason=', 1)[1].split()[0]
-        except (OSError, IndexError):
-            pass
-        meta('watch_end_reason', reason or 'none')
-        live = 0                               # samples taken while the command was alive (state not Z)
-        try:
-            with open(os.path.join(a.exp, 'proc.csv')) as f:
-                next(f, None)
-                live = sum(1 for line in f if len(line.split(',')) > 5 and line.split(',')[5] != 'Z')
-        except OSError:
-            pass
-        meta('watch_live_samples', live)
-        complete = (wrc == 0 and not watch_early and stopped == 'no' and live > 0
-                    and reason in ('target_gone', 'target_exited_zombie'))
-        observation = 'complete' if complete else 'incomplete'
+        observation = 'complete' if finish_watch(a, meta, watcher, wfd_pidfd, a.exp, watch_early) else 'incomplete'
+    worker_obs = 'none'
+    if wk_watch is not None:                   # wk_early is normal here: the worker usually ends first
+        worker_obs = 'complete' if finish_watch(a, meta, wk_watch, wk_wfd, os.path.join(a.exp, 'worker'), False,
+                                                'worker_') else 'incomplete'
+    meta('worker_observation', worker_obs)
     meta('observation', observation)
 
     # 8. app logs (a failure here is recorded; it never replaces the command's status)
@@ -401,7 +509,7 @@ def main():
     if meta.errors:
         say(f'WARNING {meta.errors} run.txt write(s) failed: the record is incomplete')
 
-    say(f'ended pid={pid} {how} status={rc} stop={stop_reason} duration_ms={dur_ms} observation={observation}')
+    say(f'ended pid={pid} {how} status={rc} stop={stop_reason} duration_ms={dur_ms} observation={observation} worker={worker or "none"} worker_observation={worker_obs}')
     if observation != 'complete':
         say('WARNING observation is incomplete: see watch_* in run.txt and watch.stdout.log')
     say(f'records: {a.exp}')
@@ -412,6 +520,8 @@ if __name__ == '__main__':
     try:
         sys.exit(main())
     except BaseException:
+        if WORKER_FD is not None:                            # verified worker child: never leave it behind
+            say(f'ERROR wrapper failed; worker SIGKILL -> {kill_worker(WORKER_FD, 5.0)}')
         if CHILD is not None and CHILD.returncode is None:   # never leave a started command behind
             try:
                 os.kill(CHILD.pid, signal.SIGKILL)               # unreaped child: the PID is still ours

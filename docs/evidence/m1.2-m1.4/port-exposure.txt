@@ -1,0 +1,28 @@
+# B4-2 M1.2 - tcp/15034 exposure check (Claude's measurement on the Mac host, 2026-12-04 12:19, during run m12-port-check).
+# Copied from the session transcript. The Mac user name and the Mac's LAN address are masked as <user> / <Mac LAN IP>.
+# The guest side of the same run is in other-runs.txt (worker LISTEN yes) and wrapper-and-kernel-checks.txt.
+
+$ orbctl run -m b4-2-lab sudo ss -H -ltnp 'sport = :15034'          (during the first run, 12:01)
+LISTEN 0      1      0.0.0.0:15034 0.0.0.0:* users:(("agent-leak-app",pid=35949,fd=4))
+
+$ lsof -nP -iTCP:15034 -sTCP:LISTEN                                  (Mac, app running)
+COMMAND     PID  USER   FD   TYPE  DEVICE  SIZE/OFF NODE NAME
+OrbStack  33311  <user> 120u IPv4  0x...   0t0      TCP *:15034 (LISTEN)
+
+$ nc -z -G 2 127.0.0.1 15034                                         (Mac -> its own loopback)
+Connection to 127.0.0.1 port 15034 [tcp/*] succeeded!
+
+$ nc -z -G 2 <Mac LAN IP> 15034                                      (Mac -> its own LAN address, from the Mac itself)
+Connection to <Mac LAN IP> port 15034 [tcp/*] succeeded!
+
+$ lsof -nP -iTCP:15034 -sTCP:LISTEN                                  (Mac, after the app ended)
+(no output)
+
+$ orbctl config show | grep -iE 'lan|expose|forward'                 (read only; not changed)
+docker.expose_ports_to_lan: true
+machines.expose_ports_to_lan: true
+machines.forward_ports: true
+
+# Limits: the LAN connection was made from the Mac to its own LAN address, not from another computer. A Mac
+# listener on *:15034 normally accepts LAN connections, but reachability from other hosts (and any Mac firewall
+# effect) was not tested.

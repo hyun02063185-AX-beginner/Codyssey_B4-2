@@ -48,9 +48,12 @@ def main():
     ap.add_argument("--exit-code", type=int, default=0)
     ap.add_argument("--ignore-term", action="store_true")
     ap.add_argument("--odd-comm", action="store_true")
+    ap.add_argument("--child-sec", type=float, default=0,
+                    help="fork one child that sleeps this long, like the provided app's worker (not waited for)")
     a = ap.parse_args()
     if not (0 <= a.mem_mib <= MAX_MEM_MIB and 1 <= a.mem_step <= 64 and 1 <= a.threads <= MAX_THREADS
-            and 0 <= a.exit_code <= 255 and a.cpu_sec + a.lock_sec + a.hold_sec + a.mem_mib / a.mem_step <= MAX_RUNTIME):
+            and 0 <= a.exit_code <= 255 and a.cpu_sec + a.lock_sec + a.hold_sec + a.mem_mib / a.mem_step <= MAX_RUNTIME
+            and 0 <= a.child_sec <= MAX_RUNTIME):
         ap.error("argument outside the safety caps")
     if a.ignore_term:
         signal.signal(signal.SIGTERM, signal.SIG_IGN)
@@ -62,6 +65,15 @@ def main():
         log(f"listening on 127.0.0.1:{a.listen}")
     log(f"start uid={os.getuid()} env MEMORY_LIMIT={os.environ.get('MEMORY_LIMIT')} "
         f"CPU_MAX_OCCUPY={os.environ.get('CPU_MAX_OCCUPY')} MULTI_THREAD_ENABLE={os.environ.get('MULTI_THREAD_ENABLE')}")
+
+    if a.child_sec:
+        child = os.fork()
+        if child == 0:                     # the child: sleep, then leave without running the parent's phases
+            log(f"child sleeping {a.child_sec}s")
+            time.sleep(a.child_sec)
+            log("child exit 0")
+            os._exit(0)
+        log(f"forked child pid={child} (not waited for)")
 
     if a.cpu_sec:
         log(f"cpu phase {a.cpu_sec}s")

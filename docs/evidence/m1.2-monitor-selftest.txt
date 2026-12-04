@@ -1,0 +1,154 @@
+# B4-2 M1.2 tool self-test after the worker-child watcher was added to bin/supervise.py and the Codex M1.2-1
+# and M1.2-2 fixes (worker identity check from one /proc read, confirmed worker cleanup). Synthetic processes only (fake-agent.py --child-sec
+# forks a child like the provided app's worker). Command: orbctl run -m b4-2-lab sudo -n bash /opt/agent-lab/tests/monitor-selftest.sh
+# 145 checks = 143 (M1.1) + 7 new worker checks - 5 app-log-copy checks: those only run when /var/log/agent-app is
+# empty (they must not touch existing app data); after the first app run it holds agent_app.log, so they were skipped by design.
+
+# selftest 2026-12-04T12:38:42+09:00  records /var/lib/agent-lab/selftest/20261204T123842
+# tools monitor.sh:0954a8d6b36f run-agent.sh:bb13e0afae48 check-env.sh:fba6feafbd5d supervise.py:7ae26cafeccb
+ok 1 - watch without target -> usage error (exit 2)
+ok 2 - watch --pid abc -> usage error (exit 2)
+ok 3 - watch --pid and --exe together -> usage error (exit 2)
+ok 4 - watch --interval 0.1 -> usage error (exit 2)
+ok 5 - watch --interval with 3 decimals -> usage error (exit 2)
+ok 6 - watch unknown option -> usage error (exit 2)
+ok 7 - health with extra argument -> usage error (exit 2)
+ok 8 - unknown mode -> usage error (exit 2)
+ok 9 - watch non-existent PID 4194297 -> target error (exit 1)
+ok 10 - no output dir left for the non-existent PID
+ok 11 - watch --exe with no such process -> target error (exit 1)
+ok 12 - --exe matching 2 processes -> ambiguous, refused (exit 1)
+ok 13 - --exe single match -> watched (exit 0)
+ok 14 - --exe identified the right PID (57994)
+ok 15 - --start-ticks mismatch at start (PID reuse) -> refused (exit 1)
+ok 16 - no output dir left after PID reuse refusal
+ok 17 - existing output dir is not overwritten (exit 2)
+ok 18 - non-root watch of another user's process (until it ends) (exit 0)
+ok 19 - non-root identification fell back to argv[0]
+ok 20 - non-root watch wrote sample rows
+ok 21 - non-root sees no socket owner (listen_owner na/unknown, never yes)
+ok 22 - non-root watch detected the end (TARGET_GONE)
+ok 23 - watch into a full filesystem -> exit 2 (records incomplete) (exit 2)
+ok 24 -   WRITE_ERROR and write_errors=1 reported on stdout
+ok 25 - MEMORY_LIMIT=600 -> preflight refused (exit 65)
+ok 26 - preflight message names MEMORY_LIMIT range
+ok 27 - CPU_MAX_OCCUPY=9, MULTI_THREAD_ENABLE=yes -> preflight refused (exit 65)
+ok 28 - both value errors reported
+ok 29 - experiment values missing -> refused (exit 65)
+ok 30 - one experiment value missing (only 2 of 3 --set) -> refused (exit 65)
+ok 31 - the same --set key twice -> usage error (exit 64)
+ok 32 - --interval 0.1 is refused before anything starts (exit 64)
+ok 33 - no experiment dir created by refused runs
+ok 34 - no synthetic process started by refused runs
+ok 35 - relative command path -> usage error (exit 64)
+ok 36 - bad --name -> usage error (exit 64)
+ok 37 -   error message has no control characters (value sanitised)
+ok 38 - provided app without --approved-app-run -> refused (exit 66)
+ok 39 - provided app through a symlink without approval -> refused (exit 66)
+ok 40 - command outside /opt/agent-lab/tests without approval (/usr/bin/sleep) -> refused (exit 66)
+ok 41 - provided app wrapped in /usr/bin/env -> refused (exit 66)
+ok 42 - --approved-app-run with a command other than the app -> refused (exit 66)
+ok 43 -   message says approval allows only the provided app
+ok 44 - root-owned copy in /opt/agent-lab/tests that is not a deployed tool -> refused (exit 66)
+ok 45 - provided app was not started (no process)
+ok 46 - app log dir unchanged by the refused runs
+ok 47 - no experiment dir for the refused gate runs
+ok 48 - B42_* environment overrides are ignored (fixed tool and env paths) (exit 0)
+ok 49 -   real env file and real watcher were used
+ok 50 - wrapper returns the command's exit code (exit 3)
+ok 51 - experiment dir has proc.csv threads.csv events.log run.txt
+ok 52 - run.txt exit_kind=exit exit_code=3 stop_reason=none wrapper_sent=none
+ok 53 - run.txt observation=complete (watch_exit=0, ended by itself)
+ok 54 - run.txt ru_maxrss_kib from wait4 >= 98304 KiB for the 96 MiB phase (111432)
+ok 55 - run.txt keeps the full command line and all 4 tool hashes (no truncation)
+ok 56 - all proc.csv rows are the recorded PID 58676
+ok 57 - proc.csv has >= 10 rows
+ok 58 - command ran as agent-runner (uid 999) with the validated env
+ok 59 - proc_cpu_pct reached >= 80 during the CPU phase (max 100.61; 100 = one core)
+ok 60 - sys_cpu_pct stays on the whole-machine scale (max 17.06 <= 100, ncpu 6)
+ok 61 - rss_kib rose by >= 90000 KiB during the 96 MiB phase (10332 -> 111664)
+ok 62 - threads column shows the extra waiting threads (max 4 >= 4)
+ok 63 - threads.csv recorded >= 4 distinct TIDs (4)
+ok 64 - threads.csv has per-thread state and cpu_pct
+ok 65 - threads.csv: the first row of every TID has an empty cpu_pct (no history from another thread)
+ok 66 - threads.csv: every row has exactly 8 fields (comm with , " TAB sanitised)
+ok 67 - threads.csv: odd thread name stored as w___1
+ok 68 - threads.csv wchan collected (top:      24 futex_wait;     22 hrtimer_nanosleep)
+ok 69 - LISTEN on 15034 seen with owner=target (root watcher)
+ok 70 - listen column is never 'error'
+ok 71 - events.log: WATCH_START, TARGET_GONE|TARGET_EXITED, WATCH_END
+ok 72 - epoch_ms strictly increasing in proc.csv (violations 0)
+ok 73 - elapsed_s never decreases
+ok 74 - elapsed_s (monotonic) and epoch_ms (wall) agree within 0.1 s (max drift 0.006 s)
+ok 75 - no CLOCK_ADJUST in a normal run
+ok 76 - median sample interval 500 ms for --interval 0.5 (400-700)
+ok 77 - wrapper end 1796355546829 between last live sample 1796355546675 and first missing/zombie 1796355547175 + 500 ms
+ok 78 - port 15034 free after the run
+ok 79 - voluntary exit(143): wrapper status 143 (exit 143)
+ok 80 -   run.txt exit_kind=exit exit_code=143 (NOT a SIGTERM), wrapper_sent=none
+ok 81 - --max-runtime 2 stops the command by SIGTERM (status 128+15) (exit 143)
+ok 82 -   run.txt exit_kind=signal signal=TERM stop_reason=max_runtime wrapper_sent=TERM
+ok 83 -   duration about 2 s (2002 ms)
+ok 84 - voluntary exit(137): wrapper status 137 (exit 137)
+ok 85 -   run.txt exit_kind=exit exit_code=137 (NOT a SIGKILL)
+ok 86 -   no child process -> no worker record (worker_observation=none)
+ok 87 - command with a worker child (like the provided app): status 0 (exit 0)
+ok 88 -   worker child found and watched: worker_pid=59384, worker/ records complete, not left running
+ok 89 -   worker/events.log watched that PID and saw it end (gone, or zombie: the synthetic parent does not reap it)
+ok 90 - worker child outlives the command: wrapper still returns the command's status 0 (exit 0)
+ok 91 -   run.txt worker_left_running=yes_killed and a warning
+ok 92 -   no synthetic process left running
+ok 93 - SIGTERM ignored -> SIGKILL 10 s later (status 128+9) (exit 137)
+ok 94 -   run.txt signal=KILL wrapper_sent=TERM,KILL kill_escalated_ts set
+ok 95 -   escalation after 1 s + 10 s (11004 ms, 10500-14000)
+ok 96 - least privilege of the running command: uid/gid agent-runner, no extra groups, NoNewPrivs 1, no capabilities
+ok 97 - command runs in its own process group (pgid = pid, not the wrapper's)
+ok 98 - command has a clean environment (only PATH LANG HOME USER LOGNAME + 8 official variables)
+ok 99 - external SIGKILL (like the kernel OOM killer): status 128+9 (exit 137)
+ok 100 -   run.txt signal=KILL stop_reason=none wrapper_sent=none (not sent by the wrapper)
+ok 101 - exec failure (missing interpreter) -> wrapper error, nothing ran (exit 70)
+ok 102 -   run.txt started=no exec_error=ENOENT exit_kind=not_started (not an exit code 126/127)
+ok 103 - Ctrl-C (SIGINT) on the wrapper -> command stopped by SIGTERM (exit 143)
+ok 104 -   run.txt stop_reason=operator_INT signal=TERM
+ok 105 -   watcher saw the end after the operator stop
+ok 106 - SIGTERM on the wrapper -> recorded, command stopped by SIGTERM (exit 143)
+ok 107 -   run.txt stop_reason=operator_TERM
+ok 108 - watcher killed mid-run: wrapper still returns the command's own status (exit 0)
+ok 109 -   run.txt exit_code=0 and observation=incomplete, watch_exit=signal:KILL, watch_ended_early_ts set
+ok 110 -   operator warned about the incomplete observation
+ok 111 - --interval 12 with a 1 s command (exit 0)
+ok 112 -   watcher had interval+5 s and finished by itself (observation=complete, not stopped by the wrapper)
+ok 113 - experiment dir on a full filesystem: the stop (SIGTERM) still happens (exit 143)
+ok 114 -   run.txt write failure reported, record marked incomplete
+ok 115 -   no command left running
+ok 116 - AGENT_PORT=15035 -> error (exit 1)
+ok 117 -   message names the official port
+ok 118 - AGENT_HOME missing -> error (exit 1)
+ok 119 - malformed line (export) -> error (exit 1)
+ok 120 - group/other-writable env file -> error (exit 1)
+ok 121 - experiment value inside the env file -> error (exit 1)
+ok 122 -   message says to give it per run with --set
+ok 123 - MEMORY_LIMIT=abc -> error (exit 1)
+ok 124 - MEMORY_LIMIT=050 (leading zero) -> error (exit 1)
+ok 125 - MEMORY_LIMIT with an escape byte -> error (exit 1)
+ok 126 -   the escape byte is not echoed (value sanitised)
+ok 127 - boundary values 50/100/false -> OK (exit 0)
+ok 128 - boundary values 512/10/true -> OK (exit 0)
+ok 129 - --as agent-runner (deployed layout) -> OK (exit 0)
+ok 130 -   key is root:agent-runner 0640, run user has nologin and no extra groups
+ok 131 - --as nobody (no access to key/upload/log) -> error (exit 1)
+ok 132 -   nobody cannot read secret.key
+ok 133 -   key group must be the run user's group
+ok 134 - --set of a non-experiment key -> usage error (exit 2)
+ok 135 - --as a login user with extra groups -> error (exit 1)
+ok 136 -   login shell and supplementary groups reported
+ok 137 - non-root check-env: key dir not accessible -> warning, not a false error (exit 0)
+ok 138 -   non-root check-env reports the key as not inspectable
+ok 139 - no output or record contains the key content
+ok 140 - health check without the app -> UNHEALTHY (exit 1)
+ok 141 - health record keeps the official one-line format
+ok 142 - health check did not touch /var/log/agent-app/monitor.log
+ok 143 - no synthetic test process left
+ok 144 - temporary dir removed
+ok 145 - port 15034 free
+# result: 145 checks, 0 failed. records: /var/lib/agent-lab/selftest/20261204T123842

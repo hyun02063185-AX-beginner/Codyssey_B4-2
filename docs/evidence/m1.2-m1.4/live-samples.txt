@@ -1,0 +1,69 @@
+# B4-2 M1.3/M1.4 - live samples taken by Claude from a second guest shell DURING runs (not part of run records).
+# CPU run m13-cpu-occ100 (512/100/false), samples about 12, 20 and 28 s after start: top -b -H -n 1 (first rows of the
+# whole machine) and ps -L for both app processes. Sample 3 lacks ps -L: the app had already ended (pgrep empty).
+
+=== CPU sample 1
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0   21800   5740   2224 S   0.0   0.0   0:01.19 systemd
+      8 root      20   0 1348428  17420   3752 S   0.0   0.1   0:00.00 orbstac+
+      9 root      20   0 1348428  17420   3752 S   0.0   0.1   0:00.76 7
+     10 root      20   0 1348428  17420   3752 S   0.0   0.1   0:00.00 7
+     11 root      20   0 1348428  17420   3752 S   0.0   0.1   0:00.70 7
+
+    PID     TID  NI %CPU STAT WCHAN
+  45463   45463   0  0.4 S    -
+  45476   45476  10  0.7 SN   -
+
+=== CPU sample 2
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0   21800   5740   2224 S   0.0   0.0   0:01.19 systemd
+      8 root      20   0 1348428  17436   3752 S   0.0   0.1   0:00.00 orbstac+
+      9 root      20   0 1348428  17436   3752 S   0.0   0.1   0:00.76 7
+     10 root      20   0 1348428  17436   3752 S   0.0   0.1   0:00.00 7
+     11 root      20   0 1348428  17436   3752 S   0.0   0.1   0:00.71 7
+
+    PID     TID  NI %CPU STAT WCHAN
+  45463   45463   0  0.2 S    -
+  45476   45476  10  0.7 SN   -
+
+=== CPU sample 3
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+      1 root      20   0   21800   5740   2224 S   0.0   0.0   0:01.19 systemd
+      8 root      20   0 1348428  17452   3752 S   0.0   0.1   0:00.00 orbstac+
+      9 root      20   0 1348428  17452   3752 S   0.0   0.1   0:00.76 7
+     10 root      20   0 1348428  17452   3752 S   0.0   0.1   0:00.00 7
+     11 root      20   0 1348428  17452   3752 S   0.0   0.1   0:00.71 7
+
+
+# Deadlock run m14-deadlock-mt-true (512/30/true), samples at 12:17:01 and 12:17:21: ps -L, top -b -H for the worker,
+# and /proc/<worker>/task/*/stat fields 1 and 3 (TID, state).
+
+=== Deadlock sample 1
+12:17:01
+    PID     TID  NI %CPU STAT WCHAN                COMMAND
+  48523   48523   0  0.2 S    -                    agent-leak-app
+  48536   48536  10  0.2 SNl  -                    agent-leak-app
+  48536   48601  10  0.0 SNl  -                    agent-leak-app
+  48536   48602  10  0.0 SNl  -                    agent-leak-app
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  48536 agent-r+  30  10  176140  18560  10044 S   0.0   0.1   0:00.05 agent-l+
+  48601 agent-r+  30  10  176140  18560  10044 S   0.0   0.1   0:00.00 agent-l+
+  48602 agent-r+  30  10  176140  18560  10044 S   0.0   0.1   0:00.00 agent-l+
+48536 S
+48601 S
+48602 S
+
+=== Deadlock sample 2
+12:17:21
+    PID     TID  NI %CPU STAT WCHAN                COMMAND
+  48523   48523   0  0.1 S    -                    agent-leak-app
+  48536   48536  10  0.1 SNl  -                    agent-leak-app
+  48536   48601  10  0.0 SNl  -                    agent-leak-app
+  48536   48602  10  0.0 SNl  -                    agent-leak-app
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU  %MEM     TIME+ COMMAND
+  48536 agent-r+  30  10  176140  18560  10044 S   0.0   0.1   0:00.05 agent-l+
+  48601 agent-r+  30  10  176140  18560  10044 S   0.0   0.1   0:00.00 agent-l+
+  48602 agent-r+  30  10  176140  18560  10044 S   0.0   0.1   0:00.00 agent-l+
+48536 S
+48601 S
+48602 S
