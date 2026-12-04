@@ -1,0 +1,442 @@
+=================================================================== run 20261204T120721-m12-oom-limit512-r2
+--- run.txt (supervise.py record; invoked_by removed)
+name=m12-oom-limit512-r2
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=80
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:07:21.860+0900
+start_epoch_ms=1796353641860
+started=yes
+pid=43321
+start_ticks=6355244
+pgid=43321
+watch_pid=43322
+worker_pid=43334
+worker_start_ticks=6355252
+worker_found_ts=2026-12-04T12:07:22.065+0900
+worker_watch_pid=43335
+stop_reason=none
+end_ts=2026-12-04T12:07:55.294+0900
+end_epoch_ms=1796353675294
+duration_ms=33434
+wrapper_sent=none
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18260
+ru_utime_s=0.39
+ru_stime_s=0.04
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=34
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=34
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:07:21 to 12:07:55 (this run only)
+2026-12-04 12:07:22,005 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:07:22,006 [INFO] Agent listening at port 15034
+2026-12-04 12:07:24,016 [INFO] [CpuWorker] Started. Maximum CPU Limit: 80%
+2026-12-04 12:07:24,016 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:07:27,133 [INFO] [CpuWorker] Current Load: 10.40%
+2026-12-04 12:07:30,251 [INFO] [CpuWorker] Current Load: 11.42%
+2026-12-04 12:07:33,369 [INFO] [CpuWorker] Current Load: 11.45%
+2026-12-04 12:07:36,487 [INFO] [CpuWorker] Current Load: 21.31%
+2026-12-04 12:07:39,605 [INFO] [CpuWorker] Current Load: 23.34%
+2026-12-04 12:07:42,721 [INFO] [CpuWorker] Current Load: 29.28%
+2026-12-04 12:07:45,837 [INFO] [CpuWorker] Current Load: 33.29%
+2026-12-04 12:07:48,955 [INFO] [CpuWorker] Current Load: 38.95%
+2026-12-04 12:07:52,073 [INFO] [CpuWorker] Current Load: 43.85%
+2026-12-04 12:07:55,189 [INFO] [CpuWorker] Current Load: 51.97%
+2026-12-04 12:07:55,291 [CRITICAL] [CpuWorker] CPU Threshold Violated! (51.97%).
+--- worker (pid 43334) monitor.sh watch events.log
+WATCH_START pid=43334 start_ticks=6355252 start_time=2026-12-04T12:07:21.52+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T120721-m12-oom-limit512-r2/worker
+TARGET_GONE pid=43334 last_seen=2026-12-04T12:07:55.077+0900 last_seen_ms=1796353675077 first_missing=2026-12-04T12:07:56.077+0900 first_missing_ms=1796353676077
+WATCH_END pid=43334 reason=target_gone samples=34 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:07:22.075,0.00,S,,,18360,28676,1,1,1,yes
+12:07:23.074,1.00,S,0.00,0.17,18360,28676,1,1,1,yes
+12:07:24.083,2.01,S,0.99,0.33,18424,28676,1,2,1,yes
+12:07:25.072,3.00,S,0.00,0.34,18424,28676,1,3,1,yes
+12:07:26.083,4.01,S,0.00,0.33,18424,28676,1,3,1,yes
+12:07:27.082,5.01,S,0.00,0.17,18424,28676,1,4,1,yes
+12:07:28.079,6.00,S,1.00,0.33,18424,28676,1,6,1,yes
+12:07:29.077,7.00,S,0.00,0.33,18424,28676,1,6,1,yes
+12:07:30.076,8.00,S,0.00,0.33,18424,28676,1,7,1,yes
+12:07:31.076,9.00,S,1.00,0.50,18424,28676,1,9,1,yes
+12:07:32.075,10.00,S,0.00,0.17,18424,28676,1,9,1,yes
+12:07:33.074,11.00,S,0.00,0.17,18424,28676,1,10,1,yes
+12:07:34.082,12.01,S,0.99,0.66,18424,28676,1,12,1,yes
+12:07:35.080,13.01,S,0.00,0.33,18424,28676,1,12,1,yes
+12:07:36.080,14.01,S,1.00,0.17,18424,28676,1,13,1,yes
+12:07:37.079,15.01,S,2.00,0.83,18424,28676,1,15,1,yes
+12:07:38.078,16.00,S,0.00,0.33,18424,28676,1,15,1,yes
+12:07:39.078,17.00,S,0.00,0.17,18424,28676,1,16,1,yes
+12:07:40.080,18.01,S,1.99,0.67,18424,28676,1,18,1,yes
+12:07:41.084,19.01,S,0.00,0.50,18424,28676,1,18,1,yes
+12:07:42.072,20.00,S,0.00,0.34,18424,28676,1,19,1,yes
+12:07:43.080,21.01,S,2.98,0.66,18424,28676,1,21,1,yes
+12:07:44.078,22.00,S,0.00,0.33,18424,28676,1,21,1,yes
+12:07:45.076,23.00,S,0.00,0.17,18424,28676,1,22,1,yes
+12:07:46.075,24.00,S,4.00,0.83,18424,28676,1,24,1,yes
+12:07:47.075,25.00,S,0.00,0.33,18424,28676,1,24,1,yes
+12:07:48.074,26.00,S,0.00,0.17,18424,28676,1,25,1,yes
+12:07:49.075,27.00,S,3.00,1.00,18424,28676,1,27,1,yes
+12:07:50.073,28.00,S,0.00,0.33,18424,28676,1,27,1,yes
+12:07:51.073,29.00,S,0.00,0.00,18424,28676,1,28,1,yes
+12:07:52.082,30.01,R,0.99,0.50,18424,28676,1,28,1,yes
+12:07:53.080,31.01,S,4.01,1.00,18424,28676,1,30,3,yes
+12:07:54.079,32.00,S,0.00,0.33,18424,28676,1,30,3,yes
+12:07:55.077,33.00,S,0.00,0.17,18424,28676,1,31,3,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      1 43334,R,
+     33 43334,S,do_select
+=================================================================== run 20261204T120756-m12-oom-limit512-r3
+--- run.txt (supervise.py record; invoked_by removed)
+name=m12-oom-limit512-r3
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=80
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:07:56.550+0900
+start_epoch_ms=1796353676550
+started=yes
+pid=43734
+start_ticks=6358713
+pgid=43734
+watch_pid=43735
+worker_pid=43747
+worker_start_ticks=6358719
+worker_found_ts=2026-12-04T12:07:56.755+0900
+worker_watch_pid=43748
+stop_reason=none
+end_ts=2026-12-04T12:08:20.605+0900
+end_epoch_ms=1796353700605
+duration_ms=24054
+wrapper_sent=none
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18348
+ru_utime_s=0.33
+ru_stime_s=0.02
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=25
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=24
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:07:56 to 12:08:20 (this run only)
+2026-12-04 12:07:56,668 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:07:56,668 [INFO] Agent listening at port 15034
+2026-12-04 12:07:58,679 [INFO] [CpuWorker] Started. Maximum CPU Limit: 80%
+2026-12-04 12:07:58,679 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:08:01,798 [INFO] [CpuWorker] Current Load: 13.59%
+2026-12-04 12:08:04,915 [INFO] [CpuWorker] Current Load: 20.43%
+2026-12-04 12:08:08,033 [INFO] [CpuWorker] Current Load: 23.16%
+2026-12-04 12:08:11,151 [INFO] [CpuWorker] Current Load: 25.99%
+2026-12-04 12:08:14,267 [INFO] [CpuWorker] Current Load: 35.81%
+2026-12-04 12:08:17,384 [INFO] [CpuWorker] Current Load: 44.62%
+2026-12-04 12:08:20,500 [INFO] [CpuWorker] Current Load: 54.52%
+2026-12-04 12:08:20,602 [CRITICAL] [CpuWorker] CPU Threshold Violated! (54.52%).
+--- worker (pid 43747) monitor.sh watch events.log
+WATCH_START pid=43747 start_ticks=6358719 start_time=2026-12-04T12:07:56.19+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T120756-m12-oom-limit512-r3/worker
+TARGET_GONE pid=43747 last_seen=2026-12-04T12:08:19.767+0900 last_seen_ms=1796353699767 first_missing=2026-12-04T12:08:20.766+0900 first_missing_ms=1796353700766
+WATCH_END pid=43747 reason=target_gone samples=24 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:07:56.766,0.00,S,,,18368,28676,1,1,0,yes
+12:07:57.764,1.00,S,0.00,0.33,18368,28676,1,1,0,yes
+12:07:58.762,2.00,S,0.00,0.17,18432,29700,1,2,0,yes
+12:07:59.772,3.01,S,0.00,0.33,18432,29700,1,3,0,yes
+12:08:00.772,4.01,S,0.00,0.33,18432,29700,1,3,0,yes
+12:08:01.771,5.01,S,0.00,0.33,18432,29700,1,4,0,yes
+12:08:02.772,6.01,S,2.00,0.50,18432,29700,1,6,0,yes
+12:08:03.771,7.01,S,0.00,0.50,18432,29700,1,6,0,yes
+12:08:04.770,8.01,S,0.00,0.00,18432,29700,1,7,0,yes
+12:08:05.769,9.00,S,2.00,0.67,18432,29700,1,9,0,yes
+12:08:06.768,10.00,S,0.00,0.33,18432,29700,1,9,0,yes
+12:08:07.766,11.00,S,0.00,0.17,18432,29700,1,10,0,yes
+12:08:08.766,12.00,S,2.00,0.83,18432,29700,1,12,0,yes
+12:08:09.765,13.00,S,0.00,0.17,18432,29700,1,12,0,yes
+12:08:10.765,14.00,S,0.00,0.33,18432,29700,1,13,0,yes
+12:08:11.765,15.00,S,3.00,0.67,18432,29700,1,15,0,yes
+12:08:12.763,16.00,S,0.00,0.17,18432,29700,1,15,0,yes
+12:08:13.762,17.00,S,0.00,0.50,18432,29700,1,16,0,yes
+12:08:14.772,18.01,S,3.96,0.83,18432,29700,1,18,0,yes
+12:08:15.770,19.01,S,0.00,0.33,18432,29700,1,18,0,yes
+12:08:16.770,20.01,S,0.00,0.17,18432,29700,1,19,0,yes
+12:08:17.770,21.01,S,4.00,1.00,18432,29700,1,21,0,yes
+12:08:18.769,22.00,S,0.00,0.33,18432,29700,1,21,0,yes
+12:08:19.767,23.00,S,0.00,0.17,18432,29700,1,22,0,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+     24 43747,S,do_select
+=================================================================== run 20261204T120821-m12-oom-limit512-r4
+--- run.txt (supervise.py record; invoked_by removed)
+name=m12-oom-limit512-r4
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=80
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+start_ts=2026-12-04T12:08:22.022+0900
+start_epoch_ms=1796353702022
+started=yes
+pid=44071
+start_ticks=6361260
+pgid=44071
+watch_pid=44072
+worker_pid=44084
+worker_start_ticks=6361266
+worker_found_ts=2026-12-04T12:08:22.226+0900
+worker_watch_pid=44085
+stop_reason=none
+end_ts=2026-12-04T12:08:58.540+0900
+end_epoch_ms=1796353738540
+duration_ms=36517
+wrapper_sent=none
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18236
+ru_utime_s=0.47
+ru_stime_s=0.02
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=37
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=37
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:08:22 to 12:08:58 (this run only)
+2026-12-04 12:08:22,140 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:08:22,140 [INFO] Agent listening at port 15034
+2026-12-04 12:08:24,151 [INFO] [CpuWorker] Started. Maximum CPU Limit: 80%
+2026-12-04 12:08:24,151 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:08:27,269 [INFO] [CpuWorker] Current Load: 13.86%
+2026-12-04 12:08:30,386 [INFO] [CpuWorker] Current Load: 16.27%
+2026-12-04 12:08:33,504 [INFO] [CpuWorker] Current Load: 21.23%
+2026-12-04 12:08:36,620 [INFO] [CpuWorker] Current Load: 23.64%
+2026-12-04 12:08:39,738 [INFO] [CpuWorker] Current Load: 29.24%
+2026-12-04 12:08:42,854 [INFO] [CpuWorker] Current Load: 32.34%
+2026-12-04 12:08:45,970 [INFO] [CpuWorker] Current Load: 37.34%
+2026-12-04 12:08:49,087 [INFO] [CpuWorker] Current Load: 38.39%
+2026-12-04 12:08:52,198 [INFO] [CpuWorker] Current Load: 45.81%
+2026-12-04 12:08:55,317 [INFO] [CpuWorker] Current Load: 48.95%
+2026-12-04 12:08:58,435 [INFO] [CpuWorker] Current Load: 52.44%
+2026-12-04 12:08:58,536 [CRITICAL] [CpuWorker] CPU Threshold Violated! (52.440000000000005%).
+--- worker (pid 44084) monitor.sh watch events.log
+WATCH_START pid=44084 start_ticks=6361266 start_time=2026-12-04T12:08:21.66+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T120821-m12-oom-limit512-r4/worker
+TARGET_GONE pid=44084 last_seen=2026-12-04T12:08:58.238+0900 last_seen_ms=1796353738238 first_missing=2026-12-04T12:08:59.237+0900 first_missing_ms=1796353739237
+WATCH_END pid=44084 reason=target_gone samples=37 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:08:22.237,0.00,S,,,18256,28676,1,1,0,yes
+12:08:23.237,1.00,S,0.00,0.33,18256,28676,1,1,0,yes
+12:08:24.236,2.00,S,0.00,0.33,18320,29700,1,2,0,yes
+12:08:25.233,3.00,S,0.00,0.17,18320,29700,1,3,0,yes
+12:08:26.233,4.00,S,0.00,0.33,18320,29700,1,3,0,yes
+12:08:27.242,5.01,S,0.00,0.33,18320,29700,1,4,0,yes
+12:08:28.241,6.01,S,2.00,0.50,18320,29700,1,6,0,yes
+12:08:29.241,7.01,S,0.00,0.33,18320,29700,1,6,0,yes
+12:08:30.240,8.01,S,0.00,0.33,18320,29700,1,7,0,yes
+12:08:31.239,9.00,S,1.00,0.33,18320,29700,1,9,0,yes
+12:08:32.238,10.00,S,0.00,0.17,18320,29700,1,9,0,yes
+12:08:33.237,11.00,S,0.00,0.33,18320,29700,1,10,0,yes
+12:08:34.237,12.00,S,3.00,0.67,18320,29700,1,12,0,yes
+12:08:35.236,13.00,S,0.00,0.17,18320,29700,1,12,0,yes
+12:08:36.235,14.00,S,0.00,0.33,18320,29700,1,13,0,yes
+12:08:37.235,15.00,S,2.00,0.83,18320,29700,1,15,0,yes
+12:08:38.233,16.00,S,0.00,0.17,18320,29700,1,15,0,yes
+12:08:39.240,17.01,S,0.00,0.33,18320,29700,1,16,0,yes
+12:08:40.237,18.00,S,3.01,0.83,18320,29700,1,18,0,yes
+12:08:41.237,19.00,S,0.00,0.17,18320,29700,1,18,0,yes
+12:08:42.237,20.00,S,0.00,0.33,18320,29700,1,19,0,yes
+12:08:43.237,21.00,S,3.00,0.67,18320,29700,1,21,0,yes
+12:08:44.235,22.00,S,0.00,0.17,18320,29700,1,21,0,yes
+12:08:45.235,23.00,S,0.00,0.33,18320,29700,1,22,0,yes
+12:08:46.234,24.00,S,4.00,1.00,18320,29700,1,24,0,yes
+12:08:47.233,25.00,S,0.00,0.33,18320,29700,1,24,0,yes
+12:08:48.241,26.01,S,0.00,0.17,18320,29700,1,25,0,yes
+12:08:49.240,27.01,S,4.00,1.00,18320,29700,1,27,0,yes
+12:08:50.239,28.00,S,0.00,0.33,18320,29700,1,27,0,yes
+12:08:51.238,29.00,S,0.00,0.17,18320,29700,1,28,0,yes
+12:08:52.237,30.00,R,4.01,0.84,18320,29700,1,28,0,yes
+12:08:53.234,31.00,S,1.00,0.33,18320,29700,1,30,0,yes
+12:08:54.232,32.00,S,0.00,0.17,18320,29700,1,30,0,yes
+12:08:55.241,33.01,S,0.00,0.33,18320,29700,1,31,0,yes
+12:08:56.240,34.01,S,5.01,1.00,18320,29700,1,33,0,yes
+12:08:57.239,35.00,S,0.00,0.33,18320,29700,1,33,0,yes
+12:08:58.238,36.00,S,0.00,0.33,18320,29700,1,34,0,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      1 44084,R,
+     36 44084,S,do_select
+=================================================================== run 20261204T121936-m12-port-check
+--- run.txt (supervise.py record; invoked_by removed)
+name=m12-port-check
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=30
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=20
+start_ts=2026-12-04T12:19:36.111+0900
+start_epoch_ms=1796354376111
+started=yes
+pid=50063
+start_ticks=6428669
+pgid=50063
+watch_pid=50064
+worker_pid=50076
+worker_start_ticks=6428677
+worker_found_ts=2026-12-04T12:19:36.315+0900
+worker_watch_pid=50077
+stop_requested_ts=2026-12-04T12:19:56.132+0900
+stop_reason=max_runtime
+end_ts=2026-12-04T12:19:56.136+0900
+end_epoch_ms=1796354396136
+duration_ms=20024
+wrapper_sent=TERM
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=172132
+ru_utime_s=0.23
+ru_stime_s=0.27
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=21
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=20
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:19:36 to 12:19:56 (this run only)
+2026-12-04 12:19:36,248 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:19:36,248 [INFO] Agent listening at port 15034
+2026-12-04 12:19:38,260 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+2026-12-04 12:19:38,260 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-04 12:19:38,260 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-04 12:19:38,261 [INFO] [Scheduler] Starting task execution...
+2026-12-04 12:19:38,261 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-04 12:19:38,313 [INFO] [Thread-A] Calculating... (40%)
+2026-12-04 12:19:38,363 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-04 12:19:38,415 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-04 12:19:38,466 [INFO] [Thread-B] Calculating... (40%)
+2026-12-04 12:19:38,548 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-04 12:19:38,600 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-04 12:19:38,650 [INFO] [Thread-C] Calculating... (40%)
+2026-12-04 12:19:38,702 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-04 12:19:38,752 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-04 12:19:38,804 [INFO] [Thread-A] Calculating... (80%)
+2026-12-04 12:19:38,856 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-04 12:19:38,907 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-04 12:19:38,959 [INFO] [Thread-B] Calculating... (80%)
+2026-12-04 12:19:39,010 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-04 12:19:39,062 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-04 12:19:39,113 [INFO] [Thread-C] Calculating... (80%)
+2026-12-04 12:19:39,164 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-04 12:19:39,216 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-04 12:19:39,267 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-04 12:19:39,318 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-04 12:19:39,369 [INFO] [Scheduler] All tasks completed.
+2026-12-04 12:19:39,408 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-04 12:19:39,408 [INFO] [CpuWorker] Started. Maximum CPU Limit: 30%
+2026-12-04 12:19:39,408 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-04 12:19:42,466 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-04 12:19:42,527 [INFO] [CpuWorker] Current Load: 14.97%
+2026-12-04 12:19:45,520 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-04 12:19:45,648 [INFO] [CpuWorker] Current Load: 22.20%
+2026-12-04 12:19:47,761 [INFO] [CpuWorker] Peak reached (30.00%). Starting cooldown...
+2026-12-04 12:19:48,574 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-04 12:19:48,768 [INFO] [CpuWorker] Current Load: 30.00%
+2026-12-04 12:19:51,630 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-04 12:19:51,888 [INFO] [CpuWorker] Current Load: 22.30%
+2026-12-04 12:19:54,685 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-04 12:19:55,014 [INFO] [CpuWorker] Current Load: 19.20%
+--- worker (pid 50076) monitor.sh watch events.log
+WATCH_START pid=50076 start_ticks=6428677 start_time=2026-12-04T12:19:35.77+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T121936-m12-port-check/worker
+TARGET_GONE pid=50076 last_seen=2026-12-04T12:19:55.330+0900 last_seen_ms=1796354395330 first_missing=2026-12-04T12:19:56.331+0900 first_missing_ms=1796354396331
+WATCH_END pid=50076 reason=target_gone samples=20 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:19:36.326,0.00,S,,,18416,28676,1,1,1,yes
+12:19:37.325,1.00,S,0.00,0.33,18416,28676,1,1,1,yes
+12:19:38.324,2.00,S,0.00,0.17,18416,28676,1,4,1,yes
+12:19:39.332,3.01,S,0.00,0.33,18416,28676,1,23,1,yes
+12:19:40.332,4.01,S,5.00,1.00,44252,201744,3,37,1,yes
+12:19:41.331,5.01,S,0.00,0.17,44252,201744,3,37,1,yes
+12:19:42.331,6.01,S,0.00,0.50,44252,201744,3,37,1,yes
+12:19:43.332,7.01,S,5.00,1.17,69856,227348,3,37,1,yes
+12:19:44.332,8.01,S,0.00,0.33,69856,227348,3,37,1,yes
+12:19:45.333,9.01,S,0.00,0.17,69856,227348,3,37,1,yes
+12:19:46.324,10.00,S,7.06,1.18,95460,252952,3,37,1,yes
+12:19:47.325,11.00,S,0.00,0.33,95460,252952,3,37,1,yes
+12:19:48.325,12.00,S,0.00,0.33,95460,252952,3,37,1,yes
+12:19:49.326,13.00,S,6.99,1.33,121064,278556,3,37,1,yes
+12:19:50.325,14.00,S,0.00,0.50,121064,278556,3,37,1,yes
+12:19:51.326,15.00,S,0.00,0.17,121064,278556,3,37,1,yes
+12:19:52.327,16.00,S,5.99,1.33,146668,304160,3,37,1,yes
+12:19:53.328,17.00,S,0.00,0.33,146668,304160,3,37,1,yes
+12:19:54.329,18.00,S,0.00,0.33,146668,304160,3,37,1,yes
+12:19:55.330,19.01,S,4.99,1.33,172272,329764,3,37,1,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      4 50076,S,do_select
+     16 50076,S,futex_wait
+     16 50113,S,do_select
+     16 50114,S,do_select

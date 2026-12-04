@@ -1,0 +1,310 @@
+=================================================================== run 20261204T121636-m14-deadlock-mt-true
+--- run.txt (supervise.py record; invoked_by removed)
+name=m14-deadlock-mt-true
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=30
+env_MULTI_THREAD_ENABLE=true
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=90
+start_ts=2026-12-04T12:16:36.685+0900
+start_epoch_ms=1796354196685
+started=yes
+pid=48523
+start_ticks=6410726
+pgid=48523
+watch_pid=48524
+worker_pid=48536
+worker_start_ticks=6410734
+worker_found_ts=2026-12-04T12:16:36.889+0900
+worker_watch_pid=48537
+stop_requested_ts=2026-12-04T12:18:06.707+0900
+stop_reason=max_runtime
+end_ts=2026-12-04T12:18:06.711+0900
+end_epoch_ms=1796354286711
+duration_ms=90026
+wrapper_sent=TERM
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18352
+ru_utime_s=0.10
+ru_stime_s=0.04
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=90
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=90
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:16:36 to 12:18:06 (this run only)
+2026-12-04 12:16:36,826 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:16:36,826 [INFO] Agent listening at port 15034
+2026-12-04 12:16:38,838 [WARNING] [AgentWorker] Initializing concurrent transaction processors...
+2026-12-04 12:16:38,838 [WARNING] [System] CAUTION: Strict resource locking is enabled.
+2026-12-04 12:16:43,865 [INFO] [Worker-Thread-1] Process Started. Attempting to lock [Shared_Memory_A]...
+2026-12-04 12:16:43,865 [INFO] [AgentWorker][Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)
+2026-12-04 12:16:43,865 [INFO] [AgentWorker][Worker-Thread-1] Processing critical data in Memory A...
+2026-12-04 12:16:43,866 [INFO] [AgentWorker][Worker-Thread-2] Process Started. Attempting to lock [Socket_Pool_B]...
+2026-12-04 12:16:43,866 [INFO] [AgentWorker] Waiting for worker threads to complete transactions...
+2026-12-04 12:16:43,866 [INFO] [AgentWorker][Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)
+2026-12-04 12:16:43,866 [INFO] [AgentWorker][Worker-Thread-2] Establishing network connections in Pool B...
+2026-12-04 12:16:45,876 [INFO] [AgentWorker][Worker-Thread-1] Need resource [Socket_Pool_B] to finish job.
+2026-12-04 12:16:45,876 [INFO] [AgentWorker][Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)
+2026-12-04 12:16:45,877 [INFO] [AgentWorker][Worker-Thread-2] Need resource [Shared_Memory_A] to write logs.
+2026-12-04 12:16:45,877 [INFO] [AgentWorker][Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)
+--- worker (pid 48536) monitor.sh watch events.log
+WATCH_START pid=48536 start_ticks=6410734 start_time=2026-12-04T12:16:36.34+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T121636-m14-deadlock-mt-true/worker
+TARGET_GONE pid=48536 last_seen=2026-12-04T12:18:05.905+0900 last_seen_ms=1796354285905 first_missing=2026-12-04T12:18:06.912+0900 first_missing_ms=1796354286912
+WATCH_END pid=48536 reason=target_gone samples=90 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:16:36.900,0.00,S,,,18480,28676,1,1,1,yes
+12:16:37.909,1.00,S,0.00,0.33,18480,28676,1,1,1,yes
+12:16:38.909,2.00,S,0.00,0.17,18480,28676,1,2,1,yes
+12:16:39.909,3.00,S,0.00,0.33,18480,28676,1,2,1,yes
+12:16:40.909,4.00,S,0.00,0.17,18480,28676,1,2,1,yes
+12:16:41.908,5.00,S,0.00,0.33,18480,28676,1,2,1,yes
+12:16:42.908,6.00,S,0.00,0.17,18480,28676,1,2,1,yes
+12:16:43.907,7.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:16:44.906,8.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:45.907,9.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:46.907,10.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:47.907,11.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:48.907,12.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:16:49.908,13.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:50.908,14.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:16:51.907,15.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:52.907,16.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:53.907,17.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:16:54.907,18.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:55.907,19.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:16:56.907,20.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:16:57.907,21.00,S,0.00,0.50,18560,176140,3,14,1,yes
+12:16:58.908,22.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:16:59.909,23.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:00.910,24.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:01.910,25.01,S,0.00,1.17,18560,176140,3,14,1,yes
+12:17:02.911,26.01,S,0.00,0.50,18560,176140,3,14,1,yes
+12:17:03.912,27.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:04.912,28.01,S,0.00,0.50,18560,176140,3,14,1,yes
+12:17:05.912,29.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:06.911,30.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:07.912,31.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:08.911,32.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:09.911,33.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:10.911,34.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:11.911,35.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:12.911,36.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:13.911,37.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:14.913,38.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:15.903,39.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:16.903,40.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:17.912,41.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:18.912,42.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:19.911,43.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:20.909,44.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:21.907,45.00,S,0.00,0.67,18560,176140,3,14,1,yes
+12:17:22.907,46.00,S,0.00,0.67,18560,176140,3,14,1,yes
+12:17:23.908,47.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:24.907,48.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:25.908,49.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:26.908,50.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:27.908,51.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:28.908,52.00,S,0.00,0.50,18560,176140,3,14,1,yes
+12:17:29.908,53.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:30.908,54.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:31.909,55.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:32.908,56.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:33.908,57.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:34.908,58.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:35.907,59.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:36.906,60.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:37.906,61.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:38.907,62.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:39.908,63.00,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:40.909,64.00,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:41.910,65.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:42.923,66.02,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:43.909,67.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:44.915,68.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:45.911,69.01,S,0.00,0.33,18560,176140,3,14,1,yes
+12:17:46.903,70.00,S,0.00,0.34,18560,176140,3,14,1,yes
+12:17:47.910,71.01,S,0.00,0.17,18560,176140,3,14,1,yes
+12:17:48.916,72.01,S,0.00,0.50,18528,176140,3,14,1,yes
+12:17:49.911,73.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:17:50.919,74.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:17:51.916,75.01,S,0.00,0.17,18528,176140,3,14,1,yes
+12:17:52.913,76.01,S,0.00,0.17,18528,176140,3,14,1,yes
+12:17:53.910,77.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:17:54.916,78.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:17:55.911,79.01,S,0.00,0.17,18528,176140,3,14,1,yes
+12:17:56.917,80.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:17:57.914,81.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:17:58.909,82.01,S,0.00,0.17,18528,176140,3,14,1,yes
+12:17:59.916,83.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:18:00.913,84.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:18:01.909,85.00,S,0.00,0.17,18528,176140,3,14,1,yes
+12:18:02.913,86.01,S,0.00,0.33,18528,176140,3,14,1,yes
+12:18:03.909,87.00,S,0.00,0.34,18528,176140,3,14,1,yes
+12:18:04.915,88.01,S,0.00,0.17,18528,176140,3,14,1,yes
+12:18:05.905,89.00,S,0.00,0.34,18528,176140,3,14,1,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      7 48536,S,do_select
+     83 48536,S,futex_wait
+      2 48601,S,do_select
+     81 48601,S,futex_wait
+      2 48602,S,do_select
+     81 48602,S,futex_wait
+=================================================================== run 20261204T121824-m14-deadlock-mt-true-r2
+--- run.txt (supervise.py record; invoked_by removed)
+name=m14-deadlock-mt-true-r2
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=30
+env_MULTI_THREAD_ENABLE=true
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=60
+start_ts=2026-12-04T12:18:24.094+0900
+start_epoch_ms=1796354304094
+started=yes
+pid=49430
+start_ticks=6421467
+pgid=49430
+watch_pid=49431
+worker_pid=49443
+worker_start_ticks=6421476
+worker_found_ts=2026-12-04T12:18:24.301+0900
+worker_watch_pid=49444
+stop_requested_ts=2026-12-04T12:19:24.156+0900
+stop_reason=max_runtime
+end_ts=2026-12-04T12:19:24.159+0900
+end_epoch_ms=1796354364159
+duration_ms=60064
+wrapper_sent=TERM
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18228
+ru_utime_s=0.10
+ru_stime_s=0.04
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=61
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=60
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+--- app log agent_app.log, lines from 12:18:24 to 12:19:24 (this run only)
+2026-12-04 12:18:24,241 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-04 12:18:24,241 [INFO] Agent listening at port 15034
+2026-12-04 12:18:26,256 [WARNING] [AgentWorker] Initializing concurrent transaction processors...
+2026-12-04 12:18:26,256 [WARNING] [System] CAUTION: Strict resource locking is enabled.
+2026-12-04 12:18:31,288 [INFO] [Worker-Thread-1] Process Started. Attempting to lock [Shared_Memory_A]...
+2026-12-04 12:18:31,288 [INFO] [AgentWorker][Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)
+2026-12-04 12:18:31,288 [INFO] [AgentWorker][Worker-Thread-1] Processing critical data in Memory A...
+2026-12-04 12:18:31,288 [INFO] [AgentWorker][Worker-Thread-2] Process Started. Attempting to lock [Socket_Pool_B]...
+2026-12-04 12:18:31,288 [INFO] [AgentWorker][Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)
+2026-12-04 12:18:31,288 [INFO] [AgentWorker][Worker-Thread-2] Establishing network connections in Pool B...
+2026-12-04 12:18:31,288 [INFO] [AgentWorker] Waiting for worker threads to complete transactions...
+2026-12-04 12:18:33,302 [INFO] [AgentWorker][Worker-Thread-1] Need resource [Socket_Pool_B] to finish job.
+2026-12-04 12:18:33,303 [INFO] [AgentWorker][Worker-Thread-2] Need resource [Shared_Memory_A] to write logs.
+2026-12-04 12:18:33,303 [INFO] [AgentWorker][Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)
+2026-12-04 12:18:33,303 [INFO] [AgentWorker][Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)
+--- worker (pid 49443) monitor.sh watch events.log
+WATCH_START pid=49443 start_ticks=6421476 start_time=2026-12-04T12:18:23.76+0900 identified_by=pid exe=/opt/agent-app/agent-leak-app interval_s=1 duration_s=0 port=15034 clk_tck=100 ncpu=6 uid=0 out=/var/lib/agent-lab/experiments/20261204T121824-m14-deadlock-mt-true-r2/worker
+TARGET_GONE pid=49443 last_seen=2026-12-04T12:19:23.321+0900 last_seen_ms=1796354363321 first_missing=2026-12-04T12:19:24.321+0900 first_missing_ms=1796354364321
+WATCH_END pid=49443 reason=target_gone samples=60 write_errors=0
+--- worker proc.csv (monitor.sh watch, 1 s samples): time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctxt,nonvol_ctxt,listen_15034
+12:18:24.313,0.00,S,,,18396,28676,1,1,0,yes
+12:18:25.328,1.01,S,0.00,0.16,18396,28676,1,1,0,yes
+12:18:26.320,2.01,S,0.00,0.34,18396,28676,1,2,0,yes
+12:18:27.326,3.01,S,0.00,0.33,18396,28676,1,2,0,yes
+12:18:28.322,4.01,S,0.00,0.17,18396,28676,1,2,0,yes
+12:18:29.319,5.00,S,0.00,0.17,18396,28676,1,2,0,yes
+12:18:30.324,6.01,S,0.00,0.33,18396,28676,1,2,0,yes
+12:18:31.314,7.00,S,0.00,0.34,18476,176140,3,16,0,yes
+12:18:32.320,8.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:33.320,9.01,S,0.00,0.50,18476,176140,3,16,0,yes
+12:18:34.327,10.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:35.321,11.01,S,0.00,0.34,18476,176140,3,16,0,yes
+12:18:36.321,12.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:37.320,13.01,S,0.00,0.00,18476,176140,3,16,0,yes
+12:18:38.322,14.01,S,0.00,0.50,18476,176140,3,16,0,yes
+12:18:39.321,15.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:40.320,16.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:41.321,17.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:42.320,18.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:43.320,19.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:44.321,20.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:45.321,21.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:46.321,22.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:47.320,23.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:48.320,24.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:49.319,25.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:50.319,26.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:51.318,27.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:52.319,28.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:53.319,29.00,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:54.319,30.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:55.319,31.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:18:56.320,32.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:57.320,33.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:58.320,34.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:18:59.320,35.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:00.321,36.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:01.321,37.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:02.320,38.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:03.320,39.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:04.320,40.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:05.321,41.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:06.322,42.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:07.322,43.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:08.323,44.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:09.323,45.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:10.314,46.00,S,0.00,0.34,18476,176140,3,16,0,yes
+12:19:11.315,47.00,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:12.315,48.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:13.316,49.00,S,0.00,0.50,18476,176140,3,16,0,yes
+12:19:14.316,50.00,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:15.317,51.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:16.317,52.00,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:17.317,53.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:18.318,54.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:19.319,55.00,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:20.320,56.01,S,0.00,0.17,18476,176140,3,16,0,yes
+12:19:21.320,57.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:22.321,58.01,S,0.00,0.33,18476,176140,3,16,0,yes
+12:19:23.321,59.01,S,0.00,0.33,18476,176140,3,16,0,yes
+--- worker threads.csv summary: tid,state,wchan -> sample count
+      7 49443,S,do_select
+     53 49443,S,futex_wait
+      2 49508,S,do_select
+     51 49508,S,futex_wait
+      2 49509,S,do_select
+     51 49509,S,futex_wait

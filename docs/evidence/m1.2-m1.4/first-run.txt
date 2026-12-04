@@ -1,0 +1,86 @@
+# B4-2 M1.2 - first-run conditions (official requirement 1), reviewed excerpt. Run 20261204T120548-m12-oom-limit256 (256/80/false);
+# the same boot checks appeared in all 14 recorded runs (app.stdout.log).
+
+=== preflight.txt (check-env.sh --as agent-runner, before the start)
+[INFO]  CONFIG env file /etc/default/agent-app (root:root 644)
+[INFO]  CONFIG set CPU_MAX_OCCUPY=80
+[INFO]  CONFIG set MULTI_THREAD_ENABLE=false
+[INFO]  CONFIG set MEMORY_LIMIT=256
+[OK]    VALUE AGENT_HOME=/opt/agent-app
+[OK]    VALUE AGENT_PORT=15034
+[OK]    VALUE AGENT_UPLOAD_DIR=/opt/agent-app/upload_files
+[OK]    VALUE AGENT_KEY_PATH=/opt/agent-app/api_keys
+[OK]    VALUE AGENT_LOG_DIR=/var/log/agent-app
+[OK]    VALUE MEMORY_LIMIT=256 (range 50-512)
+[OK]    VALUE CPU_MAX_OCCUPY=80 (range 10-100)
+[OK]    VALUE MULTI_THREAD_ENABLE=false
+[OK]    PATH AGENT_HOME /opt/agent-app (root:root 755 directory)
+[OK]    PATH binary /opt/agent-app/agent-leak-app (root:agent-runner 750 regular file)
+[OK]    PATH AGENT_UPLOAD_DIR /opt/agent-app/upload_files (agent-runner:agent-runner 750 directory)
+[OK]    PATH AGENT_LOG_DIR /var/log/agent-app (agent-runner:agent-runner 755 directory)
+[OK]    PATH AGENT_KEY_PATH /opt/agent-app/api_keys (root:agent-runner 750 directory)
+[OK]    KEY secret.key present (root:agent-runner 640 regular file, 19 bytes, content not shown)
+[OK]    ACCESS run user agent-runner uid=999 groups=agent-runner
+[OK]    ACCESS run user shell /usr/sbin/nologin (no login)
+[OK]    ACCESS agent-runner can execute: /opt/agent-app/agent-leak-app
+[OK]    ACCESS agent-runner cannot write binary (as intended): /opt/agent-app/agent-leak-app
+[OK]    ACCESS agent-runner cannot write AGENT_HOME (as intended): /opt/agent-app
+[OK]    ACCESS agent-runner can read AGENT_UPLOAD_DIR: /opt/agent-app/upload_files
+[OK]    ACCESS agent-runner can write AGENT_UPLOAD_DIR: /opt/agent-app/upload_files
+[OK]    ACCESS agent-runner can enter AGENT_UPLOAD_DIR: /opt/agent-app/upload_files
+[OK]    ACCESS agent-runner can read AGENT_LOG_DIR: /var/log/agent-app
+[OK]    ACCESS agent-runner can write AGENT_LOG_DIR: /var/log/agent-app
+[OK]    ACCESS agent-runner can enter AGENT_LOG_DIR: /var/log/agent-app
+[OK]    ACCESS agent-runner can enter AGENT_KEY_PATH: /opt/agent-app/api_keys
+[OK]    ACCESS agent-runner cannot write AGENT_KEY_PATH (as intended): /opt/agent-app/api_keys
+[OK]    ACCESS agent-runner can read secret.key: /opt/agent-app/api_keys/secret.key
+[OK]    ACCESS agent-runner cannot write secret.key (as intended): /opt/agent-app/api_keys/secret.key
+[OK]    PORT tcp/15034 is free
+[RESULT] OK errors=0 warnings=0
+
+=== run.txt (who ran it, worker, env given)
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+approved_app_run=yes
+start_ts=2026-12-04T12:05:49.013+0900
+pid=42483
+pgid=42483
+worker_pid=42496
+
+=== app.stdout.log (boot sequence printed by the app; key value never printed)
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-runner' (uid=999)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=256MB, CPU_MAX_OCCUPY=80%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+
+=== boot result in all recorded runs
+20261204T120548-m12-oom-limit256 6/6 OK, 1 passed
+20261204T120627-m12-oom-limit512 6/6 OK, 1 passed
+20261204T120721-m12-oom-limit512-r2 6/6 OK, 1 passed
+20261204T120756-m12-oom-limit512-r3 6/6 OK, 1 passed
+20261204T120821-m12-oom-limit512-r4 6/6 OK, 1 passed
+20261204T120909-m12-oom-limit128 6/6 OK, 1 passed
+20261204T120928-m12-oom-limit200 6/6 OK, 1 passed
+20261204T120952-m12-oom-limit300 6/6 OK, 1 passed
+20261204T121028-m13-cpu-occ100 6/6 OK, 1 passed
+20261204T121118-m13-cpu-occ30 6/6 OK, 1 passed
+20261204T121350-m13-cpu-occ10 6/6 OK, 1 passed
+20261204T121636-m14-deadlock-mt-true 6/6 OK, 1 passed
+20261204T121824-m14-deadlock-mt-true-r2 6/6 OK, 1 passed
+20261204T121936-m12-port-check 6/6 OK, 1 passed
+
+=== app log ownership now (ls -l /var/log/agent-app)
+total 36
+-rw-r--r-- 1 agent-runner agent-runner <size> Dec  4 12:19 agent_app.log

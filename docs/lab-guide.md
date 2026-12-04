@@ -1,5 +1,7 @@
 # 실습 안내 — 관제 도구 직접 써 보기 (M1.1)
 
+> 제공 앱으로 장애를 재현하는 재실습은 [hands-on-guide.md](hands-on-guide.md)를 본다. 이 문서는 합성 프로세스로 도구 사용법만 익힌다.
+
 이 안내는 **합성 테스트 프로세스**만 사용한다. 제공 `agent-leak-app`은 실행하지 않는다(실행은 다음 승인 단계). 명령은 Mac 터미널에서 입력한다. 게스트 명령은 모두 `orbctl run -m b4-2-lab`으로 대상 Machine을 명시한다. 게스트 안에서 직접 작업하려면 `orbctl run -m b4-2-lab bash`로 들어가 `orbctl run -m b4-2-lab` 부분을 빼고 입력한다.
 
 설계와 열의 뜻은 [monitoring.md](monitoring.md)에 있다.
