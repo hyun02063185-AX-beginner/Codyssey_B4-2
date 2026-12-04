@@ -1,0 +1,3 @@
+#!/nonexistent/b42-exec-fail-interpreter
+# Test fixture for monitor-selftest.sh: its interpreter does not exist, so execve() fails with ENOENT.
+# run-agent.sh must record exec_error and exit 70 (nothing ran), not an exit code of the command.
