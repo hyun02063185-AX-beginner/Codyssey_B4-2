@@ -6,9 +6,9 @@
 
 | 항목 | 상태 |
 | --- | --- |
-| 단계 | **M1.1 앱 배치·프로세스 관제 구축** — 제공 앱은 아직 실행하지 않음 |
+| 단계 | **M1.1 앱 배치·프로세스 관제 구축 — 마감, 검토·병합 대기** — 제공 앱은 아직 실행하지 않음 |
 | START_GATE | **PARTIAL** — 실습 환경 PASS, 공식 원문 전문 보관 미해결. 근거는 [START.md](docs/mission/START.md#start_gate) |
-| 실습 환경 | `b4-2-lab`(Ubuntu 24.04.5, x86_64)에 앱 배치 구조·실행 계정·환경변수·키(잠정값) 구성, 관제 도구 자체 시험 78/78 통과 (합성 프로세스) |
+| 실습 환경 | `b4-2-lab`(Ubuntu 24.04.5, x86_64)에 앱 배치 구조·실행 계정·환경변수·키(공식 지정 값과 일치 확인) 구성, 관제 도구 자체 시험 143/143 통과 (합성 프로세스, 2026-12-04) |
 | 장애 재현·리포트 | 미착수. 제공 앱 실행은 다음 승인 단계 |
 | 최신 재개 정보 | [docs/mission/RESUME.md](docs/mission/RESUME.md) |
 
@@ -31,7 +31,7 @@
 | 경로 | 내용 |
 | --- | --- |
 | `bin/monitor.sh` | B4-1 Health Check(기본 모드) + B4-2 프로세스 연속 관측(`watch`) |
-| `bin/run-agent.sh` | 실험 실행 래퍼: 사전 검증, 실행 계정 전환, 관측 동시 시작, 종료 코드 기록 |
+| `bin/run-agent.sh`, `bin/supervise.py` | 실험 실행 래퍼: 허용 명령·사전 검증, 실행 계정 전환, 관측 동시 시작, 종료 코드와 시그널 구분 기록 |
 | `bin/check-env.sh` | 환경변수·경로·권한·포트 사전 검증 |
 | `config/agent-app.env.example` | 게스트 `/etc/default/agent-app` 원본 (비밀값 없음) |
 | `scripts/setup-lab.sh`, `scripts/guest-setup.sh` | 새 Mac에서 재구성 (반복 실행 안전) |

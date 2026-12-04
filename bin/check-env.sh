@@ -6,14 +6,17 @@
 #                     [--no-port-check] [--emit]
 #   --env-file FILE   KEY=VALUE file (default /etc/default/agent-app). Parsed, never sourced:
 #                     no expansion, no commands; only the keys below are accepted.
-#   --set KEY=VALUE   override one experiment value (MEMORY_LIMIT, CPU_MAX_OCCUPY, MULTI_THREAD_ENABLE)
-#   --as USER         also check access as USER (needs root; uses setpriv, nothing is executed as USER
-#                     except `test`). Without it only owner/mode checks are done.
+#   --set KEY=VALUE   experiment value (MEMORY_LIMIT, CPU_MAX_OCCUPY, MULTI_THREAD_ENABLE). These are given
+#                     per run only: the same keys in the env file are an ERROR.
+#   --as USER         also check the run user (regular, nologin shell, no extra groups, not sudo) and its
+#                     access (needs root; uses setpriv, nothing is executed as USER except `test`).
+#                     Without it only owner/mode checks are done.
 #   --paths-only      experiment values may be unset (they are not decided yet); still range-checked if set
 #   --no-port-check   skip "port already in use" check
 #   --emit            on success print the validated KEY=VALUE lines on stdout (report goes to stderr)
 # exit: 0 all checks OK (warnings allowed)  1 at least one ERROR  2 usage error
-# The key file content is never printed; only its existence, size, line count and mode are checked.
+# The key file content is never printed; only its existence, size, line count, owner and mode are checked
+# (required: root:<run user's group> 0640). Values echoed in messages are cut to printable characters.
 #
 # Official run conditions (B4-2 task M1.1):
 #   AGENT_HOME=/opt/agent-app  AGENT_PORT=15034  AGENT_UPLOAD_DIR=$AGENT_HOME/upload_files
@@ -30,7 +33,8 @@ OPT_KEYS="AGENT_PROCESS_PATTERN"
 declare -A V=() SETS=()
 ERRORS=0; WARNS=0
 
-usage() { sed -n '4,16p' "$0" | sed 's/^# \{0,1\}//'; }
+usage() { sed -n '4,19p' "$0" | sed 's/^# \{0,1\}//'; }
+cln() { local s=${1//[^[:print:]]/?}; printf '%s' "${s:0:80}"; }   # user-supplied value -> printable, short
 out() { if [ "$EMIT" -eq 1 ]; then printf '%s\n' "$*" >&2; else printf '%s\n' "$*"; fi; }
 ok()   { out "[OK]    $1 $2"; }
 info() { out "[INFO]  $1 $2"; }
@@ -43,15 +47,15 @@ while [ $# -gt 0 ]; do
   case $1 in
     --env-file) [ $# -ge 2 ] || { echo "check-env.sh: --env-file needs a value" >&2; exit 2; }; ENV_FILE=$2; shift 2;;
     --set) [ $# -ge 2 ] || { echo "check-env.sh: --set needs KEY=VALUE" >&2; exit 2; }
-           [[ $2 == *=* ]] || { echo "check-env.sh: --set needs KEY=VALUE: '$2'" >&2; exit 2; }
-           k=${2%%=*}; is_exp "$k" || { echo "check-env.sh: --set only accepts $EXP_KEYS (got '$k')" >&2; exit 2; }
+           [[ $2 == *=* ]] || { echo "check-env.sh: --set needs KEY=VALUE: '$(cln "$2")'" >&2; exit 2; }
+           k=${2%%=*}; is_exp "$k" || { echo "check-env.sh: --set only accepts $EXP_KEYS (got '$(cln "$k")')" >&2; exit 2; }
            SETS[$k]=${2#*=}; shift 2;;
     --as) [ $# -ge 2 ] || { echo "check-env.sh: --as needs a user" >&2; exit 2; }; AS_USER=$2; shift 2;;
     --paths-only) PATHS_ONLY=1; shift;;
     --no-port-check) PORT_CHECK=0; shift;;
     --emit) EMIT=1; shift;;
     -h|--help) usage; exit 0;;
-    *) echo "check-env.sh: unknown argument: $1" >&2; usage >&2; exit 2;;
+    *) echo "check-env.sh: unknown argument: $(cln "$1")" >&2; usage >&2; exit 2;;
   esac
 done
 
@@ -68,14 +72,15 @@ else
     case $line in ''|'#'*) continue;; esac
     if [[ $line =~ ^([A-Z_][A-Z0-9_]*)=(.*)$ ]]; then
       k=${BASH_REMATCH[1]}; v=${BASH_REMATCH[2]}
-      if is_key "$k"; then V[$k]=$v; else warn CONFIG "$ENV_FILE:$n unknown key ignored: $k"; fi
+      if is_exp "$k"; then err CONFIG "$ENV_FILE:$n experiment value $k must not be in the env file (give it per run with --set)"
+      elif is_key "$k"; then V[$k]=$v; else warn CONFIG "$ENV_FILE:$n unknown key ignored: $k"; fi
     else
       err CONFIG "$ENV_FILE:$n not a KEY=VALUE line (quotes, export and expansion are not supported)"
     fi
   done <"$ENV_FILE"
   info CONFIG "env file $ENV_FILE ($own)"
 fi
-for k in "${!SETS[@]}"; do V[$k]=${SETS[$k]}; info CONFIG "override $k=${SETS[$k]}"; done
+for k in "${!SETS[@]}"; do V[$k]=${SETS[$k]}; info CONFIG "set $k=$(cln "${SETS[$k]}")"; done
 
 # ---------------------------------------------------------------- required / fixed values
 for k in $PATH_KEYS; do
@@ -83,7 +88,7 @@ for k in $PATH_KEYS; do
 done
 fixed() { # key expected
   [ -n "${V[$1]:-}" ] || return
-  if [ "${V[$1]}" = "$2" ]; then ok VALUE "$1=$2"; else err VALUE "$1='${V[$1]}' but the official value is '$2'"; fi
+  if [ "${V[$1]}" = "$2" ]; then ok VALUE "$1=$2"; else err VALUE "$1='$(cln "${V[$1]}")' but the official value is '$2'"; fi
 }
 fixed AGENT_HOME /opt/agent-app
 fixed AGENT_PORT 15034
@@ -99,7 +104,7 @@ range() { # key min max
     else err VALUE "required experiment variable missing: $1 (set it with --set $1=...)"; fi
     return
   fi
-  if ! [[ $v =~ ^[1-9][0-9]{0,5}$ ]]; then err VALUE "$1='$v' is not a plain positive integer ($2-$3)"; return; fi
+  if ! [[ $v =~ ^[1-9][0-9]{0,5}$ ]]; then err VALUE "$1='$(cln "$v")' is not a plain positive integer ($2-$3)"; return; fi
   if (( v < $2 || v > $3 )); then err VALUE "$1=$v out of range $2-$3"; else ok VALUE "$1=$v (range $2-$3)"; fi
 }
 range MEMORY_LIMIT 50 512
@@ -109,7 +114,7 @@ if [ -z "$v" ]; then
   if [ "$PATHS_ONLY" -eq 1 ]; then info VALUE "MULTI_THREAD_ENABLE not set (experiment value not decided yet)"
   else err VALUE "required experiment variable missing: MULTI_THREAD_ENABLE (set it with --set MULTI_THREAD_ENABLE=...)"; fi
 elif [ "$v" = true ] || [ "$v" = false ]; then ok VALUE "MULTI_THREAD_ENABLE=$v"
-else err VALUE "MULTI_THREAD_ENABLE='$v' must be exactly true or false"; fi
+else err VALUE "MULTI_THREAD_ENABLE='$(cln "$v")' must be exactly true or false"; fi
 
 # ---------------------------------------------------------------- paths (owner / mode)
 mode_of() { stat -c '%U:%G %a %F' -- "$1" 2>/dev/null; }
@@ -149,8 +154,10 @@ if [ -n "${V[AGENT_KEY_PATH]:-}" ]; then
     sz=$(stat -c %s -- "$KEY_FILE"); lines=$(wc -l <"$KEY_FILE")
     [ "$sz" -gt 0 ] || err KEY "secret.key is empty"
     [ "$lines" -le 1 ] || warn KEY "secret.key has $lines lines (expected one line)"
-    case ${2: -1} in 0) :;; *) err KEY "secret.key is readable or writable by others ($m)";; esac
-    wbits "$2" || err KEY "secret.key is group/other writable ($m)"
+    [ "$2" = 640 ] || err KEY "secret.key mode must be 0640 ($m)"
+    [ "${1%%:*}" = root ] || err KEY "secret.key must be owned by root ($m)"
+    if [ -n "$AS_USER" ] && g=$(id -gn -- "$AS_USER" 2>/dev/null) && [ "${1#*:}" != "$g" ]; then
+      err KEY "secret.key group must be the run user's group '$g' ($m)"; fi
     ok KEY "secret.key present ($m, $sz bytes, content not shown)"
   fi
 fi
@@ -162,6 +169,10 @@ if [ -n "$AS_USER" ]; then
   else
     if [ "$uid" -eq 0 ]; then err ACCESS "run user must be a regular user, not root: $AS_USER"
     else ok ACCESS "run user $AS_USER uid=$uid groups=$(id -Gn -- "$AS_USER" | tr ' ' ,)"; fi
+    sh=$(getent passwd -- "$AS_USER" | cut -d: -f7)
+    case $sh in /usr/sbin/nologin|/sbin/nologin|/usr/bin/false|/bin/false) ok ACCESS "run user shell $sh (no login)";;
+      *) err ACCESS "run user $AS_USER has a login shell '$sh' (expected nologin)";; esac
+    [ "$(id -G -- "$AS_USER" | wc -w)" -eq 1 ] || err ACCESS "run user $AS_USER has supplementary groups ($(id -Gn -- "$AS_USER" | tr ' ' ,)); expected its own group only"
     for g in sudo admin wheel; do
       id -Gn -- "$AS_USER" | tr ' ' '\n' | grep -qx "$g" && err ACCESS "run user $AS_USER is in privileged group '$g'"
     done

@@ -12,6 +12,8 @@
 #         override path: MONITOR_LOG_FILE) gets ONE official record per run:
 #         [YYYY-MM-DD HH:MM:SS] PID:<n|N/A> CPU:<n>% MEM:<n>% DISK_USED:<n>%
 #         No secret values are ever printed or logged (only fixed fields, never AGENT_KEY_PATH's value).
+#         B4-2 layout: /var/log/agent-app is agent-runner 0755, so a regular user cannot append monitor.log
+#         (ERROR LOG, exit 2 when otherwise healthy). Run it with sudo, or set MONITOR_LOG_FILE to a writable file.
 #
 # Exit codes:
 #   0  healthy: Agent process confirmed AND 0.0.0.0:PORT LISTEN AND the listener PID is
@@ -160,8 +162,10 @@ w_now() { # -> W_EPOCH_US W_EPOCH_MS W_TS (local ISO-8601, ms, UTC offset); no f
   W_EPOCH_US=$(( s*1000000 + 10#$us )); W_EPOCH_MS=$(( W_EPOCH_US/1000 ))
   printf -v W_TS '%(%Y-%m-%dT%H:%M:%S)T.%03d%(%z)T' "$s" $(( 10#$us/1000 )) "$s"
 }
-w_event() { # event line -> events.log and stdout
-  w_now; local line="$W_TS $W_EPOCH_MS $*"
+w_event() { # event line -> events.log and stdout. Keeps the current sample's time (W_TS/W_EPOCH_*) intact.
+  local s_us=${W_EPOCH_US:-} s_ms=${W_EPOCH_MS:-} s_ts=${W_TS:-} line
+  w_now; line="$W_TS $W_EPOCH_MS $*"
+  W_EPOCH_US=$s_us; W_EPOCH_MS=$s_ms; W_TS=$s_ts
   printf '%s\n' "$line" >&"$W_EFD" || W_WERR=1; printf '%s\n' "$line"
 }
 w_up_cs() { # -> W_UP_CS monotonic centiseconds since boot (/proc/uptime); no fork

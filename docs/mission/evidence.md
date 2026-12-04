@@ -8,7 +8,7 @@
 
 | # | 공식 요구사항 | 상태 | 근거 (커밋 SHA · 로그 · 화면) | 확인일 |
 | --- | --- | --- | --- | --- |
-| 1 | 제공 `agent-leak-app` 실행에 필요한 일반 사용자·환경변수·키·포트·로그 조건을 충족한다. | 미검증 | 조건 구성과 정적 검증만 완료(M1.1): 전용 일반 사용자 `agent-runner`, 공식 경로 변수, 키 파일(잠정값), 15034 비어 있음, 로그 디렉터리 쓰기 권한 — `check-env.sh --as agent-runner` 결과는 [RESUME.md](RESUME.md#앱-배치와-권한-qa). 앱 실행으로 충족을 확인하는 것은 다음 승인 단계 | 2026-12-03 |
+| 1 | 제공 `agent-leak-app` 실행에 필요한 일반 사용자·환경변수·키·포트·로그 조건을 충족한다. | 미검증 | 조건 구성과 정적 검증만 완료(M1.1): 전용 일반 사용자 `agent-runner`(nologin, 보조 그룹 없음), 공식 경로 변수, `secret.key` root:agent-runner 0640(공식 지정 값과 해시 일치, 2026-12-04), 15034 비어 있음, 로그 디렉터리 쓰기 권한 — `check-env.sh --as agent-runner` 결과는 [RESUME.md](RESUME.md#앱-배치와-권한-qa). 앱 실행으로 충족을 확인하는 것은 다음 승인 단계(M1.2) | 2026-12-04 |
 | 2 | OOM 케이스에서 `monitor.sh`로 메모리 상승을 관찰하고 MemoryGuard 강제 종료 로그를 식별한다. | 미착수 | | |
 | 3 | `MEMORY_LIMIT` 변경 전후를 최소 2회 실행해 생존 시간 차이를 기록한다. | 미착수 | | |
 | 4 | CPU 케이스에서 특정 프로세스 CPU 급상승을 관제 도구로 확인하고 Watchdog 종료 로그를 식별한다. | 미착수 | | |
@@ -22,8 +22,8 @@
 
 | 준비 항목 | 상태 | 위치 |
 | --- | --- | --- |
-| 프로세스 단위 연속 관측 (`monitor.sh watch`: CPU·RSS·스레드·LISTEN·소멸 시각) | 구축, 합성 프로세스로 자체 시험 78/78 | [monitoring.md](../monitoring.md), [자체 시험 기록](../evidence/m1.1-monitor-selftest.txt) |
-| 실험 실행 래퍼 (`run-agent.sh`: 실험별 기록, 종료 코드·시그널) | 구축, 위 자체 시험에 포함 | [monitoring.md §8](../monitoring.md#8-실행-래퍼-run-agentsh) |
+| 프로세스 단위 연속 관측 (`monitor.sh watch`: CPU·RSS·스레드·LISTEN·소멸 시각) | 구축, 합성 프로세스로 자체 시험 143/143 (2026-12-04 최신 코드) | [monitoring.md](../monitoring.md), [자체 시험 기록](../evidence/m1.1-monitor-selftest.txt) |
+| 실험 실행 래퍼 (`run-agent.sh` + `supervise.py`: 실험별 기록, 자발적 종료와 시그널 종료 구분, 승인 장치) | 구축, 위 자체 시험에 포함 | [monitoring.md §8](../monitoring.md#8-실행-래퍼-run-agentsh) |
 
 자체 시험 수치는 도구가 동작한다는 확인일 뿐이다. 항목 2–9의 증거로 쓰지 않는다.
 

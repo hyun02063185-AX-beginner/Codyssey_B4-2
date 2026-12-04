@@ -11,10 +11,12 @@ Phases run in order, each optional:
   --lock-sec N     --threads K workers wait on a lock held by the main thread for N seconds
                    (log output pauses meanwhile: a harmless stand-in for "PID alive, log stopped")
   --hold-sec N     then idle N seconds
-  --exit-code C    finally exit with C (0-255)
+  --exit-code C    finally exit with C (0-255), e.g. 143 / 137 to imitate a signal status by a plain exit
+  --ignore-term    ignore SIGTERM (to test the wrapper's SIGKILL escalation)
+  --odd-comm       give one waiter thread a kernel name with ',', '"' and a TAB (CSV sanitising test)
 Logs one timestamped line per second to stdout.
 """
-import argparse, os, sys, threading, time, socket
+import argparse, os, signal, sys, threading, time, socket
 
 MAX_RUNTIME, MAX_MEM_MIB, MAX_THREADS = 120, 256, 8
 T0 = time.monotonic()
@@ -22,7 +24,10 @@ T0 = time.monotonic()
 
 def log(msg):
     t = time.time()
-    print(time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t)) + f".{int(t*1000)%1000:03d} [fake-agent pid={os.getpid()}] {msg}", flush=True)
+    try:
+        print(time.strftime("%Y-%m-%dT%H:%M:%S", time.localtime(t)) + f".{int(t*1000)%1000:03d} [fake-agent pid={os.getpid()}] {msg}", flush=True)
+    except OSError:          # e.g. full disk: keep running (the wrapper tests need a live process), stop logging
+        sys.stdout = open(os.devnull, "w")
 
 
 def guard():
@@ -41,10 +46,15 @@ def main():
     ap.add_argument("--hold-sec", type=float, default=0)
     ap.add_argument("--listen", type=int, default=0, help="bind 127.0.0.1:PORT while running")
     ap.add_argument("--exit-code", type=int, default=0)
+    ap.add_argument("--ignore-term", action="store_true")
+    ap.add_argument("--odd-comm", action="store_true")
     a = ap.parse_args()
     if not (0 <= a.mem_mib <= MAX_MEM_MIB and 1 <= a.mem_step <= 64 and 1 <= a.threads <= MAX_THREADS
             and 0 <= a.exit_code <= 255 and a.cpu_sec + a.lock_sec + a.hold_sec + a.mem_mib / a.mem_step <= MAX_RUNTIME):
         ap.error("argument outside the safety caps")
+    if a.ignore_term:
+        signal.signal(signal.SIGTERM, signal.SIG_IGN)
+        log("SIGTERM is ignored")
     sock = None
     if a.listen:
         sock = socket.socket(); sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -74,6 +84,9 @@ def main():
     if a.lock_sec:
         lock = threading.Lock(); lock.acquire()
         def worker(n):
+            if a.odd_comm and n == 0:
+                with open(f"/proc/self/task/{threading.get_native_id()}/comm", "w") as f:
+                    f.write('w,"\t1')
             with lock:
                 pass
         ts = [threading.Thread(target=worker, args=(i,), name=f"waiter{i}") for i in range(a.threads)]

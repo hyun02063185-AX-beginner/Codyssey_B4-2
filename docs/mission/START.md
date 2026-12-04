@@ -5,7 +5,7 @@
 - 표준 버전: **v1.3 (2026-12-02)**
 - Git 실행 계약: [미션 시작 게이트](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/blob/main/docs/mission-guides/mission-start-gate.md) · [저장소 스타터](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/blob/main/docs/mission-guides/mission-repo-starter.md)
 - 미션: **B4-2 — 컴퓨터가 갑자기 느려지거나 멈췄을 때 원인 찾아 고치기** (AI/SW 기초 · Linux와 OS)
-- 작성: 2026-12-03 (M0) · 갱신: 2026-12-03 (M1.1)
+- 작성: 2026-12-03 (M0) · 갱신: 2026-12-04 (M1.1 마감)
 - 이어서 읽을 문서: [RESUME.md](RESUME.md)
 
 ## 공식 원문
@@ -14,8 +14,8 @@
 | --- | --- |
 | 공식 요구사항 전문 | 2026-12-03 Owner가 채팅에 제공한 것으로 기록되어 있다. M0.2에서 저장소와 Notion 카드를 다시 확인했으며 **전문의 영구 보관 위치는 미확인**이다 |
 | 공식 요구사항 목록 | Notion 미션 카드의 "Mission Core — 공식 요구사항" 9항목, 보너스 1항목, 완료 기준. Owner가 전문에서 옮긴 요약이며 전문과 글자 단위로 대조하지 못했다 |
-| 공식 실행 조건 | M1.1 작업 지시에 Owner가 옮겨 적은 값: `AGENT_HOME=/opt/agent-app`, `AGENT_PORT=15034`, `AGENT_UPLOAD_DIR=$AGENT_HOME/upload_files`, `AGENT_KEY_PATH=$AGENT_HOME/api_keys`, `AGENT_LOG_DIR=/var/log/agent-app`, `MEMORY_LIMIT` 정수 50–512, `CPU_MAX_OCCUPY` 정수 10–100, `MULTI_THREAD_ENABLE` true/false, 일반 사용자로 실행. 전문과의 대조는 미확인 |
-| `secret.key` 값 | 공식 테스트 지정 값은 B4-2 자료에서 확인하지 못했다. Owner 결정(2026-12-03)에 따라 B4-1 공개 문서에 기록된 실습 문자열을 **잠정 적용**했다. 값은 저장소에 적지 않는다. 앱의 부팅 검사로 맞는지 확인하는 것은 다음 승인 단계다 |
+| 공식 실행 조건 | M1.1 작업 지시에 Owner가 옮겨 적은 값: `AGENT_HOME=/opt/agent-app`, `AGENT_PORT=15034`, `AGENT_UPLOAD_DIR=$AGENT_HOME/upload_files`, `AGENT_KEY_PATH=$AGENT_HOME/api_keys`(키 파일이 아니라 `secret.key`가 들어 있는 디렉터리), `AGENT_LOG_DIR=/var/log/agent-app`, `MEMORY_LIMIT` 정수 50–512, `CPU_MAX_OCCUPY` 정수 10–100, `MULTI_THREAD_ENABLE` true/false, 일반 사용자로 실행. 전문과의 대조는 미확인 |
+| `secret.key` 값 | 파일 `$AGENT_HOME/api_keys/secret.key`, 내용은 공식 테스트 지정 값. 지정 값은 Owner가 2026-12-03 채팅에 제공한 B4-2 공식 원문에 있다(작업 지시 M1.1 재개, 2026-12-04). **[Agent 실측 2026-12-04]** 호스트 키 파일과 게스트 `secret.key`가 지정 값 + 줄바꿈 1개(19 bytes)와 일치함을 SHA-256 비교로 확인했다(값 미출력). 일치하므로 파일을 바꾸지 않았다. 값과 값의 출처는 저장소에 적지 않는다. **앱이 이 키로 부팅하는지는 별개이며 미검증**(다음 승인 단계) |
 | 제공 프로그램 | `agent-app-leak.zip` (아래 [제공 자료](#제공-자료)) |
 
 이 저장소는 Notion의 목록을 요구사항 색인으로 쓰고([evidence.md](evidence.md)), 문장을 새로 만들거나 항목을 더하지 않는다. 전문이 보관되면 이 표의 위치를 갱신하고 목록과 대조한다.
@@ -50,7 +50,7 @@ M0.2에서 로컬 ZIP과 두 바이너리의 크기·SHA-256·ELF 아키텍처�
 | B4-1 환경 | 보호 대상 `b4-lab`, `b4-recovery-test`는 이 Mac의 `orbctl list`에 없다 (다른 PC 존재 여부는 판단하지 않음). 접근·변경하지 않았다. B4-1 원본 `7657111` 읽기 전용 열람. [B4-1 환경 인수인계](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-1/blob/76571114afaa03983cab33016fa9b5d047e1a6e2/docs/b4-2-environment-handoff.md) |
 | `b4-2-lab` | **PASS**. Owner가 생성. Ubuntu 24.04.5 LTS, x86_64(amd64), `running`, 일반 사용자, 내부 passwordless sudo, 메모리 15 GiB·Swap 16 GiB·디스크 373 GiB. `ps`·`top`·`ss` 기본 포함, `pstree`(`psmisc`)·`file`은 M0.2에서 설치. LISTEN 소켓 없음. Owner와 에이전트의 실측 비교는 [RESUME.md](https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2/blob/4e4895ef9487a31ba238ed7dbb14caa1f46369d3/docs/mission/RESUME.md#orbstacklinux-확인-결과) |
 | 앱 배치 (M1.1) | `/opt/agent-app/{agent-leak-app,upload_files,api_keys/secret.key,bin/monitor.sh}`, `/var/log/agent-app`. 실행 계정은 B4-2 전용 `agent-runner`(sudo 없음, 로그인 불가). B4-1 사용자·그룹·ACL·SSH·UFW는 복제하지 않았다. 구조와 권한은 [monitoring.md](../monitoring.md#2-게스트-배치-구조) |
-| `monitor.sh` (M1.1) | B4-1 원본(`7657111`)을 그대로 가져와 Health Check를 기본 모드로 두고, 프로세스 연속 관측 `watch` 모드를 추가했다. 실행 래퍼 `run-agent.sh`와 사전 검증 `check-env.sh`도 추가했다. 합성 프로세스 자체 시험 78/78. [monitoring.md](../monitoring.md) |
+| `monitor.sh` (M1.1) | B4-1 원본(`7657111`)을 그대로 가져와 Health Check를 기본 모드로 두고, 프로세스 연속 관측 `watch` 모드를 추가했다. 실행 래퍼 `run-agent.sh`·`supervise.py`와 사전 검증 `check-env.sh`도 추가했다. 2026-12-04 최신 코드 합성 프로세스 자체 시험 143/143. [monitoring.md](../monitoring.md) |
 
 **실습 환경 복구:** Owner가 승인한 전용 Machine 이름은 `b4-2-lab`이다. 정상적인 호스트 터미널에서 Machine 목록을 확인한 뒤 대상이 없으면 이 이름으로만 생성한다. 게스트 명령은 항상 `-m b4-2-lab`으로 대상을 명시한다. B4-1 Agent도 TCP 15034를 사용한다. 각 미션을 별도 머신에서 수행하고, B4-2 게스트의 리스너를 따로 확인한다.
 
@@ -62,20 +62,20 @@ M0.2에서 로컬 ZIP과 두 바이너리의 크기·SHA-256·ELF 아키텍처�
 - 제공 ZIP·바이너리·`secret.key`·실제 비밀값을 이 **공개** 저장소에 올리지 않는다.
 - B4-1 저장소와 B4-1 Machine(`b4-lab`, `b4-recovery-test`)을 변경하지 않는다. B4-1 스크립트는 읽거나 새 B4-2 Machine에 적용할 때만 쓴다.
 - 장애 재현은 격리된 B4-2 전용 Linux 환경에서만 한다. 호스트 macOS에서 실행하지 않는다.
-- M0·M1.1에서는 제공 애플리케이션을 실행하거나 장애를 일으키지 않는다. `run-agent.sh`는 `--approved-app-run` 없이는 제공 앱을 시작하지 않는다.
+- M0·M1.1에서는 제공 애플리케이션을 실행하거나 장애를 일으키지 않는다. `run-agent.sh`는 `--approved-app-run` 없이는 `/opt/agent-lab/tests/`의 합성 도구만 실행하고, 승인이 있으면 제공 앱만 실행한다.
 - 외부 네트워크 공개와 포트 포워딩을 하지 않는다. 합성 테스트의 리스너는 127.0.0.1에만 바인딩한다.
 - 공식 원문에 없는 내용을 공식 요구사항으로 쓰지 않는다. Notion의 "실습 계획(초안)"과 "주의" 문장은 계획이며 요구사항이 아니다.
 - 실제로 확인하지 않은 결과를 PASS로 쓰지 않는다.
 
 ## 현재 단계·Owner 결정
 
-- 단계: **M1.1 앱 배치·프로세스 관제 구축**. M0.2는 `main`에 병합되었다(`4e4895e`). 제공 바이너리 실행과 장애 재현은 다음 승인 단계에서 진행한다.
-- Owner 결정(2026-12-03 M1.1): `secret.key`는 B4-1 실습 문자열을 잠정 적용하고 B4-2 원문 대조는 미확인으로 남긴다. 실행 계정은 전용 `agent-runner`로 한다.
+- 단계: **M1.1 앱 배치·프로세스 관제 구축 — 마감(검토·병합 대기)**. M0.2는 `main`에 병합되었다(`4e4895e`). 제공 바이너리 실행과 장애 재현은 다음 승인 단계(M1.2)에서 진행한다.
+- Owner 결정(2026-12-03 M1.1): 실행 계정은 전용 `agent-runner`로 한다. `secret.key`는 2026-12-04 작업 지시에서 Owner가 알려 준 B4-2 공식 지정 값과 설치된 파일이 일치함을 확인했다(위 표).
 - Owner 결정(Notion 카드): 운영 표준 적용, 지정 저장소 사용, 격리 환경에서 실행, 원본 바이너리 공개 업로드 금지, 디컴파일 금지.
 
 ## START_GATE
 
-**PARTIAL** (2026-12-03 M1.1 재확인). 실습 환경은 PASS다. 공식 원문 전문의 영구 보관 위치가 미해결이라 PASS로 올리지 않는다. M1.1의 배치·관제 구축은 이 판정을 바꾸지 않는다.
+**PARTIAL** (2026-12-04 M1.1 마감 시 재확인). 실습 환경은 PASS다. 공식 원문 전문의 영구 보관 위치가 미해결이라 PASS로 올리지 않는다. M1.1의 배치·관제 구축은 이 판정을 바꾸지 않는다.
 
 | 조건 | 상태 |
 | --- | --- |

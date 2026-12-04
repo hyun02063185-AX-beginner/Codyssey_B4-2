@@ -23,7 +23,19 @@ id_ed25519*
 .env.*
 !.env.example
 
-# Temporary run output (copy only reviewed excerpts into docs/)
+# Raw experiment / watch / self-test records (copy only reviewed excerpts into docs/evidence/)
+proc.csv
+threads.csv
+events.log
+run.txt
+preflight.txt
+app-logdir-*.txt
+app-logs/
+experiments/
+selftest/
+watch-*/
+
+# Temporary run output
 *.log
 *.log.[0-9]*
 logs/
