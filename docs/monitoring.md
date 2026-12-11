@@ -18,6 +18,47 @@ B4-1 `monitor.sh`(`Codyssey_B4-1@7657111`, blob `cacec63`)를 그대로 가져�
 
 **`health`를 일반 사용자로 실행할 때:** B4-2 배치에서 `/var/log/agent-app`은 `agent-runner` 소유 0755다. 그래서 일반 사용자는 `monitor.log`에 기록을 덧붙일 수 없다(`ERROR LOG`, 다른 문제가 없으면 종료 코드 2). `sudo`로 실행하거나 `MONITOR_LOG_FILE=<쓸 수 있는 파일>`을 지정한다.
 
+### 1-1. 상세 구조도
+
+README의 간단한 구조도를 파일·경로 단위로 펼친 그림이다(2026-12-11 README에서 옮김). 실선은 실행·기록, 점선은 `/proc` 읽기(관측)다.
+
+```mermaid
+flowchart TB
+    subgraph MAC["macOS 호스트 (교육장 Intel Mac)"]
+        REPO["이 저장소<br/>bin/ · scripts/ · config/ · tests/"]
+        DOCS["docs/evidence/ 발췌<br/>docs/reports/ 리포트"]
+        subgraph ORB["OrbStack 2.2.1"]
+            subgraph LAB["Ubuntu 24.04.5 · b4-2-lab · x86_64"]
+                RA["run-agent.sh (root)<br/>인자·허용 명령 검사"]
+                CE["check-env.sh<br/>실행 전 조건 검증"]
+                SV["supervise.py (root)<br/>실행·중지·종료 방식 기록"]
+                subgraph APP["제공 프로그램 agent-leak-app · 실행 계정 agent-runner"]
+                    P["부모 프로세스<br/>nice 0 · RSS 약 2 MB"]
+                    W["worker 자식 프로세스<br/>nice 10 · 0.0.0.0:15034 LISTEN"]
+                end
+                M1["monitor.sh watch<br/>(부모)"]
+                M2["monitor.sh watch<br/>(worker)"]
+                LOG[("앱 로그<br/>/var/log/agent-app/")]
+                EXP[("실험 기록<br/>/var/lib/agent-lab/experiments/")]
+            end
+        end
+    end
+    REPO -- "setup-lab.sh로 배치" --> RA
+    RA --> CE
+    RA --> SV
+    SV -- "agent-runner로 실행" --> P
+    P -- "자식 생성" --> W
+    SV -- "시작" --> M1
+    SV -- "worker 발견 시 시작" --> M2
+    M1 -. "/proc 읽기" .-> P
+    M2 -. "/proc 읽기" .-> W
+    APP -- "앱이 직접 기록" --> LOG
+    M1 -- "proc.csv · threads.csv" --> EXP
+    M2 -- "worker/proc.csv · threads.csv" --> EXP
+    SV -- "run.txt · 표준 출력 · 로그 사본" --> EXP
+    EXP -- "사람이 검토해 발췌만 복사" --> DOCS
+```
+
 ## 2. 게스트 배치 구조
 
 | 경로 | 소유자:그룹 | mode | 비고 |

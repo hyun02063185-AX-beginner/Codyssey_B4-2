@@ -1,13 +1,14 @@
 # 컴퓨터가 갑자기 느려지거나 멈췄을 때 원인 찾아 고치기 (`Codyssey_B4-2`)
 
-제공 프로그램 `agent-leak-app`이 일으키는 세 가지 장애를 격리된 Linux에서 직접 재현하고, **관제 데이터와 로그를 근거로 원인을 추론**한 미션 저장소입니다. 장애마다 GitHub Issue 형식의 기술 리포트를 쓰고, 환경변수를 바꿔 Before/After를 비교했습니다.
+제공 프로그램 `agent-leak-app`을 격리된 Linux에서 실행해 세 가지 장애 시나리오를 일으키고, **관제 데이터와 로그를 근거로 원인을 추론**한 미션 저장소입니다. 장애마다 GitHub Issue 형식의 기술 리포트를 쓰고, 환경변수를 바꿔 Before/After를 비교했습니다.
 
 - **미션**: 코디세이 B4-2 — 컴퓨터가 갑자기 느려지거나 멈췄을 때 원인 찾아 고치기 (AI/SW 기초 · Linux와 OS)
 - **공식 목적**: Memory Leak/OOM, CPU Spike, Deadlock 3가지 장애를 관제 데이터와 로그로 재현·분석하고 기술 리포트로 남긴다. 재부팅이나 감이 아니라 증거 기반의 원인 추론과 Before/After 검증을 학습한다.
+- **재현 범위**: Memory Leak과 Deadlock은 관제 데이터로 재현을 확인했습니다. CPU 시나리오는 앱이 보고하는 부하 상승과 임계 종료까지 재현했지만, **OS가 잰 CPU 급상승은 관측하지 못했습니다.**
 - **분석 대상**: 코디세이가 제공한 실행 파일입니다. 소스 코드가 없고 **디컴파일·리버스 엔지니어링은 금지**입니다. 그래서 모든 결론은 "밖에서 관찰한 사실"과 "그 사실로부터의 추론"으로 나누어 씁니다.
-- **실행 환경**: macOS 호스트의 OrbStack 위 Ubuntu 24.04 Machine `b4-2-lab`, 일반 실행 계정 `agent-runner`
+- **실행 환경**: macOS 호스트의 OrbStack 위 B4-2 전용 Ubuntu 24.04 Machine `b4-2-lab`, 일반 실행 계정 `agent-runner`
 
-**목차:** [소개](#프로젝트-소개) · [수행 결과](#주요-수행-내용-및-결과) · [시스템 구조](#실습-환경-및-시스템-구조) · [설계](#프로젝트-구조-및-주요-설계) · [환경 설정](#사전-요구사항-및-환경-설정) · [실행](#실행-방법-및-관제-방법) · **[장애 분석](#장애-재현-및-원인-분석)** · [기술](#주요-기술-및-linux-명령어-활용) · [보너스](#보너스--스케줄링-분석) · [검증과 한계](#검증-결과-및-현재-한계) · [자료](#동료평가-및-관련-자료)
+**목차:** [소개](#프로젝트-소개) · [수행 결과](#주요-수행-내용-및-결과) · [구조와 설계](#시스템-구조와-설계) · [환경과 실행](#환경-설정과-실행-방법) · **[장애 분석](#장애-재현-및-원인-분석)** · [보너스](#보너스--스케줄링-분석) · [검증과 한계](#검증-결과-및-현재-한계) · [자료](#동료평가-및-관련-자료)
 
 ---
 
@@ -25,7 +26,10 @@
 
 ### B4-1과의 연계
 
-B4-1에서 만든 Linux 서버 환경과 `monitor.sh`를 B4-2에서 다시 씁니다. 공식 요구사항이 `monitor.sh` 활용을 명시합니다. B4-1이 **이상 징후를 발견**하는 미션이라면, B4-2는 **관측 자료로 이상의 원인을 분석**하는 미션입니다.
+B4-1이 **이상 징후를 발견**하는 미션이라면, B4-2는 **관측 자료로 이상의 원인을 분석**하는 미션입니다. 공식 요구사항이 B4-1 `monitor.sh` 활용을 명시합니다.
+
+- **환경:** B4-1과 같은 방식(OrbStack Ubuntu Machine)으로 **B4-2 전용 Machine `b4-2-lab`을 새로 만들었습니다.** B4-1 Machine은 쓰지도 바꾸지도 않았습니다. B4-1의 사용자·그룹·ACL·SSH·UFW 구성은 복제하지 않고, B4-2 실행 조건에 맞는 전용 계정 `agent-runner`를 만들었습니다.
+- **도구:** B4-1 `monitor.sh`를 그대로 가져왔습니다. 한 시점을 판정하는 `health` 모드는 바꾸지 않았고, 시간에 따른 변화를 기록하는 `watch` 모드를 더했습니다.
 
 ```mermaid
 flowchart LR
@@ -38,78 +42,63 @@ flowchart LR
         B2 --> B3["앱 로그와 같은 시간축에서 대조"]
         B3 --> B4["원인 추론 · Before/After 검증<br/>Issue 형식 리포트"]
     end
+    A1 -- "같은 방식으로<br/>전용 Machine 새로 구성" --> B1
     A2 -- "코드를 그대로 가져와<br/>watch 모드 추가" --> B2
 ```
-
-B4-1의 판정 기능(`health` 모드)은 바꾸지 않았습니다. B4-2에 필요한 "시간에 따른 변화"를 보기 위해 연속 관측(`watch` 모드)만 더했습니다. B4-1 저장소와 B4-1 실습 Machine은 변경하지 않았습니다.
 
 ---
 
 ## 주요 수행 내용 및 결과
 
-2026-12-04에 `b4-2-lab`에서 제공 앱을 **15회 실행**했습니다. 그중 **14회의 기록을 보존**했습니다. 첫 실행 기록은 관제 도구가 worker 프로세스를 보지 못한 결함([아래 설계 4](#4-부모뿐-아니라-worker-프로세스를-추적한다)) 때문에 지우고, 같은 조건으로 다시 실행했습니다. 저장소에는 검토·정제한 발췌 9개 파일([docs/evidence/m1.2-m1.4/](docs/evidence/m1.2-m1.4/))만 올렸습니다.
+2026-12-04에 `b4-2-lab`에서 제공 앱을 **15회 실행**했고, 그중 **14회의 기록을 보존**했습니다. 첫 실행 기록은 관제 도구가 worker 프로세스를 보지 못한 결함([설계 4](#4-부모뿐-아니라-worker-프로세스를-추적한다)) 때문에 지우고 같은 조건으로 다시 실행했습니다. 저장소에는 검토·정제한 발췌 9개 파일([docs/evidence/m1.2-m1.4/](docs/evidence/m1.2-m1.4/))만 올렸습니다.
 
 | 장애 | 대표 결과 | 변경한 환경변수 |
 | --- | --- | --- |
-| **Memory Leak / OOM** | worker RSS가 3초마다 약 25 MiB씩 늘다가 앱의 `MemoryGuard`가 SIGKILL로 종료. 생존 시간 **17.5 / 23.5 / 32.7초**. 커널 `oom_kill` 카운터는 0 → 0 | `MEMORY_LIMIT=128/200/256` |
-| **CPU Threshold** | 앱 로그의 내부 부하가 5% → 약 50%로 오른 뒤 `CPU Threshold Violated!`와 SIGTERM 종료(6/6). **OS가 잰 실제 CPU 급상승은 관측되지 않음**(worker 최대 4–5%) | `CPU_MAX_OCCUPY=80/100` ↔ `30/10` |
+| **Memory Leak / OOM** | worker RSS가 3초마다 약 25 MiB씩 늘다가, 앱 로그의 `MemoryGuard` 자체 종료 메시지와 함께 SIGKILL로 종료. 생존 시간 **17.5 / 23.5 / 32.7초**. 커널 `oom_kill` 카운터는 0 → 0 | `MEMORY_LIMIT=128/200/256` |
+| **CPU Threshold** | 앱 로그의 내부 부하가 5% → 약 50%로 오른 뒤 `CPU Threshold Violated!`와 SIGTERM 종료(6/6). **OS가 잰 실제 CPU 급상승은 관측되지 않음**(worker 표본 최대 4–5%) | `CPU_MAX_OCCUPY=80/100` ↔ `30/10` |
 | **Deadlock** | 두 스레드가 서로의 락을 기다리는 `BLOCKED` 로그 뒤 로그 정지. PID 유지, CPU 0, RSS 고정, 작업 스레드가 `futex_wait`에서 대기(2/2) | `MULTI_THREAD_ENABLE=true` ↔ `false` |
 
-- 장애별 **Issue 형식 기술 리포트 3건**을 썼습니다: [OOM](docs/reports/issue-1-oom-memoryguard.md) · [CPU](docs/reports/issue-2-cpu-threshold.md) · [Deadlock](docs/reports/issue-3-deadlock.md). 실제 GitHub Issue로는 아직 등록하지 않았습니다.
-- 보너스로 앱 로그의 실행 순서에서 **Round-Robin** 방식을 추론했습니다: [bonus-scheduling.md](docs/reports/bonus-scheduling.md).
+- 장애별 **Issue 형식 기술 리포트 3건**: [OOM](docs/reports/issue-1-oom-memoryguard.md) · [CPU](docs/reports/issue-2-cpu-threshold.md) · [Deadlock](docs/reports/issue-3-deadlock.md). 실제 GitHub Issue로는 아직 등록하지 않았습니다.
+- 보너스: 앱 로그의 실행 순서에서 **Round-Robin** 방식을 추론했습니다([bonus-scheduling.md](docs/reports/bonus-scheduling.md)).
 - 공식 요구사항 9개 중 6개 PASS, CPU 항목 1개 PARTIAL, 리포트·증거 첨부 2개는 작성 후 검토 대기입니다([증빙 색인](docs/mission/evidence.md)).
 
 ---
 
-## 실습 환경 및 시스템 구조
+## 시스템 구조와 설계
 
 ### 전체 구조
 
 ```mermaid
-flowchart TB
-    subgraph MAC["macOS 호스트 (교육장 Intel Mac)"]
-        REPO["이 저장소<br/>bin/ · scripts/ · config/ · tests/"]
-        DOCS["docs/evidence/ 발췌<br/>docs/reports/ 리포트"]
-        subgraph ORB["OrbStack 2.2.1"]
-            subgraph LAB["Ubuntu 24.04.5 · b4-2-lab · x86_64"]
-                RA["run-agent.sh (root)<br/>인자·허용 명령 검사"]
-                CE["check-env.sh<br/>실행 전 조건 검증"]
-                SV["supervise.py (root)<br/>실행·중지·종료 방식 기록"]
-                subgraph APP["제공 프로그램 agent-leak-app · 실행 계정 agent-runner"]
-                    P["부모 프로세스<br/>nice 0 · RSS 약 2 MB"]
-                    W["worker 자식 프로세스<br/>nice 10 · 0.0.0.0:15034 LISTEN<br/>메모리·CPU·스레드 작업"]
-                end
-                M1["monitor.sh watch<br/>(부모)"]
-                M2["monitor.sh watch<br/>(worker)"]
-                LOG[("앱 로그<br/>/var/log/agent-app/")]
-                EXP[("실험 기록<br/>/var/lib/agent-lab/experiments/")]
-            end
-        end
+flowchart LR
+    U["사람<br/>sudo run-agent.sh"]
+    subgraph LAB["b4-2-lab (Ubuntu, OrbStack)"]
+        R["실행 래퍼<br/>run-agent.sh · supervise.py"]
+        APP["제공 앱 agent-leak-app<br/>부모 → worker"]
+        M["관제 도구<br/>monitor.sh watch"]
+        L[("앱 로그")]
+        E[("실험 기록<br/>run.txt · CSV · 로그 사본")]
     end
-    REPO -- "setup-lab.sh로 배치" --> RA
-    RA --> CE
-    RA --> SV
-    SV -- "agent-runner로 실행" --> P
-    P -- "자식 생성" --> W
-    SV -- "시작" --> M1
-    SV -- "worker 발견 시 시작" --> M2
-    M1 -. "/proc 읽기" .-> P
-    M2 -. "/proc 읽기" .-> W
-    APP -- "앱이 직접 기록" --> LOG
-    M1 -- "proc.csv · threads.csv" --> EXP
-    M2 -- "worker/proc.csv · threads.csv" --> EXP
-    SV -- "run.txt · 표준 출력 · 로그 사본" --> EXP
-    EXP -- "사람이 검토해 발췌만 복사" --> DOCS
+    D["저장소<br/>증거 발췌 · 리포트"]
+    U --> R
+    R -- "① 일반 계정으로 실행" --> APP
+    R -- "② 동시에 시작" --> M
+    M -. "③ 1초마다 /proc 읽기" .-> APP
+    APP -- "앱이 직접 기록" --> L
+    M -- "CSV" --> E
+    R -- "종료 방식·로그 사본" --> E
+    E -- "사람이 검토한 발췌만" --> D
 ```
 
-- **실행 주체:** 사람이 `sudo run-agent.sh`를 실행합니다. 앱은 `supervise.py`가 일반 계정 `agent-runner`로 바꾸어 실행합니다.
-- **관측 대상:** `monitor.sh watch`가 `/proc`에서 부모와 worker를 각각 읽습니다. 앱 내부 코드는 보지 않습니다.
-- **로그 생성 주체:** 앱 로그는 앱이 직접 씁니다. CSV와 `run.txt`는 관제 도구가 씁니다. 두 기록은 시각으로 맞춰 비교합니다.
-- **저장소로 가는 데이터:** 원본 기록은 게스트에 남기고, 비밀값·개인 정보가 없음을 확인한 발췌만 사람이 저장소로 옮깁니다.
+- **실행 주체:** 사람이 실행 래퍼를 부르면, 래퍼가 앱을 일반 계정 `agent-runner`로 실행하고 관제 도구를 함께 시작합니다.
+- **관측 대상:** 관제 도구는 커널이 보여 주는 `/proc/PID/...` 파일만 읽습니다. 앱 내부 코드는 보지 않습니다.
+- **기록:** 앱 로그는 앱이, CSV와 `run.txt`는 관제 도구와 래퍼가 씁니다. 두 기록을 시각으로 맞춰 비교합니다.
+- **저장소로 가는 데이터:** 원본 기록은 게스트에 두고, 비밀값·개인 정보가 없음을 확인한 발췌만 저장소에 옮깁니다.
+
+파일·경로 단위의 상세 구조도는 [관제 설계 §1-1](docs/monitoring.md#1-1-상세-구조도)에 있습니다.
 
 ### 부모 프로세스와 worker 프로세스
 
-제공 앱은 실행하면 **프로세스가 두 개**가 됩니다. 실제 일은 자식(worker)이 합니다. 처음에는 관제 도구가 부모만 기록해서 메모리 누수가 보이지 않았습니다.
+제공 앱을 실행하면 **프로세스가 두 개**가 됩니다. 부모(PID)가 자식 하나를 만들고, 자식의 PPID는 부모 PID입니다. 포트 LISTEN, 메모리 증가, 스레드 생성은 모두 이 자식(worker)에서 관측됐습니다. 처음에는 관제 도구가 부모만 기록해서 메모리 누수가 보이지 않았습니다.
 
 ```mermaid
 flowchart LR
@@ -119,11 +108,7 @@ flowchart LR
     W -.-> O2["worker도 관측<br/>→ 메모리 누수가 보임"]
 ```
 
-부모 값은 수정 전 첫 실행, worker 값은 같은 조건(`256/80/false`)의 재실행 `m12-oom-limit256`의 `monitor.sh watch` 기록입니다. 첫 실행에서도 커널이 알려 준 최대 RSS(`ru_maxrss`)는 299,884 KiB여서 결함을 알아챌 수 있었습니다.
-
----
-
-## 프로젝트 구조 및 주요 설계
+부모 값은 수정 전 첫 실행, worker 값은 같은 조건(`256/80/false`)으로 다시 실행한 `m12-oom-limit256`의 `monitor.sh watch` 1초 표본입니다. 첫 실행에서도 `run.txt`의 `ru_maxrss_kib`(종료 때 커널이 알려 준 최대 RSS)는 299,884 KiB여서 결함을 알아챌 수 있었습니다. 스레드 단위(TID)는 `ps -L`과 `threads.csv`로 봤습니다.
 
 ### 무엇이 제공되고 무엇을 만들었나
 
@@ -140,24 +125,21 @@ flowchart LR
 ```text
 Codyssey_B4-2/
 ├── bin/
-│   ├── monitor.sh        # health: B4-1 Health Check 그대로 / watch: 프로세스 연속 관측 → CSV
-│   ├── check-env.sh      # 환경변수 8개·경로·권한·실행 계정·포트 사전 검증 (앱을 실행하지 않음)
-│   ├── run-agent.sh      # 실험 1회 = 디렉터리 1개. 허용 명령 검사 → 사전 검증 → supervise.py
-│   └── supervise.py      # 앱 실행(agent-runner), watch 2개 시작, 시간 제한, 종료 방식 기록
-├── scripts/
-│   ├── setup-lab.sh      # Mac에서 실행: ZIP 해시·아키텍처 확인 후 b4-2-lab에 배치
-│   └── guest-setup.sh    # 게스트 root로 실행: 계정·디렉터리·권한·도구 설치 (반복 실행 안전)
-├── config/
-│   └── agent-app.env.example   # /etc/default/agent-app 원본 (경로 5개, 비밀값 없음)
-├── tests/                # 합성 부하 fake-agent.py, exec 실패 시험 파일, 자체 시험 monitor-selftest.sh
+│   ├── monitor.sh      # health(B4-1) + watch(연속 관측)
+│   ├── check-env.sh    # 실행 전 조건 검증
+│   ├── run-agent.sh    # 실험 실행 래퍼
+│   └── supervise.py    # 앱 실행·관측·종료 기록
+├── scripts/            # setup-lab.sh(Mac), guest-setup.sh(게스트): 실습 환경 구성
+├── config/             # agent-app.env.example (경로 5개, 비밀값 없음)
+├── tests/              # 합성 부하와 관제 도구 자체 시험
 └── docs/
-    ├── peer-review.md    # 동료평가 안내서
-    ├── hands-on-guide.md # 제공 앱으로 세 장애를 직접 재현하는 실습 가이드
-    ├── lab-guide.md      # 합성 프로세스로 관제 도구만 연습하는 가이드
-    ├── monitoring.md     # 관제 설계: CSV 열, CPU·RSS 기준, 종료 감지
-    ├── reports/          # Issue 형식 리포트 3건 + 보너스
-    ├── evidence/         # 검토한 실험 기록 발췌, 자체 시험 출력
-    └── mission/          # START · RESUME · evidence(요구사항별 증빙 색인)
+    ├── peer-review.md      # 동료평가 안내서
+    ├── hands-on-guide.md   # 제공 앱 재실습 가이드
+    ├── lab-guide.md        # 합성 프로세스 연습
+    ├── monitoring.md       # 관제 설계
+    ├── reports/            # 리포트 3건 + 보너스
+    ├── evidence/           # 실험 기록 발췌
+    └── mission/            # START · RESUME · 증빙 색인
 ```
 
 ### 주요 파일
@@ -165,7 +147,7 @@ Codyssey_B4-2/
 | 파일 | 입력 | 하는 일 | 결과 |
 | --- | --- | --- | --- |
 | `bin/monitor.sh` | `watch --pid PID --start-ticks N --interval 1` | 표본마다 `/proc/PID/stat`·`status`·`task/*`를 읽음. 시작 tick으로 같은 프로세스인지 확인 | `proc.csv`(CPU·RSS·스레드 수·문맥 교환), `threads.csv`(스레드별 상태·`wchan`), `events.log`(소멸 시각) |
-| `bin/check-env.sh` | `/etc/default/agent-app`, `--set` 실험값 3개, `--as agent-runner` | env 파일을 실행하지 않고 해석. 값·경로·권한·실행 계정·포트를 확인. 키 내용은 출력하지 않음 | `[OK]`/`[ERROR]` 목록, 종료 코드 0/1 |
+| `bin/check-env.sh` | `/etc/default/agent-app`, `--set` 실험값 3개, `--as agent-runner` | env 파일을 실행하지 않고 해석. 값·경로·권한·실행 계정·포트(`ss`)를 확인. 키 내용은 출력하지 않음 | `[OK]`/`[ERROR]` 목록, 종료 코드 0/1 |
 | `bin/run-agent.sh` | 실험 이름, 실험값 3개, `--max-runtime`, 명령 | 허용 명령 검사(`--approved-app-run` 없으면 합성 도구만), 사전 검증, 실험 디렉터리 생성 | 실패 시 아무것도 시작하지 않고 64/65/66 |
 | `bin/supervise.py` | `run-agent.sh`가 넘긴 설정 | 앱을 `agent-runner`로 실행, watch 2개 시작, 중지 요청과 시간 제한 처리, `wait4`로 종료 회수 | `run.txt`(종료 방식·신호·래퍼가 보낸 신호·worker PID), 앱 로그 사본 |
 | `scripts/setup-lab.sh`, `guest-setup.sh` | 제공 ZIP, 저장소 밖 키 파일 | ZIP·바이너리 SHA-256 확인, 배치, 충돌을 바꾸기 전에 검사 | 이미 맞으면 `changed=0` |
@@ -194,7 +176,7 @@ B4-1 `monitor.sh`는 한 번 실행에 한 시점의 상태를 판정합니다. 
 
 #### 5. 앱 자체 종료와 래퍼에 의한 종료를 구별해 기록한다
 
-종료 코드 137(=128+9, SIGKILL)은 앱의 자체 종료, 커널 OOM killer, 래퍼의 강제 종료가 모두 같은 숫자로 보입니다. 그래서 `run.txt`에 다음을 따로 남깁니다.
+신호로 끝난 프로세스의 종료 코드는 128+신호 번호입니다(SIGKILL 9 → 137, SIGTERM 15 → 143). 그런데 137은 앱의 자체 종료, 커널 OOM killer, 래퍼의 강제 종료가 모두 같은 숫자로 보입니다. 그래서 `run.txt`에 다음을 따로 남깁니다.
 
 - `exit_kind=exit|signal`: 스스로 `exit(137)`했는지, 신호로 죽었는지
 - `wrapper_sent=none|TERM|TERM,KILL`: 래퍼가 보낸 신호
@@ -213,16 +195,15 @@ B4-1 `monitor.sh`는 한 번 실행에 한 시점의 상태를 판정합니다. 
 
 ---
 
-## 사전 요구사항 및 환경 설정
+## 환경 설정과 실행 방법
 
 ### 실행 조건
 
-- **Linux 실습 환경:** 격리된 Linux. 이 저장소는 OrbStack Machine `b4-2-lab`(Ubuntu 24.04.5, x86_64, CPU 6, 메모리 15 GiB)을 씁니다. 호스트 macOS에서는 실행하지 않습니다.
+- **Linux 실습 환경:** 격리된 Linux. 이 저장소는 `b4-2-lab`(Ubuntu 24.04.5, x86_64, CPU 6, 메모리 15 GiB)을 씁니다. 호스트 macOS에서는 실행하지 않습니다.
 - **제공 바이너리:** 게스트의 `uname -m`에 맞는 파일을 씁니다. Intel Mac에서는 `agent-leak-app-x86`을 `/opt/agent-app/agent-leak-app`(root:agent-runner 0750)으로 배치했습니다.
 - **일반 사용자:** 전용 시스템 계정 `agent-runner`(sudo 없음, 로그인 셸 `nologin`, 보조 그룹 없음)로 실행합니다.
 - **필수 파일:** `$AGENT_KEY_PATH/secret.key`(root:agent-runner 0640). 값은 공식 지정 테스트 값이며 저장소에 적지 않습니다.
-- **포트:** TCP 15034가 비어 있어야 합니다.
-- **로그:** `/var/log/agent-app`(agent-runner 소유 0755). 앱이 쓰고 학습자는 sudo 없이 읽습니다.
+- **포트와 로그:** TCP 15034가 비어 있어야 하고, `/var/log/agent-app`(agent-runner 소유 0755)에 앱이 로그를 씁니다.
 
 앱은 시작할 때 이 조건을 스스로 점검합니다. 기록이 남은 14회 모두 `[1/6]`–`[6/6]`이 `[OK]`였습니다([first-run.txt](docs/evidence/m1.2-m1.4/first-run.txt)).
 
@@ -241,7 +222,7 @@ B4-1 `monitor.sh`는 한 번 실행에 한 시점의 상태를 판정합니다. 
 | **`CPU_MAX_OCCUPY`** | 앱의 CPU 부하 상한(%) | 정수 10–100 |
 | **`MULTI_THREAD_ENABLE`** | 멀티스레드 작업 사용 | `true` / `false` |
 
-굵게 표시한 세 변수가 **장애 실험의 조절 손잡이**입니다. 실험에서 관찰한 시나리오 선택 규칙은 다음과 같습니다.
+굵게 표시한 세 변수가 **장애 실험의 조절 손잡이**입니다. 실험에서 관찰한 시나리오 선택은 다음과 같습니다.
 
 | 조건 (관측) | 시작된 시나리오 |
 | --- | --- |
@@ -260,9 +241,7 @@ B4-1 `monitor.sh`는 한 번 실행에 한 시점의 상태를 판정합니다. 
 | **이 저장소의 실행 래퍼 (`run-agent.sh`)** | 실험값 3개를 실행마다 `--set`으로 각각 한 번씩만 받습니다. 빠지면 65, 같은 키를 두 번 주면 64로 끝냅니다(`check-env.sh`를 직접 부를 때는 중복 키를 거부하지 않고 마지막 값을 씁니다) |
 | **제공 앱 자체** | 위 범위 안의 값으로는 `[2/6] Verifying Environment Variables [OK]`를 확인했습니다. 범위 밖 값을 앱이 어떻게 처리하는지는 **미확인**입니다. 래퍼가 앱을 띄우기 전에 거부하므로 시험하지 않았습니다 |
 
----
-
-## 실행 방법 및 관제 방법
+### 실행과 관제
 
 > **안전 조건:** 제공 앱 실행은 Owner의 단계 승인 아래, 아래 2번의 포트 노출 확인을 통과한 뒤에만 합니다. 모든 실행에 `--max-runtime`을 붙입니다. 실행 없이 결과만 확인하려면 [실험 기록 발췌](docs/evidence/m1.2-m1.4/)와 [리포트](docs/reports/)를 보면 됩니다.
 
@@ -311,11 +290,9 @@ ps -L -o pid,tid,stat,pcpu,wchan:20 -p "$P"    # 스레드별 상태
 tail -f /var/log/agent-app/agent_app.log       # 앱이 스스로 남기는 로그
 ```
 
-**5. 결과 위치**
+**5. 결과 위치와 정리**
 
-`/var/lib/agent-lab/experiments/<시각>-<이름>/`에 `run.txt`(종료 방식), `proc.csv`·`worker/proc.csv`(1초 표본), `threads.csv`, `app.stdout.log`, `app-logs/`(앱 로그 사본)가 남습니다. 원본 기록은 Git에 올리지 않습니다(`.gitignore`).
-
-**6. 정리**
+`/var/lib/agent-lab/experiments/<시각>-<이름>/`에 `run.txt`(종료 방식), `proc.csv`·`worker/proc.csv`(1초 표본), `threads.csv`, `app.stdout.log`, `app-logs/`(앱 로그 사본)가 남습니다. 원본 기록은 Git에 올리지 않습니다(`.gitignore`). 끝난 뒤에는 남은 프로세스와 포트를 확인합니다.
 
 ```bash
 pgrep -af '^/opt/agent-app/agent-leak-app' || echo "앱 프로세스 없음"
@@ -327,15 +304,19 @@ grep oom_kill /proc/vmstat
 
 ## 장애 재현 및 원인 분석
 
-세 장애를 같은 순서로 설명합니다. 수치는 모두 2026-12-04 실측이며, 각 절 끝의 리포트와 증거 파일에서 원문을 확인할 수 있습니다.
+세 장애를 같은 네 단계(현상과 관측 → 결과와 원인 → 조치와 Before/After → 결론과 자료)로 설명합니다. 수치는 모두 2026-12-04 실측입니다. 로그는 저장소 증거 파일에서 옮긴 **발췌**이며, 줄 앞의 날짜(`2026-12-04`)만 생략했습니다. 관제 기록은 1초 간격 표본이므로 표본 사이의 짧은 변화와 정확한 종료 순간은 표본에 없을 수 있습니다. 생존 시간은 래퍼가 단조 시계로 잰 `run.txt`의 `duration_ms`를 씁니다.
 
 ### Case 1 — Memory Leak / OOM
 
-**1. 발생 현상.** `MEMORY_LIMIT`을 128·200·256으로 주면(시험한 값) worker의 메모리가 쉬지 않고 늘다가, 한도를 넘는 순간 프로세스가 끝납니다. 한도가 작을수록 빨리 죽습니다.
+**① 발생 현상과 관측**
 
-**2. 관측 방법.** `monitor.sh watch`가 1초마다 worker의 RSS(`/proc/PID/status`의 `VmRSS`)를 기록했습니다. 같은 시각의 앱 로그(`Current Heap`)와 나란히 놓고, 실행 전후 `/proc/vmstat`의 `oom_kill`과 `dmesg`도 확인했습니다.
+`MEMORY_LIMIT`을 128·200·256으로 주면(시험한 값) worker의 메모리가 쉬지 않고 늘다가, 한도를 넘는 순간 프로세스가 끝납니다. 한도가 작을수록 빨리 끝났습니다.
 
-**3. 대표 로그와 측정 결과.**
+- `monitor.sh watch`: 1초마다 worker의 RSS(`/proc/PID/status`의 `VmRSS`, 커널이 잰 실제 메모리 사용량)
+- 앱 로그: `Current Heap`(앱이 스스로 보고하는 값)과 종료 메시지
+- 커널 OOM killer 확인: 실행 전후 `/proc/vmstat`의 `oom_kill`, `dmesg`의 OOM 줄
+
+**② 실험 결과와 원인 분석**
 
 ```text
 12:06:21,718 [INFO] [MemoryWorker] Current Heap: 275MB
@@ -343,7 +324,7 @@ grep oom_kill /proc/vmstat
 12:06:21,718 [CRITICAL] [MemoryGuard] Self-terminating process 42496 to prevent system instability.
 ```
 
-`42496`은 `run.txt`의 `worker_pid`와 같습니다. 아래 그래프는 같은 실행(`MEMORY_LIMIT=256`)의 worker RSS를 3초 간격 실측 표본으로 그린 것입니다(보간 없음).
+`42496`은 `run.txt`의 `worker_pid`와 같습니다. 아래 그래프는 같은 실행(`MEMORY_LIMIT=256`)의 worker RSS 1초 표본 중 3초 간격 값을 KiB → MiB로 바꿔 그린 것입니다(보간 없음).
 
 ```mermaid
 xychart-beta
@@ -353,26 +334,24 @@ xychart-beta
     line [18.0, 43.0, 68.0, 93.0, 118.0, 143.0, 168.0, 193.0, 218.0, 243.0, 268.0]
 ```
 
-한도별 생존 시간은 다음과 같습니다(다른 조건 `CPU_MAX_OCCUPY=80`, `MULTI_THREAD_ENABLE=false` 동일). 표의 종료 값은 `supervise.py`가 `wait4`로 받은 **부모** 프로세스의 종료 상태이고, worker를 MemoryGuard가 끝냈다는 것은 앱 로그에 근거한 판단입니다.
-
 ```mermaid
 xychart-beta
-    title "MEMORY_LIMIT별 생존 시간 (초)"
+    title "MEMORY_LIMIT별 생존 시간 (초, run.txt duration_ms)"
     x-axis "MEMORY_LIMIT (MB)" ["128", "200", "256"]
     y-axis "생존 시간 (초)" 0 --> 40
     bar [17.5, 23.5, 32.7]
 ```
 
-| `MEMORY_LIMIT` | 생존 | 마지막 Heap 로그 | worker 최대 RSS | 종료 (`run.txt`) | `oom_kill` |
-| --- | --- | --- | --- | --- | --- |
-| 128 | 17.5 s | 150 MB | 146,368 KiB | `signal=KILL`, `wrapper_sent=none` | 0 → 0 |
-| 200 | 23.5 s | 200 MB | 197,684 KiB | 같음 | 0 → 0 |
-| 256 | 32.7 s | 275 MB | 274,464 KiB | 같음 | 0 → 0 |
+| `MEMORY_LIMIT` | 생존 | 마지막 Heap 로그 | worker RSS 표본 최대값 (1초 간격) | `ru_maxrss_kib` (`run.txt`) | 종료 (`run.txt`) | `oom_kill` |
+| --- | --- | --- | --- | --- | --- | --- |
+| 128 | 17.5 s | 150 MB | 146,368 KiB | 171,776 KiB | `signal=KILL`, `wrapper_sent=none` | 0 → 0 |
+| 200 | 23.5 s | 200 MB | 197,684 KiB | 223,196 KiB | 같음 | 0 → 0 |
+| 256 | 32.7 s | 275 MB | 274,464 KiB | 299,860 KiB | 같음 | 0 → 0 |
 
-**4. 근본 원인 분석.**
-
-- **관측:** RSS가 앱의 Heap 로그와 같은 계단(약 3초마다 25 MB, 약 8.2 MB/s)으로 해제 없이 늘었습니다. 한도에 닿은 바로 그 밀리초에 `MemoryGuard` 로그가 찍히고 SIGKILL로 끝났습니다.
-- **추론:** 앱의 `MemoryWorker`가 할당한 메모리를 놓아주지 않습니다(메모리 누수). 앱 자신의 감시 기능 `MemoryGuard`가 한도를 넘은 worker를 스스로 SIGKILL했습니다. 누수가 어떤 자료구조에서 생기는지는 바이너리를 보지 않는 한 알 수 없습니다.
+- **두 최대값의 차이:** RSS 표본 최대값은 1초마다 찍은 값 중 가장 큰 값입니다. `ru_maxrss_kib`는 종료 때 커널이 알려 준 최대 RSS로, 표본 사이의 최고점도 포함하므로 더 큽니다. 둘을 섞어 쓰지 않습니다.
+- **종료 값의 의미:** `signal=KILL`은 `supervise.py`가 `wait4`로 받은 **부모** 프로세스의 종료 상태입니다. worker가 MemoryGuard 때문에 끝났다는 것은 앱 로그(`Self-terminating process <worker PID>`)에 근거한 판단입니다.
+- **관측:** RSS가 앱의 Heap 로그와 같은 계단(약 3초마다 25 MB, 약 8.2 MB/s)으로 줄지 않고 늘었습니다. 한도를 넘은 Heap 값이 로그에 찍힌 같은 밀리초에 `MemoryGuard` 로그가 찍혔습니다.
+- **추론:** 앱 내부의 `MemoryWorker`가 할당한 메모리를 해제하지 않는 것(메모리 누수)으로 보입니다. 앱 자신의 감시 기능 `MemoryGuard`가 한도 초과를 알리고 프로세스를 끝낸 것으로 해석합니다. 누수가 어떤 자료구조에서 생기는지, MemoryGuard가 무엇을 재는지는 바이너리를 보지 않는 한 알 수 없습니다.
 
 **MemoryGuard와 커널 OOM Killer는 다릅니다.**
 
@@ -382,24 +361,30 @@ xychart-beta
 | 남는 흔적 | 앱 로그 `Self-terminating process <PID>` | `oom_kill` 카운터 증가, `dmesg`의 `Killed process` |
 | 이번 실험 | 3회 모두 있음 | `oom_kill` 0 → 0, `dmesg` OOM 줄 없음 |
 
-15 GiB 머신에서 약 270 MB만 썼으므로 시스템 메모리 부족 상황도 아니었습니다. 또 앱의 Heap(MB, 앱이 계산한 값)과 OS의 RSS(KiB, 커널이 잰 상주 메모리)는 서로 다른 지표입니다. 이번에는 거의 같은 속도로 늘었지만(256 실험: Heap 275 MB, RSS 최대 약 268 MiB), 둘이 항상 같다고 가정하지 않습니다.
+15 GiB 머신에서 약 300 MB 이하만 썼으므로 시스템 메모리 부족 상황도 아니었습니다. 앱의 Heap(MB, 앱이 계산한 값)과 RSS(KiB, 커널이 잰 상주 메모리)는 이번에 거의 같은 속도로 늘었지만, 서로 다른 지표이므로 항상 같다고 가정하지 않습니다.
 
-**5. 환경변수 변경과 6. Before & After.**
+**③ 조치 및 Before & After**
 
 - **Before:** `MEMORY_LIMIT=128/200/256` → 누수 시나리오, 17.5–32.7초 뒤 MemoryGuard 종료(3/3).
 - **After:** `MEMORY_LIMIT=300/512`에서는 누수 시나리오가 시작되지 않았습니다(5회, 대신 CPU 시나리오). 세 값을 모두 권장 범위로 둔 `512/30/false`에서는 Heap이 525 MB에서 `Memory Cache Flushed. Process Stabilized.`로 되돌아가는 정상 동작을 보였고, 150초 시간 제한까지 MemoryGuard 종료가 없었습니다.
 
-**7. 분석의 한계.** 한도를 올리는 것은 **누수를 고친 것이 아니라** 죽는 시점을 늦추거나 시나리오를 바꾼 임시 조치입니다. 근본 수정은 누수 코드를 고치는 것입니다. "한도를 올리면 오래 산다"는 128–256 구간에서만 측정했습니다.
+**④ 결론 및 상세 자료**
 
-**8. 상세:** [OOM 리포트](docs/reports/issue-1-oom-memoryguard.md) · [증거 oom-memoryguard.txt](docs/evidence/m1.2-m1.4/oom-memoryguard.txt) · [커널 확인 wrapper-and-kernel-checks.txt](docs/evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt)
+메모리 누수는 시간에 따른 RSS 증가로, 종료 주체는 앱 로그·래퍼 기록·커널 카운터를 함께 봐서 판별했습니다. 한도를 올리는 것은 **누수를 고친 것이 아니라** 죽는 시점을 늦추거나 시나리오를 바꾼 임시 조치이며, 근본 수정은 누수 코드를 고치는 것입니다. "한도를 올리면 오래 산다"는 128–256 구간에서만 측정했습니다.
+
+[OOM 리포트](docs/reports/issue-1-oom-memoryguard.md) · [증거 oom-memoryguard.txt](docs/evidence/m1.2-m1.4/oom-memoryguard.txt) · [커널 확인 wrapper-and-kernel-checks.txt](docs/evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt)
 
 ### Case 2 — CPU Spike / CPU Threshold
 
-**1. 발생 현상.** `CPU_MAX_OCCUPY`를 80·100으로 주면 앱의 `CpuWorker`가 보고하는 부하가 계속 오르다가, 약 50%를 기록하고 약 0.1초 뒤 `CPU Threshold Violated!`를 남깁니다. 그 직후(래퍼가 종료를 확인한 시각 기준 2–4 ms 안) 프로세스가 SIGTERM으로 끝납니다.
+**① 발생 현상과 관측**
 
-**2. 관측 방법.** 앱 로그의 `Current Load`, `monitor.sh watch`의 worker `proc_cpu_pct`와 머신 전체 `sys_cpu_pct`, 실행 중 별도 셸의 `ps -L`·`top -b -H` 표본, 종료 후 커널이 집계한 CPU 시간(`ru_utime_s`)을 함께 봤습니다.
+`CPU_MAX_OCCUPY`를 80·100으로 주면 앱의 `CpuWorker`가 보고하는 부하가 계속 오르다가, 약 50%를 기록하고 약 0.1초 뒤 `CPU Threshold Violated!`를 남깁니다. 그 직후(래퍼가 종료를 확인한 시각 기준 2–4 ms 안) 프로세스가 SIGTERM으로 끝납니다.
 
-**3. 대표 로그와 측정 결과.**
+- 앱 로그: `Current Load`(앱 내부 값)와 종료 메시지
+- `monitor.sh watch`: worker `proc_cpu_pct`(코어 1개 = 100)와 머신 전체 `sys_cpu_pct`
+- 실행 중 별도 셸의 `ps -L`·`top -b -H` 표본(스레드별 `%CPU`), 종료 후 커널이 집계한 CPU 시간 `ru_utime_s`
+
+**② 실험 결과와 원인 분석**
 
 ```text
 12:10:30,951 [INFO] [CpuWorker] Started. Maximum CPU Limit: 100%
@@ -408,26 +393,24 @@ xychart-beta
 12:10:52,876 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.61000000000001%).
 ```
 
-`run.txt`: `exit_kind=signal`, `signal=TERM`, `wrapper_sent=none`. 래퍼는 신호를 보내지 않았습니다. 로그와 표준 출력 어디에도 `Watchdog`이라는 단어는 없습니다.
+`run.txt`는 `exit_kind=signal`, `signal=TERM`, `wrapper_sent=none`이었습니다. 래퍼는 신호를 보내지 않았습니다. 로그와 표준 출력 어디에도 `Watchdog`이라는 단어는 없습니다.
 
 **앱 내부 Load와 OS 측정값은 서로 다른 지표입니다.** 아래 값은 위반으로 끝난 6회 실행 전체의 범위입니다. 단, `ps -L` 행은 `m13-cpu-occ100` 한 실행 중에 얻은 표본 2개입니다.
 
 | 지표 | 누가 쟀나 | 기준 | 관측값 |
 | --- | --- | --- | --- |
 | `Current Load` | 앱 자신 (로그) | 앱 내부 계산, 정의 미공개 | 5% → **50.61–54.52%**에서 위반 |
-| `proc_cpu_pct` (worker) | `monitor.sh watch` | 코어 1개 = 100 | 최대 **4–5** |
-| `sys_cpu_pct` | `monitor.sh watch` | 머신 전체 = 100 | 최대 **1.17** |
+| `proc_cpu_pct` (worker) | `monitor.sh watch` 1초 표본 | 코어 1개 = 100 | 표본 최대 **4–5** |
+| `sys_cpu_pct` | `monitor.sh watch` 1초 표본 | 머신 전체 = 100 | 표본 최대 **1.17** |
 | `ps -L` `%CPU` (worker) | 실행 중 표본 (`m13-cpu-occ100`, 2개) | 코어 1개 = 100 | **0.7 이하** |
 | `ru_utime_s` | 커널 (`wait4`) | 실행 동안 쓴 사용자 CPU 초 | 24–36.5초 동안 **0.31–0.47초** |
 
-**4. 근본 원인 분석.**
-
-- **관측:** 시험한 조합 300/80·512/80·512/100에서 내부 부하가 약 50%에서 위반되고 SIGTERM으로 끝났습니다(6/6). 80과 100 모두 약 50%에서 위반했으므로 위반 기준은 `CPU_MAX_OCCUPY` 자체가 아니라 50% 근처로 보입니다.
+- **관측:** 시험한 조합 300/80·512/80·512/100에서 내부 부하가 약 50%에서 위반되고 SIGTERM으로 끝났습니다(6/6). 80과 100 모두 약 50%에서 위반했으므로 위반 기준은 `CPU_MAX_OCCUPY` 자체가 아니라 50% 근처로 보입니다. `proc_cpu_pct`는 표본 사이에 쌓인 CPU 시간의 차이로 계산하므로 표본 사이의 사용량도 1초 평균으로 반영됩니다(1초보다 짧은 순간 최고치는 평균에 묻힐 수 있습니다). 실행 전체의 누적값 `ru_utime_s`도 작았습니다.
 - **추론:** `CpuWorker`에는 자기 부하 지표가 임계를 넘으면 자기 프로세스를 끝내는 감시 로직(Watchdog 역할)이 있는 것으로 보입니다. OS 측정 CPU가 오르지 않았으므로, 이 환경에서 `Current Load`는 실제로 CPU를 쓰는 연산이 아니라 앱 내부에서 만든 값으로 **보입니다**. 내부 구현을 보지 않고는 확정할 수 없습니다.
 
-**5. 환경변수 변경과 6. Before & After** (모두 `MEMORY_LIMIT=512`, `MULTI_THREAD_ENABLE=false`; 80 → 100만 바꾼 비교도 포함)
+**③ 조치 및 Before & After** (모두 `MEMORY_LIMIT=512`, `MULTI_THREAD_ENABLE=false`; 80 → 100만 바꾼 비교도 포함)
 
-| `CPU_MAX_OCCUPY` | 시나리오 | 앱 Load | 결과 | worker 최대 `proc_cpu_pct` |
+| `CPU_MAX_OCCUPY` | 시나리오 | 앱 Load | 결과 | worker `proc_cpu_pct` 표본 최대 |
 | --- | --- | --- | --- | --- |
 | 80 (4회) | CpuWorker | 50–55%에서 위반 | 24.1–36.5 s 뒤 SIGTERM | 4–5 |
 | 100 | CpuWorker | 50.61%에서 위반 | 24.0 s 뒤 SIGTERM | 4 |
@@ -436,43 +419,48 @@ xychart-beta
 
 `MEMORY_LIMIT=300`·`CPU_MAX_OCCUPY=80` 1회도 24.1초 뒤 같은 방식으로 끝났습니다(위반 6회에 포함). 30·10 실행은 래퍼의 시간 제한(`stop_reason=max_runtime`)으로 끝났으며, 150초 이후의 생존은 확인하지 않았습니다.
 
-**7. 분석의 한계.**
+**④ 결론 및 상세 자료**
 
 - 공식 요구의 "특정 프로세스 CPU 급상승을 관제 도구로 확인"은 **확인하지 못했습니다**. 이 항목은 PARTIAL입니다.
 - 그래서 "CPU가 실제로 내려갔다"는 Before/After는 말할 수 없습니다. 비교는 앱 로그의 부하 곡선, 종료 여부, 생존 시간으로 했습니다.
 - 요구사항의 "Watchdog 종료 로그"에 `CPU Threshold Violated!`가 해당한다는 것은 판단이며, 명칭이 달라 Owner 확인이 필요합니다.
 - 40·50·60 같은 경계 값, 다른 하드웨어(Apple Silicon)에서의 실제 CPU 양상은 시험하지 않았습니다.
 
-**8. 상세:** [CPU 리포트](docs/reports/issue-2-cpu-threshold.md) · [증거 cpu-threshold.txt](docs/evidence/m1.2-m1.4/cpu-threshold.txt) · [실행 중 표본 live-samples.txt](docs/evidence/m1.2-m1.4/live-samples.txt)
+[CPU 리포트](docs/reports/issue-2-cpu-threshold.md) · [증거 cpu-threshold.txt](docs/evidence/m1.2-m1.4/cpu-threshold.txt) · [실행 중 표본 live-samples.txt](docs/evidence/m1.2-m1.4/live-samples.txt)
 
 ### Case 3 — Deadlock
 
-**1. 발생 현상.** `MULTI_THREAD_ENABLE=true`로 실행하면 부팅 약 9초 뒤 두 작업 스레드가 `BLOCKED`를 남기고, 그 뒤로 로그가 한 줄도 늘지 않습니다. 프로세스는 죽지 않아 래퍼의 시간 제한으로만 끝났습니다(2/2).
+**① 발생 현상과 관측**
 
-**2. 관측 방법.** 마지막 앱 로그, `monitor.sh watch`의 `proc.csv`(CPU·RSS·스레드 수·자발적 문맥 교환 수 `vol_ctxt`)와 `threads.csv`(스레드별 `wchan`), 실행 중 `ps -L`·`top -H` 표본을 봤습니다.
+`MULTI_THREAD_ENABLE=true`로 실행하면 부팅 약 9초 뒤 두 작업 스레드가 `BLOCKED`를 남기고, 그 뒤로 로그가 한 줄도 늘지 않습니다. 프로세스는 죽지 않아 래퍼의 시간 제한으로만 끝났습니다(2/2).
 
-**3. 대표 로그와 측정 결과.**
+- 앱 로그: 마지막 줄과 그 뒤로 새 줄이 없는지
+- `monitor.sh watch`: `proc.csv`(CPU·RSS·스레드 수)와 `threads.csv`(스레드별 `wchan`, 커널 안에서 기다리는 함수)
+- 실행 중 `ps -L`(스레드 TID·상태)·`top -H`(스레드별 CPU) 표본
+
+**② 실험 결과와 원인 분석**
 
 ```text
-12:16:43,865 [Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)
-12:16:43,866 [Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)
-12:16:45,876 [Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)
-12:16:45,877 [Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)
+12:16:43,865 [INFO] [AgentWorker][Worker-Thread-1] LOCK ACQUIRED: [Shared_Memory_A]. (Holding...)
+12:16:43,866 [INFO] [AgentWorker][Worker-Thread-2] LOCK ACQUIRED: [Socket_Pool_B]. (Holding...)
+12:16:45,876 [INFO] [AgentWorker][Worker-Thread-1] WAITING for [Socket_Pool_B]... (Status: BLOCKED)
+12:16:45,877 [INFO] [AgentWorker][Worker-Thread-2] WAITING for [Shared_Memory_A]... (Status: BLOCKED)
 ```
+
+(발췌: 두 `WAITING` 줄 앞의 `Need resource ...` 줄은 생략했습니다. 원문은 [deadlock.txt](docs/evidence/m1.2-m1.4/deadlock.txt)에 있습니다.)
 
 | 증거 | 첫 실행 (90초 제한) | 반복 실행 (60초 제한) |
 | --- | --- | --- |
 | PID 존재 | 시간 제한까지 유지 | 같음 |
-| `proc_cpu_pct` | 스레드 생성 뒤 0.00 | 0.00 |
+| `proc_cpu_pct` | 스레드 생성 뒤 표본 모두 0.00 | 같음 |
 | RSS | 18,560 → 18,528 KiB (증가 없음) | 18,476 KiB 고정 |
-| `vol_ctxt` | 14 고정 | 16 고정 |
 | 작업 스레드 `wchan` (`threads.csv`) | 두 스레드 모두 83표본 중 81이 `futex_wait` (나머지는 대기 전 `do_select`) | 53표본 중 51이 `futex_wait` |
 | `ps -L` / `top -H` (실행 중 표본) | 세 TID 모두 `SNl` / `top -H` 0.0% | 표본 없음 |
 | 종료 | `stop_reason=max_runtime`, 래퍼 SIGTERM | 같음 |
 
-`vol_ctxt`는 `/proc/PID/status`의 자발적 문맥 교환 수로, 대상 PID(주 스레드)의 값입니다. 작업 스레드의 진행은 이 값으로 알 수 없고, 정상 실행(`m13-cpu-occ30`)에서도 이 값은 시작 약 4초 뒤부터 마지막 표본(149초)까지 35로 멈춰 있었습니다. 그래서 `vol_ctxt` 고정은 Deadlock의 근거가 아니며, 판단은 로그 정지·CPU 0·작업 스레드의 `futex_wait`로 합니다. 참고로 실행 중 `ps -L`의 `WCHAN` 열은 `-`로 보였고, `futex_wait`는 root로 `/proc/PID/task/*/wchan`을 읽은 `threads.csv`에서 확인했습니다.
+실행 중 `ps -L`의 `WCHAN` 열은 `-`로 보였고, `futex_wait`는 root로 `/proc/PID/task/*/wchan`을 읽은 `threads.csv`에서 확인했습니다. `proc.csv`의 `vol_ctxt`(14·16 고정)는 주 스레드만의 값이고 정상 실행에서도 고정되어 있었으므로 근거로 쓰지 않습니다.
 
-**4. 근본 원인 분석.** 아래 그림은 로그에 근거해 그린 **추론 개념도**입니다. 제공 바이너리의 실제 코드를 확인한 것이 아닙니다.
+아래 그림은 로그에 근거해 그린 **추론 개념도**입니다. 제공 바이너리의 실제 코드를 확인한 것이 아닙니다.
 
 ```mermaid
 flowchart LR
@@ -486,11 +474,11 @@ flowchart LR
     T2 -. "요청·대기 BLOCKED" .-> A
 ```
 
-- **관측:** Thread-1은 A를 쥔 채 B를 기다리고, Thread-2는 B를 쥔 채 A를 기다립니다(로그). 두 작업 스레드 모두 커널의 `futex_wait`에 있습니다. 정상 조건의 작업 스레드는 `do_select`(시간 대기)였습니다.
-- **추론:** 두 스레드가 락 두 개를 서로 반대 순서로 잡아 **순환 대기**가 생겼습니다. 상호 배제·점유 대기·비선점·순환 대기의 네 조건이 모두 성립합니다. Linux에서 사용자 공간 락을 기다리는 스레드는 보통 `futex`로 잠들므로 `futex_wait`와 맞습니다. 어떤 락 라이브러리인지는 확정할 수 없습니다.
+- **관측:** 로그상 Thread-1은 A를 쥔 채 B를 기다리고, Thread-2는 B를 쥔 채 A를 기다립니다. 두 작업 스레드 모두 커널의 `futex_wait`에 있습니다. 정상 조건의 작업 스레드는 `do_select`(시간 대기)였습니다.
+- **추론:** 두 스레드가 자원 두 개를 서로 반대 순서로 잡아 **순환 대기**가 생긴 것으로 봅니다. 상호 배제·점유 대기·비선점·순환 대기의 네 조건과 맞습니다. Linux에서 사용자 공간 락을 기다리는 스레드는 보통 `futex`로 잠들므로 `futex_wait`와도 맞습니다. 실제 락 구현이 무엇인지는 확정할 수 없습니다.
 - **CPU·메모리가 멈춘 이유:** 잠든 스레드는 스케줄되지 않으므로 CPU를 쓰지 않고 새 메모리도 할당하지 않습니다. 계속 돌며 확인하는(spin) 방식이었다면 CPU가 높았을 것입니다. 그래서 이런 장애는 CPU·메모리 경보에 걸리지 않고, 로그 정지와 스레드의 대기 지점(`wchan`)으로 잡아야 합니다.
 
-**5. 환경변수 변경과 6. Before & After** (모두 `MEMORY_LIMIT=512`, `CPU_MAX_OCCUPY=30`)
+**③ 조치 및 Before & After** (모두 `MEMORY_LIMIT=512`, `CPU_MAX_OCCUPY=30`)
 
 | | `MULTI_THREAD_ENABLE=true` (2회) | `false` (`m13-cpu-occ30`) |
 | --- | --- | --- |
@@ -501,38 +489,24 @@ flowchart LR
 
 `false`는 동시 실행을 끄는 임시 조치입니다. 근본 수정은 모든 스레드가 같은 순서로 락을 잡거나(lock ordering), 두 자원을 한 번에 얻거나, 타임아웃을 두고 실패하면 놓는 것(`try_lock`)입니다.
 
-**7. 분석의 한계.** 순환 대기 구조는 로그와 커널 대기 지점에서 추론한 것입니다. `true`에 누수·CPU 조건을 함께 준 경우는 시험하지 않았습니다.
+**④ 결론 및 상세 자료**
 
-**8. 상세:** [Deadlock 리포트](docs/reports/issue-3-deadlock.md) · [증거 deadlock.txt](docs/evidence/m1.2-m1.4/deadlock.txt) · [실행 중 표본 live-samples.txt](docs/evidence/m1.2-m1.4/live-samples.txt)
+PID는 살아 있는데 로그·CPU·메모리가 멈췄고, 작업 스레드가 락 대기 지점에 있었습니다. 순환 대기 구조는 로그와 커널 대기 지점에서 추론한 것입니다. `true`에 누수·CPU 조건을 함께 준 경우는 시험하지 않았습니다.
+
+[Deadlock 리포트](docs/reports/issue-3-deadlock.md) · [증거 deadlock.txt](docs/evidence/m1.2-m1.4/deadlock.txt) · [실행 중 표본 live-samples.txt](docs/evidence/m1.2-m1.4/live-samples.txt)
 
 ### 세 장애 종합 비교
 
 | | Memory Leak / OOM | CPU Threshold | Deadlock |
 | --- | --- | --- | --- |
 | 핵심 관측 지표 | worker RSS 증가 | 앱 로그 `Current Load` (OS CPU는 오르지 않음) | 로그 정지, CPU 0, 작업 스레드 `futex_wait` |
-| 프로세스 상태 | `S`, 메모리만 증가 | `S`, CPU 거의 사용 안 함 | 살아 있음, 스레드 모두 `futex_wait` |
-| 종료 | 앱이 스스로 SIGKILL (17.5–32.7 s) | 앱이 스스로 SIGTERM (24.0–36.5 s) | 스스로 끝나지 않음 (래퍼가 종료) |
+| 프로세스 상태 | 살아 있는 동안 메모리만 증가 | CPU 거의 사용 안 함 | 살아 있으나 진행 없음 |
+| 종료 | 앱 로그의 자체 종료 후 SIGKILL (17.5–32.7 s) | 위반 로그 직후 SIGTERM (24.0–36.5 s) | 스스로 끝나지 않음 (래퍼가 종료) |
 | 종료 판별 근거 | `MemoryGuard` 로그, `wrapper_sent=none`, `oom_kill` 0 → 0 | `Threshold Violated` 로그, `wrapper_sent=none` | `stop_reason=max_runtime` |
-| 주로 쓴 명령·도구 | `monitor.sh watch`, `ps`, `/proc/vmstat`, `dmesg` | `monitor.sh watch`, `top -H`, `ps -L` | `ps -L`, `top -H`, `threads.csv`의 `wchan`, `/proc/PID/status` |
+| 주로 쓴 명령·도구 | `monitor.sh watch`, `ps`, `/proc/vmstat`, `dmesg` | `monitor.sh watch`, `top -H`, `ps -L` | `ps -L`, `top -H`, `threads.csv`의 `wchan` |
 | 변경한 환경변수 | `MEMORY_LIMIT` 128/200/256 ↔ 300/512 | `CPU_MAX_OCCUPY` 80/100 ↔ 30/10 | `MULTI_THREAD_ENABLE` true ↔ false |
 
----
-
-## 주요 기술 및 Linux 명령어 활용
-
-| 개념·명령 | 이 미션에서 쓴 곳 | 알게 된 것 |
-| --- | --- | --- |
-| 프로세스·스레드, PID·PPID·TID | `ps -eo pid,ppid,...`로 부모·worker 구분, `ps -L`로 스레드 3개 확인 | 관찰 대상은 부모가 아니라 worker였다 |
-| CPU 사용률 | `proc_cpu_pct`(코어 1개 기준)와 `sys_cpu_pct`(머신 전체 기준) | 앱의 Load와 OS가 잰 CPU는 다른 값이었다 |
-| Heap과 RSS | 앱 로그 `Current Heap`과 `VmRSS` 비교 | 이번에는 같은 속도로 늘었지만 정의가 다르다 |
-| Signal과 종료 상태 | `wait4`로 `exit_kind`·`signal` 기록, 137=SIGKILL, 143=SIGTERM | 같은 137이라도 누가 보냈는지 따로 확인해야 한다 |
-| `/proc` | `/proc/PID/stat`·`status`·`task/*/wchan`, `/proc/vmstat` | 관제 도구가 읽는 모든 값의 출처 |
-| `ps`, `top`, `top -H`, `ps -L` | 실행 중 표본 | 프로세스·스레드별 상태와 CPU를 바로 확인 |
-| `ss` | `ss -ltnp 'sport = :15034'` | worker가 `0.0.0.0:15034`를 LISTEN |
-| `dmesg` | 실행 전후 OOM 줄 검색 | 커널 OOM Killer가 동작하지 않았다 |
-| `monitor.sh` | `health`(B4-1), `watch`(B4-2) | 한 시점 판정과 시간축 관측의 차이 |
-
-명령별 옵션과 열의 뜻은 [관제 설계](docs/monitoring.md)와 [재실습 가이드 §3](docs/hands-on-guide.md#3-관찰-도구-기본기-모든-실험에-공통)에 있습니다.
+명령별 옵션과 CSV 열의 뜻은 [관제 설계](docs/monitoring.md)와 [재실습 가이드 §3](docs/hands-on-guide.md#3-관찰-도구-기본기-모든-실험에-공통)에 있습니다.
 
 ---
 
@@ -565,9 +539,9 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 
 | 종류 | 범위 | 결과 |
 | --- | --- | --- |
-| **제공 앱 실험** | 2026-12-04, 15회 실행 / 14회 기록 보존 | 세 장애 재현과 전후 비교. 14회 모두 끝난 뒤 앱 프로세스 0, LISTEN 0, `oom_kill` 0 → 0 |
+| **제공 앱 실험** | 2026-12-04, 15회 실행 / 14회 기록 보존 | 장애 시나리오 재현과 전후 비교. 14회 모두 끝난 뒤 앱 프로세스 0, LISTEN 0, `oom_kill` 0 → 0 |
 | **관제 도구 자체 시험** | 합성 프로세스(`tests/fake-agent.py`)로 `tests/monitor-selftest.sh` 실행 | **145/145 통과** ([출력](docs/evidence/m1.2-monitor-selftest.txt)). 실제 앱이 아닌 합성 시험입니다. 앱 로그 디렉터리가 비어 있을 때만 도는 5개는 조건에 따라 건너뛰었고 145에 포함하지 않았습니다 |
-| **소스·문서 검토** | Codex 읽기 전용 검토 4회 | 4차 PASS ([RESUME 검토 기록](docs/mission/RESUME.md)) |
+| **소스·문서 검토** | Codex 읽기 전용 검토 (M1.2 산출물 4회, 이번 README 정비 4회) | M1.2 4차 PASS, README 정비 수정 권고 반영 ([RESUME 검토 기록](docs/mission/RESUME.md)) |
 
 ### 공식 요구사항 판정 (증빙 색인 기준)
 
