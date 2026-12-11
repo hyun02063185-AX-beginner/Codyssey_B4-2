@@ -13,7 +13,7 @@
 - OrbStack이 Mac의 **모든 네트워크 인터페이스**(`*:15034`)에서 LISTEN했다. OrbStack 기본 설정은 `machines.expose_ports_to_lan: true`이다.
 - Mac에서 자기 LAN 주소로 접속하면 성공했다.
 
-다른 컴퓨터에서 접속되는지는 시험하지 않았다. 그래도 `*:15034`는 보통 LAN 접속을 받는다. 미션의 "외부 네트워크 공개 금지"에 어긋나므로, 실습 전에 Owner가 대응을 결정한다.
+다른 컴퓨터에서 접속되는지는 시험하지 않았다. 그래도 `*:15034`는 보통 LAN 접속을 받는다. 이 저장소의 안전 제약([START.md](mission/START.md#안전-제약), 공식 요구사항이 아님)인 "외부 네트워크·LAN 공개 금지"에 어긋나므로, 실습 전에 Owner가 대응을 결정한다.
 
 ```bash
 # Mac 터미널. 현재 설정 읽기(바꾸지 않음)
@@ -23,6 +23,13 @@ orbctl config set machines.expose_ports_to_lan false
 ```
 
 > **미검증:** 에이전트는 호스트 전체 설정이라 이 명령을 실행하지 않았다. 설정을 바꾼 뒤 OrbStack 재시작이 필요한지, 실제로 `127.0.0.1`에만 남는지는 아래 0-1로 직접 확인해야 한다.
+
+> **현재 상태 (Owner 확인, 2026-12-11 작업 지시로 전달):** Owner가 설정을 바꾸고 아래 0-1의 가짜 리스너로 확인했다. 에이전트가 직접 잰 값이 아니다.
+> - `orbctl config show`: `machines.expose_ports_to_lan: false`, `machines.forward_ports: true`
+> - 게스트 가짜 리스너(제공 앱 아님, Python): `0.0.0.0:15034`
+> - Mac 호스트 리스너: `127.0.0.1:15034` → 0-1의 4단계 기준으로 **통과**
+>
+> **아직 미검증:** 다른 컴퓨터에서의 접근 시험, 가짜 리스너 종료 후 5단계 정리 확인, 실제 제공 앱을 다시 실행한 상태의 포트 확인. 그래서 다시 실습할 때도 0-1 전체와 아래 실행 조건 3번(첫 실행 중 Mac `lsof` 재확인)을 그대로 지킨다.
 
 ### 0-1. 앱을 띄우기 전에 가짜 리스너로 전달 경로 확인 (필수)
 
@@ -59,7 +66,7 @@ orbctl config set machines.expose_ports_to_lan false
 # Mac 터미널
 orbctl list                                  # b4-2-lab 이 running 인지
 cd ~/Codyssey_B4-2 && git fetch origin
-git switch feature/b42-mission-execution   # main에 병합된 뒤에는: git switch main && git pull
+git switch main && git pull --ff-only      # 장애 실험·리포트·worker 감시 도구는 PR #3으로 main에 병합됨
 scripts/setup-lab.sh --zip ~/Downloads/agent-app-leak.zip --key-file ~/b42-private/secret.key
 ```
 
@@ -180,7 +187,7 @@ sudo head -30 $D/app.stdout.log
 | 스레드별 상태 | `ps -L -o pid,tid,stat,pcpu,wchan:20 -p $P` | `wchan`: 그 스레드가 커널 어디서 기다리는지 |
 | 포트 | `sudo ss -ltnp 'sport = :15034'` | LISTEN 여부와 주인 PID |
 | 앱 로그 | `tail -f /var/log/agent-app/agent_app.log` | 앱이 스스로 말하는 상태 |
-| 문맥 교환 횟수 | `grep ctxt /proc/$P/status` | 진행 중이면 계속 늘어난다 |
+| 문맥 교환 횟수 | `grep ctxt /proc/$P/status` | 주 스레드의 값만 보인다. 정상 실행에서도 이 카운터는 고정될 수 있다(§6 참고) |
 | 커널 OOM killer | `grep oom_kill /proc/vmstat`, `sudo dmesg \| tail` | 숫자가 늘었는지, `Killed process` 줄 |
 
 관찰 대상 PID는 추측하지 말고 그 실행의 기록에서 읽는다. 창 B에서 먼저 한 번 정의해 둔다:
@@ -327,7 +334,7 @@ P=$(wpid cpu-80); top -H -p $P     # q로 나간다
 | 관제 도구 worker 최대 CPU | 4–5% | 4% | 10% | 6% |
 
 **해석하기:**
-- 종료 로그는 `[CRITICAL] [CpuWorker] CPU Threshold Violated!`이다. 그 0.1초 뒤 프로세스가 SIGTERM으로 끝났고 래퍼는 보내지 않았다. 앱의 감시 로직(Watchdog 역할)이 스스로 끝낸 것으로 본다. 로그에 `Watchdog`이라는 단어 자체는 없다.
+- 종료 로그는 `[CRITICAL] [CpuWorker] CPU Threshold Violated!`이다. 그 직후(`run.txt` `end_ts`와 2–4 ms 차이) 프로세스가 SIGTERM으로 끝났고 래퍼는 보내지 않았다. 앱의 감시 로직(Watchdog 역할)이 스스로 끝낸 것으로 본다. 로그에 `Watchdog`이라는 단어 자체는 없다.
 - 80과 100 모두 약 50%에서 위반했다. 위반 기준은 `CPU_MAX_OCCUPY`가 아니라 배너의 "50%"로 보인다. `CPU_MAX_OCCUPY`가 낮으면 그 값이 상한이 되어 50%에 닿지 않는다. **미검증:** 40·50·60처럼 50% 근처의 설정값은 시험하지 않았으므로 정확한 경계는 모른다.
 - **예상과 다른 점:** 앱이 말하는 부하(50%)와 커널이 잰 CPU(1% 안팎)가 다르다. 이 환경에서는 "CPU 급상승"을 `top`이나 `monitor.sh`로 볼 수 없었다.
 - **스스로 질문해 보기:** `proc_cpu_pct`(1코어=100)와 `sys_cpu_pct`(머신 전체=100)는 왜 다른가? 앱 로그만 믿었다면 어떤 잘못된 결론을 냈을까? 실제 CPU 급상승을 보고 싶다면 무엇으로 연습할 수 있을까? 합성 도구 `fake-agent.py --cpu-sec`는 [lab-guide.md §3](lab-guide.md#3-실행-래퍼로-합성-부하-실험-한-번)에 있다.
@@ -371,7 +378,7 @@ grep ctxt /proc/$P/status; sleep 10; grep ctxt /proc/$P/status   # 10초 동안 
 - **이유:**
   - `ps`로 "죽은 게 아니다"를 확인한다.
   - `ps -L`/`top -H`로 스레드가 몇 개이고 무엇을 기다리는지 본다.
-  - `ctxt`로 "진짜 아무 일도 안 한다"를 숫자로 증명한다.
+  - `ctxt`는 주 스레드의 값이다. 정상 실행(`m13-cpu-occ30`)에서도 시작 약 4초 뒤부터 35로 멈춰 있었으므로, 이 값만으로 "아무 일도 안 한다"를 증명할 수는 없다(2026-12-11 정정).
 - **실제 관측:**
   ```
   PID     TID  NI %CPU STAT WCHAN
@@ -401,9 +408,9 @@ grep ctxt /proc/$P/status; sleep 10; grep ctxt /proc/$P/status   # 10초 동안 
 
 **해석하기:**
 - 관측 사실과 추론을 나눠 쓴다.
-  - **관측:** 로그에 A를 쥔 Thread-1이 B를 기다리고, B를 쥔 Thread-2가 A를 기다린다. 두 스레드 모두 커널에서 `futex_wait`(사용자 공간 락 대기)이고, CPU·`ctxt`가 늘지 않는다.
+  - **관측:** 로그에 A를 쥔 Thread-1이 B를 기다리고, B를 쥔 Thread-2가 A를 기다린다. 두 스레드 모두 커널에서 `futex_wait`(사용자 공간 락 대기)이고, CPU가 0이다.
   - **추론:** 락을 서로 반대 순서로 잡아 **순환 대기**가 생겼다. 네 조건(상호 배제·점유 대기·비선점·순환 대기)이 모두 성립하는 deadlock이다. 내부 코드는 보지 않았으므로 "어떤 락 함수인지"는 추론으로 남긴다.
-- CPU 0이므로 바쁘게 도는(spin) 대기가 아니라 잠드는 대기다. 이런 장애는 CPU·메모리 경보에 걸리지 않는다. 로그가 멈췄는지, 진행 지표(`ctxt`)가 그대로인지를 봐야 잡힌다.
+- CPU 0이므로 바쁘게 도는(spin) 대기가 아니라 잠드는 대기다. 이런 장애는 CPU·메모리 경보에 걸리지 않는다. 로그가 멈췄는지, 스레드가 어디서 기다리는지(`wchan`)를 봐야 잡힌다.
 - **스스로 질문해 보기:** "멈춤"과 "느림"은 어떤 숫자로 구별하나? 이 상황에서 `kill -TERM`이 통한 이유는? 근본 수정 방법 세 가지(락 순서 통일, 한 번에 획득, 타임아웃)를 각각 설명할 수 있나?
 
 ## 7. 보너스 — 실행 순서로 스케줄링 추론

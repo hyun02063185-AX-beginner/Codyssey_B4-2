@@ -23,7 +23,7 @@
 | 준비 항목 | 상태 | 위치 |
 | --- | --- | --- |
 | 프로세스 단위 연속 관측 (`monitor.sh watch`: CPU·RSS·스레드·LISTEN·소멸 시각) | 구축, 합성 프로세스로 자체 시험 M1.1 143/143 → M1.2 worker 감시 추가 후 145/145 (앱 로그 사본 시험 5개는 앱 로그가 있어 설계대로 건너뜀) | [monitoring.md](../monitoring.md), [자체 시험 기록](../evidence/m1.1-monitor-selftest.txt) |
-| 실험 실행 래퍼 (`run-agent.sh` + `supervise.py`: 실험별 기록, 자발적 종료와 시그널 종료 구분, 승인 장치) | 구축, 위 자체 시험에 포함 | [monitoring.md §8](../monitoring.md#8-실행-래퍼-run-agentsh) |
+| 실험 실행 래퍼 (`run-agent.sh` + `supervise.py`: 실험별 기록, 자발적 종료와 시그널 종료 구분, 승인 장치) | 구축, 위 자체 시험에 포함 | [monitoring.md §8](../monitoring.md#8-실행-래퍼-run-agentsh--supervisepy) |
 
 M1.2에서 worker 자식 프로세스 감시를 추가했다(자체 시험 145/145, [기록](../evidence/m1.2-monitor-selftest.txt)). 자체 시험 수치는 도구가 동작한다는 확인일 뿐이다. 항목 2–9의 증거로 쓰지 않는다.
 
