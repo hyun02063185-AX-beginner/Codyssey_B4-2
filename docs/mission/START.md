@@ -12,13 +12,15 @@
 
 | 자료 | 상태 |
 | --- | --- |
-| 공식 요구사항 전문 | 2026-12-03 Owner가 채팅에 제공한 것으로 기록되어 있다. M0.2에서 저장소와 Notion 카드를 다시 확인했으며 **전문의 영구 보관 위치는 미확인**이다 |
+| 공식 요구사항 전문 | 2026-12-03 Owner가 채팅에 제공했다. **2026-12-11 보관:** 전문에서 GPT가 추출한 요구사항·학습 목표 정리본(Owner 전달)을 비공개 Notion 페이지 [B4-2 공식 요구사항 정리본](https://app.notion.com/p/43362d4e038081549625f4e042c96c13)(미션 카드 하위, 공유하지 않음)에 받은 그대로 보관했다. **축자 전문 확보와 원본 PDF 직접 대조는 하지 않았다.** `secret.key` 지정 값은 정리본에 없다 |
 | 공식 요구사항 목록 | Notion 미션 카드의 "Mission Core — 공식 요구사항" 9항목, 보너스 1항목, 완료 기준. Owner가 전문에서 옮긴 요약이며 전문과 글자 단위로 대조하지 못했다 |
 | 공식 실행 조건 | M1.1 작업 지시에 Owner가 옮겨 적은 값: `AGENT_HOME=/opt/agent-app`, `AGENT_PORT=15034`, `AGENT_UPLOAD_DIR=$AGENT_HOME/upload_files`, `AGENT_KEY_PATH=$AGENT_HOME/api_keys`(키 파일이 아니라 `secret.key`가 들어 있는 디렉터리), `AGENT_LOG_DIR=/var/log/agent-app`, `MEMORY_LIMIT` 정수 50–512, `CPU_MAX_OCCUPY` 정수 10–100, `MULTI_THREAD_ENABLE` true/false, 일반 사용자로 실행. 전문과의 대조는 미확인 |
 | `secret.key` 값 | 파일 `$AGENT_HOME/api_keys/secret.key`, 내용은 공식 테스트 지정 값. 지정 값은 Owner가 2026-12-03 채팅에 제공한 B4-2 공식 원문에 있다(작업 지시 M1.1 재개, 2026-12-04). **[Agent 실측 2026-12-04]** 호스트 키 파일과 게스트 `secret.key`가 지정 값 + 줄바꿈 1개(19 bytes)와 일치함을 SHA-256 비교로 확인했다(값 미출력). 일치하므로 파일을 바꾸지 않았다. 값과 값의 출처는 저장소에 적지 않는다. 앱 부팅 검증은 별개로 2026-12-04 M1.2에서 확인: 앱이 `[3/6] Checking Required Files [OK] ... Verified 'secret.key' with correct key string.`을 출력했다(값 미출력) |
 | 제공 프로그램 | `agent-app-leak.zip` (아래 [제공 자료](#제공-자료)) |
 
 이 저장소는 Notion의 목록을 요구사항 색인으로 쓰고([evidence.md](evidence.md)), 문장을 새로 만들거나 항목을 더하지 않는다. 전문이 보관되면 이 표의 위치를 갱신하고 목록과 대조한다.
+
+**정리본 대조(2026-12-11):** Notion 카드 Mission Core 9항목·보너스·완료 기준과 위 실행 조건은 정리본과 모순이 없다. 정리본에서 새로 확인된 것: 학습 목표 네 줄, 보고서 필수 항목(발생 현상 · 재현 경로 및 객관적 증거 · 근본 원인 분석 · 임시 조치 및 결과 · Before & After 비교), 교착상태 학습 개념(식사하는 철학자들 문제 · 네 조건), 활용 도구(`htop`·`pstree`·`kill` 포함). 대조 기록: [glossary `story-s2-gate-record-v0.1.md`](https://github.com/hyun02063185-AX-beginner/codyssey-mission-tech-glossary/blob/content/b42-story-s0-plan/content/mission-stories/main-m08/story-s2-gate-record-v0.1.md). 이 대조는 Mission Core 판정(6 PASS · #4 PARTIAL · #8·#9 대기)과 미검증 항목·제출 상태를 바꾸지 않는다.
 
 ## 완료 조건 (Notion 카드 기준)
 
@@ -75,7 +77,7 @@ M0.2에서 로컬 ZIP과 두 바이너리의 크기·SHA-256·ELF 아키텍처�
 
 ## START_GATE
 
-**PARTIAL** (2026-12-04 M1.1 마감 시 재확인). 실습 환경은 PASS다. 공식 원문 전문의 영구 보관 위치가 미해결이라 PASS로 올리지 않는다. M1.1의 배치·관제 구축은 이 판정을 바꾸지 않는다.
+**PASS** (2026-12-11, Owner 승인). 운영 표준 시작 게이트 §6 예외 조항("공식 원문이 없어도 출처가 확인된 요구사항이 착수에 충분하면 그 출처를 적고 PASS")을 적용해, 공식 전문에서 추출한 요구사항 정리본(비공개 Notion 보관)과 Notion 카드의 대조 결과를 근거로 인정했다. 축자 전문 확보·원본 PDF 직접 대조는 하지 않았다. 이전 판정: PARTIAL (2026-12-04 M1.1 마감 시, 원문 보관 미해결).
 
 | 조건 | 상태 |
 | --- | --- |
@@ -86,6 +88,6 @@ M0.2에서 로컬 ZIP과 두 바이너리의 크기·SHA-256·ELF 아키텍처�
 | Git 실행 계약 | 확인 — 미션 시작 게이트·저장소 스타터가 glossary `main`에 있고 v1.3 표기 (링크는 이 문서 머리) |
 | 로컬 상태 | M0.2 병합 `main` = `4e4895e`. M1.1은 여기서 `feature/b42-app-monitoring`를 만들었다. 커밋·push 상태는 [RESUME.md](RESUME.md#커밋push-및-다음-작업) |
 | Owner 목표·결정 | Notion 카드 및 M0.2 작업 지시 확인 |
-| 공식 원문 | **PARTIAL** — 요구사항 목록 확인. 전문의 영구 보관은 미해결이며 Owner 결정 대기 |
+| 공식 원문 | **PASS** (2026-12-11, Owner 승인) — 요구사항 정리본 비공개 Notion 보관·대조(위 [공식 원문](#공식-원문)). 축자 전문·원본 PDF 미대조 |
 | 실습 환경 | **PASS** — `b4-2-lab` 게스트 실측(Owner·Agent 각각), 관제 도구 준비. 파일 전달은 표준 입출력 왕복 SHA-256 일치, `/mnt/mac`은 호스트→게스트만 확인 |
 | 제공 자료 | 호스트 ZIP·ZIP 내부 엔트리 해시 일치. M1.1에서 게스트 배치, 설치본 SHA-256 일치, `agent-runner` 실행 권한 확인(정적 검사, 실행 안 함) |
