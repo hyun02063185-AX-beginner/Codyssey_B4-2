@@ -7,7 +7,7 @@
 
 ## Description
 
-`MEMORY_LIMIT`이 300 이상이고 `CPU_MAX_OCCUPY`가 80·100이면 `CpuWorker`가 시작된다. 앱이 보고하는 부하(`Current Load`)는 5%에서 약 3초마다 올라간다. 약 50%를 넘는 순간 `CPU Threshold Violated!`가 찍히고 약 0.1초 뒤 프로세스가 SIGTERM으로 끝난다. `CPU_MAX_OCCUPY`를 30·10으로 낮추면 같은 Worker가 한도에서 멈추고 식힌다(cooldown). 이 경우 150초 상한까지 정상 동작했다.
+`MEMORY_LIMIT`/`CPU_MAX_OCCUPY`가 300/80, 512/80, 512/100(시험한 조합)이면 `CpuWorker`가 시작된다. 앱이 보고하는 부하(`Current Load`)는 5%에서 약 3초마다 올라간다. 약 50%가 찍히고 약 0.1초 뒤 `CPU Threshold Violated!`가 찍힌다. 그 직후 프로세스가 SIGTERM으로 끝난다(위반 로그 시각과 `run.txt` `end_ts`의 차이 2–4 ms, 6회). `CPU_MAX_OCCUPY`를 30·10으로 낮추면 같은 Worker가 한도에서 멈추고 식힌다(cooldown). 이 경우 150초 상한까지 정상 동작했다.
 
 **예상과 다른 관측:** 앱이 보고한 부하는 50%까지 올랐다. 그러나 관제 도구로 잰 실제 CPU 사용률은 오르지 않았다. 위반 6회에서 worker `proc_cpu_pct`는 최대 4–5%, 시스템 전체 `sys_cpu_pct`는 최대 1.17%였다. `ru_utime_s`는 0.31–0.47초였다. 실행 중 표본(`m13-cpu-occ100`, [live-samples.txt](../evidence/m1.2-m1.4/live-samples.txt))에서 `ps -L`의 worker는 0.7% 이하였다. `top -b -H`의 상위 행은 모두 0.0%였고 앱 스레드는 상위에 없었다. 그래서 "특정 프로세스의 CPU 급상승을 관제 도구로 확인"은 **확인하지 못했다**. 아래에 있는 그대로 적는다.
 
@@ -39,7 +39,7 @@
 
 부팅 배너(`app.stdout.log`): `[ CPU    ] Limit: 100%  [ WARNING: Recommend Under 50% ]`. 30·10에서는 이 경고가 나오지 않았다.
 
-**2. 종료 (`run.txt`).** `exit_kind=signal`, `signal=TERM`, `wrapper_sent=none`, `stop_reason=none`, `duration_ms=24046`. 래퍼는 신호를 보내지 않았다. 위반 로그(12:10:52.876) 직후 프로세스가 끝났다(`end_ts` 12:10:52.9xx).
+**2. 종료 (`run.txt`).** `exit_kind=signal`, `signal=TERM`, `wrapper_sent=none`, `stop_reason=none`, `duration_ms=24046`. 래퍼는 신호를 보내지 않았다. 위반 로그(12:10:52.876) 직후 프로세스가 끝났다(`end_ts` 12:10:52.879).
 
 **3. Watchdog 로그.** 로그와 표준 출력 어디에도 `Watchdog`이라는 단어는 없다. 이 앱에서 Watchdog 역할을 하는 종료 로그는 `[CRITICAL] [CpuWorker] CPU Threshold Violated!`이다. 그 직후 SIGTERM 종료가 이어졌다. 이것이 공식 요구의 "Watchdog 종료 로그"에 해당한다고 **판단**했지만, 이름이 다르므로 Owner 확인이 필요하다.
 

@@ -46,7 +46,7 @@ time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctx
 - `threads`는 3
 - 자발적 문맥 교환 수 `vol_ctxt`는 14
 
-진행하는 프로세스라면 자거나 깨어날 때마다 `vol_ctxt`가 늘어야 한다.
+**정정(2026-12-11):** `vol_ctxt`는 `/proc/PID/status`의 값으로 대상 PID(주 스레드)만의 자발적 문맥 교환 수다. 정상 실행 `m13-cpu-occ30`에서도 시작 약 4초 뒤부터 마지막 표본(149초)까지 35로 멈춰 있었다([cpu-threshold.txt](../evidence/m1.2-m1.4/cpu-threshold.txt)). 그래서 `vol_ctxt` 고정은 진행이 멈췄다는 근거가 되지 않는다. 판단은 로그 정지, CPU 0, 작업 스레드의 `futex_wait`로 한다.
 
 **3. 스레드 상태 (`threads.csv` 요약, `ps -L`, `top -H`).** `threads.csv`의 `wchan`은 커널 안에서 그 스레드가 기다리는 함수다.
 
@@ -64,7 +64,7 @@ time,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,vol_ctx
 
 - **관측 사실:**
   - 로그: Thread-1은 `Shared_Memory_A`를 가진 채 `Socket_Pool_B`를 기다린다. Thread-2는 `Socket_Pool_B`를 가진 채 `Shared_Memory_A`를 기다린다.
-  - 그 뒤 로그 정지, CPU 0, RSS·`vol_ctxt` 정지.
+  - 그 뒤 로그 정지, CPU 0, RSS 정지.
   - 작업 스레드 두 개가 모두 커널의 `futex_wait`에 있다. 정상 조건의 작업 스레드는 `do_select`(시간 대기)에 있었다.
 - **추론:** 두 스레드가 락 두 개를 **서로 반대 순서로** 잡는다(A→B, B→A). 각자 첫 락을 쥔 채 두 번째 락을 기다리므로 순환 대기가 생겼다. Deadlock의 네 조건이 모두 성립한다:
   - 상호 배제

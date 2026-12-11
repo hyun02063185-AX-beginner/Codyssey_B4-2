@@ -1,4 +1,59 @@
-# RESUME — B4-2 / M1.2–M2 실제 장애 실험·증적·리포트·재실습 가이드
+# RESUME — B4-2 / README·동료평가 안내서 정비 (2026-12-11)
+
+> **2026-12-11.** 작업 지시 "B4-2 README 개선"에 따라 최신 `main`(`8bd6008`, PR #3 병합)에서 `docs/b42-readme-improvement`를 만들었다. README를 교육생·동료평가자 중심으로 다시 쓰고 동료평가 안내서를 새로 만들었다. 소스 변경·새 앱 실행·새 장애 실험은 없다. `main` 병합은 GPT 독립 최종 검토와 Owner 승인 뒤에 한다.
+
+- [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · 운영 표준 v1.3 · **LEAD_AGENT Claude Code** · **REVIEW_AGENT Codex**(읽기 전용, Herdr)
+- **START_GATE = PARTIAL**(변화 없음) · Mission Core **6/9 PASS**, 1 PARTIAL(4), 2 작성·검토 대기(8·9) — 판정 변화 없음
+
+## 상태 정합성 확인 (2026-12-11)
+
+| 항목 | 확인 결과 | 근거 |
+| --- | --- | --- |
+| PR #3 병합 | **병합 완료**. 병합 커밋 `8bd6008`, 2026-12-04 13:01:26 KST (`0e1ac27` 포함). 아래 2026-12-04 기록의 "병합 대기"는 당시 상태다 | `git log` (작업 시작 시 `git fetch` 후 `main...origin/main` 일치) |
+| 기존 README | "GPT 검수·Owner 승인 대기"로 남아 있었음 → 새 README로 교체 | 이번 커밋 |
+| hands-on-guide 기본 브랜치 | `feature/b42-mission-execution` → `main`으로 수정 | §1 |
+| OrbStack LAN 노출 | **Owner 확인(이번 작업 지시로 전달, 에이전트 실측 아님):** `machines.expose_ports_to_lan: false`, `machines.forward_ports: true`. 게스트 가짜 Python 리스너 `0.0.0.0:15034`일 때 Mac 리스너 `127.0.0.1:15034` → hands-on-guide §0-1 4단계 기준 통과. **미검증:** 다른 컴퓨터 접근, 리스너 종료 후 정리(5단계), 실제 앱 재실행 상태의 포트 | hands-on-guide §0, START 안전 제약 |
+| Notion 카드 | 아직 "병합 대기", "main 3433d60", "재실행 안전 게이트 BLOCKED"로 남아 있음. 이 작업은 Notion을 수정하지 않았다(갱신 필요 항목은 아래) | Notion 조회 2026-12-11 |
+
+## 이번 작업 변경
+
+| 파일 | 변경 |
+| --- | --- |
+| `README.md` | 전면 재작성: 소개·B4-1 연계·결과·구조도·설계 6개·환경변수·실행·세 장애(같은 8단계 구조)·종합 비교·기술·보너스·검증과 한계·자료. Mermaid 6개(관계도·구조도·부모/worker·RSS 선 그래프·생존 시간 막대·순환 대기 추론도), 그래프 값은 `oom-memoryguard.txt` 실측 표본 |
+| `docs/peer-review.md` | 신규: 확인 순서 10절, 요구사항별 증적, 미검증, 안전한 시연 방법. 공식 평가 문항 미확보를 명시 |
+| `docs/hands-on-guide.md` | §0 현재 상태(Owner 확인·미검증) 추가, §1 브랜치 `main`, 포트 규칙을 저장소 안전 제약으로 표기, §5·§6의 SIGTERM 시점·`ctxt` 설명 정정 |
+| `docs/mission/START.md` | 현재 단계(PR #3 병합), 포트 노트에 Owner 확인 사실 추가, "포트 포워딩 금지"를 LAN·외부 공개 금지(저장소 안전 제약)로 명확화 |
+| `docs/mission/evidence.md` | 깨진 앵커 1개(`monitoring.md §8`) 수정. 판정은 바꾸지 않음 |
+| `docs/reports/issue-2-cpu-threshold.md` | 사실 정정: SIGTERM 종료는 위반 로그 "약 0.1초 뒤"가 아니라 직후(`end_ts` 차이 2–4 ms, 6회). 0.1초는 마지막 Load 로그→위반 로그 간격. `end_ts` `12:10:52.9xx` → `.879`. 시나리오 조건을 시험한 조합(300·512)으로 한정 |
+| `docs/reports/issue-3-deadlock.md` | 사실 정정: `vol_ctxt`는 주 스레드 값이며 정상 실행 `m13-cpu-occ30`에서도 약 4초 뒤부터 35로 고정 → Deadlock 근거에서 제외. 판단 근거는 로그 정지·CPU 0·작업 스레드 `futex_wait` |
+
+검증: 변경 문서의 상대 링크·앵커 전수 검사 0건 오류, Mermaid 6개 `mermaid.parse` 통과(로컬, 외부 전송 없음), 민감정보 검색(이메일·개인 경로·IP) 해당 없음. 증적·관제 설계 문서는 보존했다. 리포트는 아래 표의 사실 정정 2건만 고쳤다.
+
+## 독립 검토 (Codex `b42-readme-review`, Herdr, 읽기 전용)
+
+| 회차 | 판정 | 요지 |
+| --- | --- | --- |
+| R1 | STOP | RESUME·Notion은 "병합 대기", main은 PR #3 병합(`8bd6008`) → 작업 지시 §8에 따라 RESUME 상단에 정합성 표를 기록하고 재개 |
+| R2 | (중단) | Codex 사용량 한도로 중단. 중단 전 15회/14회, 145/145 집계 일치 확인 |
+| R3 | **REVISE** (차단 0) | 수정 권고 5: 설치 예시 자리표시자·성공 출력, `check-env.sh`(1)와 `run-agent.sh`(65·64) 종료 코드 구분, 결론을 시험한 조건으로 한정·`ps -L` 0.7%는 1회 2표본, `vol_ctxt` 의미 축소, 포트 규칙 출처(저장소 안전 제약)와 루프백 전달 구분. 모두 반영. `vol_ctxt`는 Claude가 정상 실행 기록을 대조해 리포트·가이드까지 정정. 백로그: README 목차(반영) |
+
+Claude 자체 대조로 찾은 정정: CPU 종료 시점(0.1초 → 2–4 ms), `end_ts` 값, Deadlock `futex_wait` 표본 수(81/83, 51/53).
+
+## Notion 갱신 필요 (Owner)
+
+- 단계: "M1.2–M2 수행 기록·리포트 검수 — 병합 대기" → PR #3 병합 완료(`8bd6008`), README 정비 브랜치 검토 대기
+- GitHub 행: main `3433d60` → `8bd6008`
+- 현재 게이트·다음 액션: "재실행 안전 게이트 BLOCKED (LAN 포트 노출)" → LAN 노출 설정 변경·가짜 리스너 판정 통과(Owner 확인), 정리·타 호스트·실제 앱 상태 미검증
+- 마지막 검증: README 정비 결과 추가
+
+## 커밋·다음 작업
+
+- 브랜치 `docs/b42-readme-improvement`, 로컬 커밋까지. push·병합은 Owner.
+- 다음: GPT 독립 최종 검토 → Owner 승인·병합 → Notion 갱신 → Owner 재실습(실제 앱 실행 시 hands-on-guide §0-1 5단계와 실행 조건 3번 확인) → 미션 스토리·개념지도.
+
+---
+
+# 이전 기록 — M1.2–M2 실제 장애 실험·증적·리포트·재실습 가이드 (2026-12-04)
 
 > **2026-12-04.** 작업 지시 "B4-2 — 실제 미션 수행 및 증적 확보 통합 작업"에 따라 `main`(`3433d60`)에서 `feature/b42-mission-execution`을 만들었다. 제공 앱을 `b4-2-lab`에서 15회 실행했고 OOM·CPU·Deadlock을 재현·비교했다. 리포트 3건, 보너스, Owner 재실습 가이드를 작성했다. `main` 병합과 GitHub Issue 등록은 GPT 검수와 Owner 승인 뒤에 한다. Owner 학습·제출·동료평가 완료는 선언하지 않는다.
 
