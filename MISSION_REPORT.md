@@ -312,6 +312,8 @@ Thread-1 ──(B를 기다림)──▶ B를 가진 Thread-2
 
 `monitor.sh`의 경고 임계값과 앱의 보호 정책은 **서로 다른 기능**입니다. MEM 10% 경고가 나와도 앱은 종료되지 않고, MemoryGuard가 작동해도 서버 전체 메모리는 여유로울 수 있습니다. 실제로 메모리 15 GiB인 환경에서 worker의 마지막 RSS 표본은 약 0.26 GiB였고, 커널 OOM 기록은 없었습니다.
 
+`supervise.py`가 신호를 받아 중지를 요청하고, 종료를 기다려 `wait4` 결과를 `run.txt`에 남기는 흐름은 [관제 설계 8절](docs/monitoring.md#8-실행-래퍼-run-agentsh--supervisepy)에 있습니다.
+
 ### 5-2. CSV 주요 열
 
 `worker/proc.csv`는 표본 하나가 한 줄입니다. 예시는 `m12-oom-limit256`의 마지막 표본입니다.
