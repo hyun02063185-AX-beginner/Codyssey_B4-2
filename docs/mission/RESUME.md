@@ -1,4 +1,63 @@
-# RESUME — B4-2 / README·동료평가 안내서 정비 (2026-12-11)
+# RESUME — B4-2 / 동료평가 시연 체계 구축 (2026-12-20)
+
+> **2026-12-20.** 작업 지시 "B4-2 동료평가 시연 체계 구축 및 학습 자료 정비"에 따라 최신 `main`(`6659f45`, PR #4 병합)에서 `feature/b42-peer-review-demo`를 만들었다. 시연 문서와 준비 스크립트를 정비했다. **제공 앱 실행·새 장애 실험·요구사항 판정 변경은 없다.** `main` 병합은 GPT 검수와 Owner 승인 뒤에 한다.
+
+- [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · **LEAD_AGENT Claude Code**(분석·설계·문서) · **Codex**(준비 스크립트 구현, 문서 독립 검토) · 작업 PC는 Windows(OrbStack 없음)
+- Mission Core **6/9 PASS**, 1 PARTIAL(4), 2 작성·검토 대기(8·9) — 변화 없음
+
+## 확인 필요 (Owner)
+
+Notion 카드는 START_GATE **PASS**(2026-12-11 Owner 승인)와 운영 표준 **v1.4**를 기록하지만, 저장소의 [START.md](START.md#start_gate)는 **PARTIAL**, START.md·AGENTS.md는 v1.3이다. 이번 작업에서는 판정을 바꾸지 않고 START.md에 불일치를 표시했다.
+
+## 이번 작업 변경
+
+| 파일 | 변경 |
+| --- | --- |
+| `README.md` | `0. Quick Start` 신설, 시연 자료 표, 저장소 트리·스크립트 표, 낡은 문장(스토리 미작성) 정리. 기존 기술 설명·분석은 유지 |
+| `scripts/prepare-demo.sh` | 신규. 기본은 읽기 전용 점검, `--setup`일 때만 `setup-lab.sh`에 위임. 앱 실행·OrbStack 설정 변경·키 출력 없음 |
+| `tests/prepare-demo-test.sh` | 신규. 가짜 `orbctl` 등으로 점검 분기 44개 시험 |
+| `docs/peer-review.md` | STEP 0~7 시연 안내서로 재구성. 실시간 경로와 기록 경로, 스토리 장면·증적 연결 |
+| `docs/peer-review-command-guide.md` | 신규. 시연 명령의 목적·옵션·출력·한계 |
+| `docs/peer-review-checklist.md` | 신규. 요구사항 9개+보너스 ↔ STEP·증적·리포트·스토리. AI 사전평가·공식 문항 기록란은 비어 있음 |
+
+`bin/`, `config/`, 기존 `scripts/`·`tests/`, `docs/evidence/`, `docs/reports/`는 바꾸지 않았다.
+
+## 검증
+
+| 항목 | 결과 |
+| --- | --- |
+| `tests/prepare-demo-test.sh` | 44/44 (Windows Git Bash, 가짜 `orbctl`. 실제 OrbStack 아님) |
+| 상대 링크·앵커·스토리 장면 ID, 문서 속 bash 블록 문법 | 오류 0 |
+| 기록 경로 명령 | 저장소 증적에 실제로 실행해 출력 확인 |
+| 게스트 관찰 명령(`ps`·`pstree`·`top`·`ps -L`·`wchan`·`watch`)과 `pick`·`runlog` | WSL Ubuntu 26.04에서 **합성 프로세스·증적 사본**으로 동작 확인(`b4-2-lab` 아님). 준비 스크립트의 권한 판별식은 같은 곳의 임시 디렉터리에서 정상 1·이상 6가지 구별 확인 |
+| 관제 도구 자체 시험(145개) | **재실행하지 못함**(`b4-2-lab` root 필요). 대상 파일이 `main`과 같음만 확인 |
+
+## 상호 검토
+
+| 검토 | 판정 | 요지 |
+| --- | --- | --- |
+| Claude → 준비 스크립트 | 통과 | 계약·읽기 전용·bash 4 이상 문법 없음 확인 |
+| Codex → 문서 R1 | STOP | 상태 불일치(위 "확인 필요") 외 차단 6, 권고 10. 이전 실행 기록을 이번 결과로 읽을 위험, OOM의 `monitor.sh` 증거 누락, 정상 실행 주 스레드의 `futex_wait`, 종료 확인, 실행 파일 권한 점검 등 → 모두 반영 |
+| Codex → 문서·스크립트 R2 | REVISE | R1의 10건 해결, 7건 부분. 실행 기록 식별(`worker_start_ticks` 대조), 권한 검사 실패 시 `check-env.sh` 실행 차단, 포트 확인 순서, `dmesg` 전후 비교 등 → 반영 |
+| Codex → R3 | REVISE | 6건 해결, 차단 2(`pick` 실패 시 후속 명령 실행, 종료 시각 없는 기록의 로그 범위) → 반영 |
+| Codex → R4·R5 (STEP 0 함수만) | REVISE | R4: 빈 `worker_start_ticks` 비교 → 반영. R5: `pick`의 `end_ts` 미확인 → 반영. `end_ts`는 있고 `worker_start_ticks`가 없는 기록을 `runlog`가 허용하는 점은 **미수용**(시작·종료 시각이 있으면 로그 구간이 정확히 정해짐). **R5 반영 뒤 Codex 재판정은 받지 않았다** — 합성 기록 7종 시험으로만 확인 |
+
+## 미검증 — 교육장 Mac에서 확인
+
+1. `prepare-demo.sh`의 실제 macOS Bash 3.2·OrbStack 동작(기본 점검, 중지된 Machine의 `--setup`)
+2. 실시간 경로 전체와 소요 시간(15분은 설계 목표)
+3. 최종 `supervise.py`로 제공 앱 실행, 실행 중 Mac 포트 상태, 앱 실행 중 `monitor.sh health` 판정
+4. MC4(OS CPU 급상승): 새 실측 또는 요구사항 해석 판단 필요
+
+## 커밋·다음 작업
+
+작업 커밋 `85eadcf`(이 SHA를 적은 기록 커밋이 바로 뒤에 있다). 작업 지시에 따라 push까지 했고 병합은 하지 않았다.
+
+GPT 검수 → Owner 승인 → `main` 병합 → 교육장 시연 연습(위 미검증 1–3) → AI 사전평가 → 결과를 [체크리스트](../peer-review-checklist.md#추가-기록란)에 기록하고 보완.
+
+---
+
+# 이전 기록 — README·동료평가 안내서 정비 (2026-12-11)
 
 > **2026-12-11.** 작업 지시 "B4-2 README 개선"에 따라 최신 `main`(`8bd6008`, PR #3 병합)에서 `docs/b42-readme-improvement`를 만들었다. README를 교육생·동료평가자 중심으로 다시 쓰고 동료평가 안내서를 새로 만들었다. 소스 변경·새 앱 실행·새 장애 실험은 없다. `main` 병합은 GPT 독립 최종 검토와 Owner 승인 뒤에 한다.
 
