@@ -8,6 +8,14 @@
 - **분석 대상**: 코디세이가 제공한 실행 파일입니다. 소스 코드가 없고 **디컴파일·리버스 엔지니어링은 금지**입니다. 그래서 모든 결론은 "밖에서 관찰한 사실"과 "그 사실로부터의 추론"으로 나누어 씁니다.
 - **실행 환경**: macOS 호스트의 OrbStack 위 B4-2 전용 Ubuntu 24.04 Machine `b4-2-lab`, 일반 실행 계정 `agent-runner`
 
+**핵심 결과는 [통합 보고서 MISSION_REPORT.md](MISSION_REPORT.md)에 있습니다.** 실행 조건·PID·로그·측정값·Before/After를 장애별로 모았습니다.
+
+| 장애 | 대표 증거 | Before → After |
+| --- | --- | --- |
+| [Memory Leak / OOM](MISSION_REPORT.md#2-bug-memory-leak--oom) | worker 42496의 RSS 18,424 → 274,464 KiB, `Self-terminating process 42496` | `MEMORY_LIMIT` 128 → 256: 17.5 → 32.7초 생존 |
+| [CPU Threshold](MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold) (PARTIAL) | 앱 내부 Load 50.61%에서 `CPU Threshold Violated!`. OS CPU 급상승은 미관측 | `CPU_MAX_OCCUPY` 100 → 30: 24.0초에 종료 → 150초 제한까지 생존 |
+| [Deadlock](MISSION_REPORT.md#4-bug-deadlock) | 두 스레드 `BLOCKED` 뒤 로그 정지, PID 유지, CPU 0% | `MULTI_THREAD_ENABLE` true → false: 정지 → 진행 |
+
 **목차:** **[0. Quick Start](#0-quick-start--환경-준비-및-시연-시작)** · [소개](#프로젝트-소개) · [수행 결과](#주요-수행-내용-및-결과) · [구조와 설계](#시스템-구조와-설계) · [환경과 실행](#환경-설정과-실행-방법) · **[장애 분석](#장애-재현-및-원인-분석)** · [보너스](#보너스--스케줄링-분석) · [검증과 한계](#검증-결과-및-현재-한계) · [자료](#동료평가-및-관련-자료)
 
 ---
@@ -160,6 +168,7 @@ flowchart LR
 
 ```text
 Codyssey_B4-2/
+├── MISSION_REPORT.md   # 장애 3건의 증거·비교·제안을 모은 통합 보고서
 ├── bin/
 │   ├── monitor.sh      # health(B4-1) + watch(연속 관측)
 │   ├── check-env.sh    # 실행 전 조건 검증
@@ -177,7 +186,7 @@ Codyssey_B4-2/
     ├── monitoring.md       # 관제 설계
     ├── reports/            # 리포트 3건 + 보너스
     ├── evidence/           # 실험 기록 발췌
-    └── mission/            # START · RESUME · 증빙 색인
+    └── mission/            # START · RESUME · 증빙 색인 · AI 사전평가 기록
 ```
 
 ### 주요 파일
@@ -587,7 +596,7 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 - 최종 `supervise.py`(PID 재사용 방지 보강 후)로는 제공 앱을 다시 실행하지 않았습니다. 앱 실행 14회는 그 이전 버전으로 했습니다.
 - 포트 노출: Owner가 OrbStack 설정을 `machines.expose_ports_to_lan: false`로 바꾸고 가짜 리스너로 Mac 쪽 LISTEN이 `127.0.0.1:15034`뿐임을 확인했습니다(Owner 확인). 다른 컴퓨터에서의 접근 시험, 가짜 리스너 종료 후 정리 확인, 실제 앱을 다시 실행한 상태의 포트 확인은 **미검증**입니다.
 - 시나리오 경계(`MEMORY_LIMIT` 256–300, `CPU_MAX_OCCUPY` 30–80), 조건 조합, 다른 하드웨어는 시험하지 않았습니다.
-- GitHub Issue 등록, 제출, 동료평가는 아직 하지 않았습니다. 공식 요구사항 전문과 글자 단위로 대조하지도 못했습니다([START_GATE](docs/mission/START.md#start_gate)).
+- GitHub Issue 등록, 제출, 동료평가는 아직 하지 않았습니다. 공식 요구사항은 정리본으로 확인했으며 전문·원본 PDF와 글자 단위로 대조하지는 못했습니다([START_GATE](docs/mission/START.md#start_gate)).
 
 ---
 
@@ -609,6 +618,7 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 
 | 자료 | 언제 보나 |
 | --- | --- |
+| [통합 보고서](MISSION_REPORT.md) | 세 장애의 증거, 전후 비교, 대응 우선순위, 개선 제안을 한 번에 볼 때 |
 | [동료평가 시연 안내서](docs/peer-review.md) | 현장에서 STEP 0~7을 순서대로 실행하고 설명할 때 (목표 약 15분) |
 | [명령어 학습 안내서](docs/peer-review-command-guide.md) | 명령의 의미·옵션·출력 읽는 법을 익힐 때 |
 | [평가 체크리스트](docs/peer-review-checklist.md) | 요구사항이 어느 STEP과 증거에서 확인되는지 찾을 때 |

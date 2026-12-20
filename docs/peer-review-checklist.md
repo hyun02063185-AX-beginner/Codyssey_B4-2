@@ -4,6 +4,8 @@
 
 - 요구사항은 [증빙 색인](mission/evidence.md)에 옮겨 둔 Mission Core 9항목과 보너스 1항목입니다. **공식 동료평가 문항은 아직 확보하지 못했습니다.** 이 문서의 항목은 평가 문항이 아닙니다.
 - 상태의 정본은 증빙 색인입니다. 이 문서는 그 상태를 옮겨 적었으며, 시연 문서를 정비한 것만으로 상태를 바꾸지 않았습니다.
+- AI 사전평가 20개 항목은 별개의 기준이라 [아래 별도 표](#ai-사전평가-20개-항목)에서 관리합니다.
+- 세 장애의 측정값과 비교표는 [통합 보고서](../MISSION_REPORT.md)에 있습니다.
 - 시연 순서는 [시연 안내서](peer-review.md), 명령의 뜻은 [명령어 학습 안내서](peer-review-command-guide.md)에 있습니다.
 
 ## 한눈에 보기
@@ -214,13 +216,37 @@ PASS 6, PARTIAL 1, 작성(검토 대기) 2, 보너스 작성 1. 모두 2026-12-0
 
 ## 추가 기록란
 
-아래 두 표는 자료를 확보한 뒤 채웁니다. 지금은 비어 있는 것이 맞습니다.
+AI 사전평가 결과는 아래에 기록했습니다. 공식 동료평가 문항은 확보한 뒤 채웁니다.
 
-### AI 사전평가 결과 — PENDING
+### AI 사전평가 20개 항목
 
-| 평가 항목 | 평가 결과 | 지적 내용 | 보완 STEP·파일 | 처리 상태 |
-| --- | --- | --- | --- | --- |
-| (Owner 실행 후 기록) | | | | |
+> **공식 미션 요구사항 9개와 다른 기준입니다.** 1차 결과는 3/20 PASS이고 2차 평가는 아직 하지 않았습니다([1차 결과 기록](mission/ai-assessment-r1.md)). 문항 원문은 전달받지 못해 `주제`는 작업 지시가 번호에 연결한 범위만 적었습니다. `분류`는 보완 방법이며 **통과 판정이 아닙니다.**
+
+| # | 1차 결과 | 주제 | STEP | 보고서 | 보강 내용 | 증거 | 분류 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | 미통과 | OOM 증빙 | 3 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom) | RSS 시계열 | [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291) | 기존 증적 재배치 |
+| 2 | 미통과 | OOM 증빙 | 3 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom) | MemoryGuard 로그·종료 주체 판별 | [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291), [커널 확인](evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt) | 기존 증적 재배치 |
+| 3 | 미통과 | CPU 증빙 | 4 | [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold) | 앱 부하와 OS CPU를 같은 시간축에 배치 | [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207) | 기존 증적 재배치 + **추가 검증 필요** |
+| 4 | 미통과 | CPU 증빙 | 4 | [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold) | 임계 초과 로그와 종료 기록, 종료 주체 구분 | [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207), [커널·래퍼 확인](evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt) | 기존 증적 재배치 + **추가 검증 필요** |
+| 5 | 미통과 | Deadlock 증빙 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | 락 획득·대기 순서, PID·CPU·RSS 정체 | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170) | 기존 증적 재배치 |
+| 6 | 미통과 | Deadlock 증빙 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | 스레드 상태와 순환 대기 | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170), [live-samples](evidence/m1.2-m1.4/live-samples.txt) | 기존 증적 재배치 |
+| 7 | 미통과 | 세 장애 공통 | 3–5 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom), [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold), [4절](../MISSION_REPORT.md#4-bug-deadlock) | 장애마다 Before/After를 한 표에 배치 | [실험 기록](evidence/m1.2-m1.4/), [리포트 3건](reports/) | 기존 증적 재배치 |
+| 8 | 미통과 | 세 장애 공통 | 3–6 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom), [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold), [4절](../MISSION_REPORT.md#4-bug-deadlock) | 장애마다 같은 네 절 구조, 원본 줄 범위 연결 | [실험 기록](evidence/m1.2-m1.4/), [리포트 3건](reports/) | 기존 증적 재배치 |
+| 9 | PASS | 관제 | 2 | [5-2절](../MISSION_REPORT.md#5-2-csv-주요-열) | 기존 설명 유지, 요약 추가 | [관제 설계](monitoring.md) | 기존 PASS 유지 |
+| 10 | PASS | 관제 | 2 | [5-3절](../MISSION_REPORT.md#5-3-cpu-계산-기준) | 기존 설명 유지, 요약 추가 | [관제 설계](monitoring.md) | 기존 PASS 유지 |
+| 11 | PASS | 관제 | 2 | [5-4절](../MISSION_REPORT.md#5-4-샘플링-주기) | 기존 설명 유지, 요약 추가 | [관제 설계](monitoring.md) | 기존 PASS 유지 |
+| 12 | 미통과 | 관제·OOM | 2, 3 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom), [5-1절](../MISSION_REPORT.md#5-1-무엇이-감시하고-무엇이-종료하나) | 경고와 MemoryGuard 자체 종료의 차이 | [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291) | 신규 설명 보강 |
+| 13 | 미통과 | 관제·CPU | 2, 4 | [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold), [5-1절](../MISSION_REPORT.md#5-1-무엇이-감시하고-무엇이-종료하나) | 경고와 CPU 임계 종료의 차이 | [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207) | 신규 설명 보강 |
+| 14 | 미통과 | Deadlock 증빙 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | 4대 조건의 정의와 로그 대응표 | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170) | 신규 설명 보강 |
+| 15 | 미통과 | Deadlock 증빙 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | `true`/`false` 비교와 스레드 증거의 한계 | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170), [반복 실행 L171–L310](evidence/m1.2-m1.4/deadlock.txt#L171-L310), [false L208–L560](evidence/m1.2-m1.4/cpu-threshold.txt#L208-L560) | 신규 설명 보강 |
+| 16 | 미통과 | 관제 개선 | 2 | [5-5절](../MISSION_REPORT.md#5-5-운영-환경-개선-제안-아직-구현하지-않음) | 지속 초과·증가율·로그 정체 감지 제안 | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 17 | 미통과 | 치명도·우선순위 | 6 | [6-1절](../MISSION_REPORT.md#6-1-세-장애의-영향-비교) | 영향 비교표와 판단 질문 | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 18 | 미통과 | 치명도·우선순위 | 6 | [6-2절](../MISSION_REPORT.md#6-2-장애가-동시에-일어났을-때) | 동시 장애 대응 절차와 예시 | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 19 | 미통과 | 코드 개선 제안 | 3–5 | [7절](../MISSION_REPORT.md#7-코드-수준의-개선-제안) | 장애별 원리·효과·검증 방법·의사코드 | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 20 | 미통과 | 회고·자동화 | 6 | [8절](../MISSION_REPORT.md#8-회고-및-자동화-계획) | 기록에 근거한 회고, 완료와 계획 구분 | [수행 기록](mission/RESUME.md) | 신규 설명 보강 |
+
+- **기존 증적 재배치:** 이미 있던 측정값을 [통합 보고서](../MISSION_REPORT.md) 본문에 모았습니다. 새 실험은 하지 않았습니다.
+- **추가 검증 필요 (#3, #4):** OS CPU 급상승과 `Watchdog` 명칭은 기존 기록에 없습니다. 문서로 해결할 수 없습니다. AI 항목 #3·#4는 1차 미통과이며 재평가 전이고, 이와 별개로 공식 요구사항 4는 PARTIAL입니다.
 
 ### 공식 동료평가 문항 — 미확보
 

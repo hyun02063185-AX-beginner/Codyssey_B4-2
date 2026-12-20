@@ -314,6 +314,10 @@ grep -A 8 '=== m12-oom-limit' docs/evidence/m1.2-m1.4/wrapper-and-kernel-checks.
 
 **5. 미션 스토리 연결** · [4-1 무엇이 쌓일까][s4-1] · [4-2 Heap과 RSS][s4-2] · [4-3 누가 끝냈을까][s4-3] · [4-4 한도를 높이면 해결될까][s4-4]
 
+**대표 기록** · [통합 보고서 2절](../MISSION_REPORT.md#2-bug-memory-leak--oom): `m12-oom-limit256`(worker 42496)의 RSS·MemoryGuard 로그·종료 기록과 128/200/256 비교표
+
+**예방 제안** · 참조 제거, 자원 해제, 캐시 크기 제한([7-1](../MISSION_REPORT.md#7-1-memory-leak--다-쓴-메모리를-돌려준다)). 실제로 고친 결과가 아니라 제안입니다.
+
 **6. 관련 증적 및 리포트** · [OOM 리포트](reports/issue-1-oom-memoryguard.md) · [oom-memoryguard.txt](evidence/m1.2-m1.4/oom-memoryguard.txt) · [wrapper-and-kernel-checks.txt](evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt) · [명령어 해설](peer-review-command-guide.md#step-3-memory-leak-및-oom-분석)
 
 ## STEP 4. CPU 장애 분석 (3분)
@@ -392,6 +396,10 @@ sed -n '/run 20261204T121118-m13-cpu-occ30/,/run 20261204T121350/p' docs/evidenc
 ```
 
 **5. 미션 스토리 연결** · [5-1 사용률 100의 기준][s5-1] · [5-2 앱의 부하와 OS CPU][s5-2] · [5-3 한도를 낮추면][s5-3]
+
+**대표 기록** · [통합 보고서 3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold): `m13-cpu-occ100`(앱의 자체 종료로 추론)과 `m13-cpu-occ30`(래퍼가 150초 제한으로 종료)의 비교. 둘 다 `signal=TERM`이므로 `wrapper_sent`를 함께 봅니다.
+
+**예방 제안** · 작업량 제어, 작업 분할과 대기, 불필요한 반복 제거([7-2](../MISSION_REPORT.md#7-2-cpu--한-번에-하는-일을-제한한다)).
 
 **6. 관련 증적 및 리포트** · [CPU 리포트](reports/issue-2-cpu-threshold.md) · [cpu-threshold.txt](evidence/m1.2-m1.4/cpu-threshold.txt) · [live-samples.txt](evidence/m1.2-m1.4/live-samples.txt) · [명령어 해설](peer-review-command-guide.md#step-4-cpu-장애-분석)
 
@@ -481,6 +489,10 @@ sed -n '/run 20261204T121118-m13-cpu-occ30/,/run 20261204T121350/p' docs/evidenc
 
 **5. 미션 스토리 연결** · [6-1 왜 락을 잡을까][s6-1] · [6-2 왜 서로를 기다릴까][s6-2] · [6-3 PID가 살아 있는데 왜][s6-3] · [6-4 설정을 바꾸면 피할까][s6-4]
 
+**대표 기록** · [통합 보고서 4절](../MISSION_REPORT.md#4-bug-deadlock): `m14-deadlock-mt-true`(worker 48536)의 락 순서, 4대 조건 대응표, true/false 비교표. 스택 추적은 확보하지 않았습니다.
+
+**예방 제안** · 락 순서 통일, 타임아웃과 해제, 임계 구역 최소화([7-3](../MISSION_REPORT.md#7-3-deadlock--원이-만들어지지-않게-한다)).
+
 **6. 관련 증적 및 리포트** · [Deadlock 리포트](reports/issue-3-deadlock.md) · [deadlock.txt](evidence/m1.2-m1.4/deadlock.txt) · [live-samples.txt](evidence/m1.2-m1.4/live-samples.txt) · [명령어 해설](peer-review-command-guide.md#step-5-deadlock-분석)
 
 ## STEP 6. 장애 분석 리포트와 종합 비교 (2분)
@@ -517,6 +529,9 @@ grep -n '^## ' docs/reports/issue-*.md
 
 - 세 경우 모두 환경변수 변경은 **원인을 확인하는 수단이자 임시 조치**이고, 근본 해결은 코드 수정입니다.
 - 리포트에서 `관측 사실`과 `추론`을 나눠 적은 부분을 보여 줍니다. 관측은 다시 실행해 확인할 수 있고, 추론은 새 증거가 나오면 바뀔 수 있습니다.
+- **대응 우선순위:** 장애 종류만으로 심각도를 정하지 않고 ① 사용자가 서비스를 쓸 수 있는가 ② 다른 곳으로 번지는가 ③ 데이터를 잃는가로 판단합니다([영향 비교표](../MISSION_REPORT.md#6-1-세-장애의-영향-비교)).
+- **동시에 일어나면:** 상황 확인 → 확산 방지 → 증거 확보 → 위험이 큰 것부터 임시 조치 → 정상 확인 → 재발 방지([절차와 예시](../MISSION_REPORT.md#6-2-장애가-동시에-일어났을-때)). 피해와 복구 시간은 실측한 값이 없습니다.
+- **회고 한 가지:** 처음에는 부모 PID만 관제해 누수가 보이지 않았고, worker를 따로 기록하도록 고쳤습니다([회고와 자동화 계획](../MISSION_REPORT.md#8-회고-및-자동화-계획)).
 - 리포트는 저장소에 작성한 상태이며 실제 GitHub Issue로는 아직 등록하지 않았습니다.
 
 **5. 미션 스토리 연결** · [7-1 세 장애 구별하기][s7-1] · [7-2 다시 확인할 수 있는 리포트][s7-2] · [7-3 무엇부터 관찰할까][s7-3]
