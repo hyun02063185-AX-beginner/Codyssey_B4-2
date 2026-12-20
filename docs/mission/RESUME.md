@@ -49,7 +49,9 @@ Notion 카드는 START_GATE **PASS**(2026-12-11 Owner 승인)와 운영 표준 *
 3. 최종 `supervise.py`로 제공 앱 실행, 실행 중 Mac 포트 상태, 앱 실행 중 `monitor.sh health` 판정
 4. MC4(OS CPU 급상승): 새 실측 또는 요구사항 해석 판단 필요
 
-## 다음 작업
+## 커밋·다음 작업
+
+작업 커밋 `85eadcf`(이 SHA를 적은 기록 커밋이 바로 뒤에 있다). 작업 지시에 따라 push까지 했고 병합은 하지 않았다.
 
 GPT 검수 → Owner 승인 → `main` 병합 → 교육장 시연 연습(위 미검증 1–3) → AI 사전평가 → 결과를 [체크리스트](../peer-review-checklist.md#추가-기록란)에 기록하고 보완.
 
