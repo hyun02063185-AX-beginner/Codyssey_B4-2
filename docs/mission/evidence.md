@@ -1,6 +1,6 @@
 # B4-2 증빙 색인
 
-요구사항 문장은 [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b)의 "Mission Core — 공식 요구사항"을 그대로 옮겼다. 공식 전문의 보관 위치는 아직 없다([START.md](START.md#공식-원문)). 증빙은 실제 실행한 결과만 적는다.
+요구사항 문장은 [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b)의 "Mission Core — 공식 요구사항"을 그대로 옮겼다. 공식 전문에서 추출한 정리본을 비공개 Notion에 보관했고, 축자 전문·원본 PDF와는 대조하지 않았다([START.md](START.md#공식-원문)). 증빙은 실제 실행한 결과만 적는다.
 
 상태: `미착수` · `PASS` · `PARTIAL`(일부만 확인) · `작성(검토 대기)` · `미검증` · `예외`
 

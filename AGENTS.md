@@ -2,7 +2,7 @@
 
 이 저장소에서 작업하는 모든 에이전트(Claude, Codex 등)가 따르는 진입 계약입니다. 상세 정책은 Notion 원본에 있으며 여기에 복제하지 않습니다.
 
-1. 먼저 읽는다: [Notion 운영 표준 v1.3](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) → [Notion B4-2 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) → [docs/mission/START.md](docs/mission/START.md) → [docs/mission/RESUME.md](docs/mission/RESUME.md) → 승인된 작업 지시.
+1. 먼저 읽는다: [Notion 운영 표준 v1.4](https://app.notion.com/p/42962d4e03808166a75fd2f5383b0d9e) → [Notion B4-2 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) → [docs/mission/START.md](docs/mission/START.md) → [docs/mission/RESUME.md](docs/mission/RESUME.md) → 승인된 작업 지시.
 2. 실제 Git 상태를 확인한다: `git fetch`, `git status -sb`, `git log`. RESUME의 HEAD·단계와 다르거나 Notion과 충돌하면 **STOP/확인 필요**로 보고한다.
 3. 공식 원문에 없는 요구를 공식 요구사항으로 만들지 않는다. 실습 계획·설계 선택은 공식 요구와 구분해 표시한다.
 4. 보호 범위를 지킨다. 세부 내용은 [START.md §안전 제약](docs/mission/START.md#안전-제약)에 있다.

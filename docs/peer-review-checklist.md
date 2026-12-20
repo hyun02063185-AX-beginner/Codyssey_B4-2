@@ -4,6 +4,8 @@
 
 - 요구사항은 [증빙 색인](mission/evidence.md)에 옮겨 둔 Mission Core 9항목과 보너스 1항목입니다. **공식 동료평가 문항은 아직 확보하지 못했습니다.** 이 문서의 항목은 평가 문항이 아닙니다.
 - 상태의 정본은 증빙 색인입니다. 이 문서는 그 상태를 옮겨 적었으며, 시연 문서를 정비한 것만으로 상태를 바꾸지 않았습니다.
+- AI 사전평가 20개 항목은 별개의 기준이라 [아래 별도 표](#ai-사전평가-20개-항목)에서 관리합니다.
+- 세 장애의 측정값과 비교표는 [통합 보고서](../MISSION_REPORT.md)에 있습니다.
 - 시연 순서는 [시연 안내서](peer-review.md), 명령의 뜻은 [명령어 학습 안내서](peer-review-command-guide.md)에 있습니다.
 
 ## 한눈에 보기
@@ -214,13 +216,38 @@ PASS 6, PARTIAL 1, 작성(검토 대기) 2, 보너스 작성 1. 모두 2026-12-0
 
 ## 추가 기록란
 
-아래 두 표는 자료를 확보한 뒤 채웁니다. 지금은 비어 있는 것이 맞습니다.
+AI 사전평가 결과는 아래에 기록했습니다. 공식 동료평가 문항은 확보한 뒤 채웁니다.
 
-### AI 사전평가 결과 — PENDING
+### AI 사전평가 20개 항목
 
-| 평가 항목 | 평가 결과 | 지적 내용 | 보완 STEP·파일 | 처리 상태 |
-| --- | --- | --- | --- | --- |
-| (Owner 실행 후 기록) | | | | |
+> **공식 미션 요구사항 9개와 다른 기준입니다.** 1차 결과는 3/20 PASS이고 2차 평가는 아직 하지 않았습니다([1차 결과 기록](mission/ai-assessment-r1.md)). `보완 요구`는 공식 평가 문항의 원문이 아니라 Owner가 받은 AI 평가 결과를 정리한 것입니다. `보완 방법`은 **통과 판정이 아닙니다.**
+
+| # | 1차 결과 | 보완 요구 | STEP | 보고서 | 근거 | 보완 방법 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | 미통과 | OOM 증가 추세·전후 비교·생존 시간 | 3 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom) | [oom-memoryguard L1–L88](evidence/m1.2-m1.4/oom-memoryguard.txt#L1-L88), [oom-memoryguard L89–L183](evidence/m1.2-m1.4/oom-memoryguard.txt#L89-L183), [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291) | 기존 증적 재배치 |
+| 2 | 미통과 | `MEMORY_LIMIT` 설정별 생존 시간 | 3 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom) | [oom-memoryguard L1–L88](evidence/m1.2-m1.4/oom-memoryguard.txt#L1-L88), [oom-memoryguard L89–L183](evidence/m1.2-m1.4/oom-memoryguard.txt#L89-L183), [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291) | 기존 증적 재배치 |
+| 3 | 미통과 | CPU 임계 초과 시점 및 종료 원인 | 4 | [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold) | [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207), [래퍼·커널 확인](evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt) | 기존 증적 재배치. **한계 유지:** OS CPU 급상승 미관측 |
+| 4 | 미통과 | `CPU_MAX_OCCUPY`별 Before/After 및 생존 시간 | 4 | [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold) | [cpu-threshold L1–L112](evidence/m1.2-m1.4/cpu-threshold.txt#L1-L112), [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207), [cpu-threshold L208–L560](evidence/m1.2-m1.4/cpu-threshold.txt#L208-L560), [cpu-threshold L561–L930](evidence/m1.2-m1.4/cpu-threshold.txt#L561-L930) | 기존 증적 재배치 |
+| 5 | 미통과 | Deadlock PID·로그 정지·자원 변화 묶음 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170), [deadlock L171–L310](evidence/m1.2-m1.4/deadlock.txt#L171-L310) | 기존 증적 재배치 |
+| 6 | 미통과 | `MULTI_THREAD_ENABLE` true/false 비교 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170), [deadlock L171–L310](evidence/m1.2-m1.4/deadlock.txt#L171-L310), [cpu-threshold L208–L560](evidence/m1.2-m1.4/cpu-threshold.txt#L208-L560) | 기존 증적 재배치 |
+| 7 | 미통과 | Issue 형식 장애 리포트 3건과 템플릿 | 6 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom), [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold), [4절](../MISSION_REPORT.md#4-bug-deadlock) | [OOM](reports/issue-1-oom-memoryguard.md), [CPU](reports/issue-2-cpu-threshold.md), [Deadlock](reports/issue-3-deadlock.md), [공통 리포트 양식(STEP 6)](peer-review.md#step-6-장애-분석-리포트와-종합-비교-2분) | 기존 증적 재배치 |
+| 8 | 미통과 | 사건별 PID·타임스탬프·핵심 로그 | 3–5 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom), [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold), [4절](../MISSION_REPORT.md#4-bug-deadlock) | [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291), [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207), [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170) | 기존 증적 재배치 |
+| 9 | PASS | 관제 데이터 추출·CSV 컬럼·샘플링 주기 | 2 | [5-2절](../MISSION_REPORT.md#5-2-csv-주요-열), [5-4절](../MISSION_REPORT.md#5-4-샘플링-주기) | [관제 설계 4절](monitoring.md#4-monitorsh-watch-기록-형식), [CSV 추출 명령(STEP 2)](peer-review.md#step-2-시스템-관제-1분) | 기존 PASS 유지 |
+| 10 | PASS | 도구 선택·옵션·CPU 계산식 | 2 | [5-3절](../MISSION_REPORT.md#5-3-cpu-계산-기준) | [관제 설계 5절](monitoring.md#5-cpu-사용률-기준--두-값을-섞지-않는다), [명령어 해설](peer-review-command-guide.md#step-2-시스템-관제) | 기존 PASS 유지 |
+| 11 | PASS | `supervise.py` 신호 처리·대기·종료 기록 흐름 | 2 | [5-1절](../MISSION_REPORT.md#5-1-무엇이-감시하고-무엇이-종료하나) | [관제 설계 8절](monitoring.md#8-실행-래퍼-run-agentsh--supervisepy)(신호 처리·중지·`wait4` 종료 기록), [7절](monitoring.md#7-대상-식별pid-재사용-방지종료-감지)(종료 감지) | 기존 PASS 유지 |
+| 12 | 미통과 | 메모리 경고 기준과 보호 정책·강제 종료 구분 | 2, 3 | [2절](../MISSION_REPORT.md#2-bug-memory-leak--oom), [5-1절](../MISSION_REPORT.md#5-1-무엇이-감시하고-무엇이-종료하나) | [oom-memoryguard L184–L291](evidence/m1.2-m1.4/oom-memoryguard.txt#L184-L291), [래퍼·커널 확인](evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt) | 신규 설명 보강 |
+| 13 | 미통과 | CPU 과점유 수치와 종료 판단의 연결 | 4 | [3절](../MISSION_REPORT.md#3-bug-cpu-latency--cpu-threshold), [5-1절](../MISSION_REPORT.md#5-1-무엇이-감시하고-무엇이-종료하나) | [cpu-threshold L113–L207](evidence/m1.2-m1.4/cpu-threshold.txt#L113-L207), [래퍼·커널 확인](evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt) | 신규 설명 보강. **한계 유지:** OS CPU 급상승 미관측 |
+| 14 | 미통과 | 교착상태 4대 조건의 정의와 사례 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170) | 신규 설명 보강 |
+| 15 | 미통과 | 순환 대기 타임라인 및 스택 추적 여부 | 5 | [4절](../MISSION_REPORT.md#4-bug-deadlock) | [deadlock L1–L170](evidence/m1.2-m1.4/deadlock.txt#L1-L170), [live-samples](evidence/m1.2-m1.4/live-samples.txt) | 신규 설명 보강. **한계 유지:** 스택 추적 미확보 |
+| 16 | 미통과 | 탐지 개선·알림·샘플링 조정 제안 | 2 | [5-5절](../MISSION_REPORT.md#5-5-운영-환경-개선-제안-아직-구현하지-않음) | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 17 | 미통과 | 장애별 치명도와 예방책 | 6 | [6-1절](../MISSION_REPORT.md#6-1-세-장애의-영향-비교), [6-3절](../MISSION_REPORT.md#6-3-예방) | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 18 | 미통과 | 동시 장애 대응 우선순위 결정 절차 | 6 | [6-2절](../MISSION_REPORT.md#6-2-장애가-동시에-일어났을-때) | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 19 | 미통과 | 코드 수준의 개선 대상과 기대 효과 | 3–5 | [7절](../MISSION_REPORT.md#7-코드-수준의-개선-제안) | — (실측이 아닌 설명·제안) | 신규 설명 보강 |
+| 20 | 미통과 | 회고·문서화·자동화 계획 | 6 | [8절](../MISSION_REPORT.md#8-회고-및-자동화-계획) | [수행 기록](mission/RESUME.md) | 신규 설명 보강 |
+
+- **기존 증적 재배치:** 이미 있던 측정값을 [통합 보고서](../MISSION_REPORT.md) 본문에 모았습니다. 새 실험은 하지 않았습니다.
+- **#3·#13의 한계:** 임계 초과 시각과 종료 기록은 있지만, OS CPU 급상승과 `Watchdog` 명칭은 기록에 없습니다. 종료 판단은 앱 내부의 `Current Load`와 연결되며 OS CPU 수치와는 연결되지 않습니다. 이와 별개로 공식 요구사항 4는 PARTIAL입니다.
+- **#15의 한계:** 순환 대기는 락 로그의 시간 순서와 스레드 상태로 추론했습니다. 실제 스택 추적은 확보하지 않았습니다.
 
 ### 공식 동료평가 문항 — 미확보
 
