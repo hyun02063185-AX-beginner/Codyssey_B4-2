@@ -1,5 +1,7 @@
 # RESUME — B4-2 / AI 사전평가 1차 결과 보완 (2026-12-20)
 
+> **2026-12-24 · 동료평가 재구성 R1 (Owner 승인 대기).** 브랜치 `docs/b42-peer-review-r2`(base `87242d8`). 새 파일 [peer-review-r2-draft.md](../peer-review-r2-draft.md)는 STEP 0–7 재구성 **초안**이다. 현재 시연에는 [peer-review.md](../peer-review.md)를 쓴다. 제공 앱 실행·새 실험·증적·리포트 변경 없음, 요구사항 판정 변화 없음(6/9 PASS, 1 PARTIAL). 자세한 기록과 다음 작업은 용어사전 저장소 `content/b42-linux-learning-r2` 브랜치의 `reports/b42-learning-r2/RESUME.md`에 있다.
+
 > **2026-12-20.** 작업 지시 "B4-2 AI 사전평가 결과 기반 증빙 및 학습 자료 개선"에 따라 최신 `main`(`55f1a5f`, PR #5 병합)에서 `feature/b42-ai-assessment-r1`을 만들었다. 기존 증적을 통합 보고서로 모으고 설명을 보강했다. **제공 앱 실행·새 실험·Mission Core 판정 변경은 없다.** `main` 병합은 GPT 검수와 Owner 승인 뒤에 한다.
 
 - [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · 운영 표준 v1.4 · **LEAD_AGENT Claude Code**(작성) · **REVIEW_AGENT Codex**(읽기 전용 증적 대조) · 작업 PC는 Windows(OrbStack 없음)
