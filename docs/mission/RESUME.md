@@ -1,10 +1,18 @@
 # RESUME — B4-2 / AI 사전평가 1차 결과 보완 (2026-12-20)
 
+> **2026-12-24 · 동료평가 재구성 R2 (Owner가 개선 방향 승인 · Owner 병합 대기).** 브랜치 `docs/b42-peer-review-r2`(base `87242d8`). Owner가 R1 재구성안을 승인해 [peer-review.md](../peer-review.md)에 적용했다(641 → 347줄, STEP 0~7). 공통 셸 함수와 상세 명령은 [명령어 학습 안내서](../peer-review-command-guide.md#공통-셸-함수)로 옮겼고 초안 파일은 지웠다. [체크리스트](../peer-review-checklist.md)와 README의 링크를 새 스토리 화면 번호로 바꾸고 [AI 사전평가 2차 18/20](ai-assessment-r2.md)을 기록했다. 옛 STEP 제목 앵커는 그대로 열린다. 제공 앱 실행 · 새 실험 · 증적 · 리포트 변경 없음, 요구사항 판정 변화 없음(6/9 PASS, 1 PARTIAL).
+>
+> - **병합 순서:** 용어사전 저장소의 스토리를 먼저 배포하고 새 화면 번호(`1`~`12`) 링크를 확인한 뒤 이 브랜치를 병합한다. 먼저 병합하면 `1`~`12` 링크가 해당 화면이 아니라 스토리 첫 화면으로 열린다.
+> - **AI 2차 평가(2026-12-20 22:52:17):** #5·#15는 스택 추적 미확보로 순환 대기의 실행 경로 확인이 불충분해 미통과. 남은 기회 1회.
+> - **학습과 시연 계획:** Windows에서는 기존 기록을 활용해 학습하고, 교육장에서 실제 Linux 환경의 시연을 검증할 예정이다.
+> - **미완료:** 실시간 시연 검증(실시간 명령, 시연 시간 15분). **미확보:** 공식 동료평가 문항.
+> - **다음:** Owner가 [STEP 0](../peer-review.md#step-0)부터 따라가며 질문하고, 거기서 드러난 문제만 고친다. 스토리와 검증 기록은 용어사전 저장소 `content/b42-linux-learning-r2`의 `reports/b42-learning-r2/RESUME.md`에 있다.
+
 > **2026-12-20.** 작업 지시 "B4-2 AI 사전평가 결과 기반 증빙 및 학습 자료 개선"에 따라 최신 `main`(`55f1a5f`, PR #5 병합)에서 `feature/b42-ai-assessment-r1`을 만들었다. 기존 증적을 통합 보고서로 모으고 설명을 보강했다. **제공 앱 실행·새 실험·Mission Core 판정 변경은 없다.** `main` 병합은 GPT 검수와 Owner 승인 뒤에 한다.
 
 - [Notion 미션 카드](https://app.notion.com/p/3d462d4e038081e4afddc74379e1602b) · 운영 표준 v1.4 · **LEAD_AGENT Claude Code**(작성) · **REVIEW_AGENT Codex**(읽기 전용 증적 대조) · 작업 PC는 Windows(OrbStack 없음)
 - Mission Core **6/9 PASS**, 1 PARTIAL(4), 2 작성·검토 대기(8·9) — 변화 없음
-- AI 사전평가 1차 **3/20 PASS**(#9·#10·#11), 재평가 기회 2회 — [결과 기록](ai-assessment-r1.md)
+- AI 사전평가 1차 **3/20 PASS**(#9·#10·#11), 당시 재평가 기회 2회 — [결과 기록](ai-assessment-r1.md). 2차는 위 R2 기록 참고
 
 ## START_GATE 정합화
 
@@ -105,7 +113,7 @@ Notion 카드는 START_GATE **PASS**(2026-12-11 Owner 승인)와 운영 표준 *
 
 작업 커밋 `85eadcf`(이 SHA를 적은 기록 커밋이 바로 뒤에 있다). 작업 지시에 따라 push까지 했고 병합은 하지 않았다.
 
-GPT 검수 → Owner 승인 → `main` 병합 → 교육장 시연 연습(위 미검증 1–3) → AI 사전평가 → 결과를 [체크리스트](../peer-review-checklist.md#추가-기록란)에 기록하고 보완.
+GPT 검수 → Owner 승인 → `main` 병합 → 교육장 시연 연습(위 미검증 1–3) → AI 사전평가 → 결과를 [체크리스트](../peer-review-checklist.md#ai-사전평가-20개-항목)에 기록하고 보완.
 
 ---
 
