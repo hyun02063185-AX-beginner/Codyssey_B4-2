@@ -34,7 +34,9 @@
    bash scripts/prepare-demo.sh
    ```
 
-4. `[DONE] 시연 준비 완료`가 나오면 **[동료평가 시연 안내서](docs/peer-review.md)** 의 STEP 0부터 시작합니다.
+4. `[DONE] 시연 준비 완료`가 나오면 **[동료평가 시연 안내서](docs/peer-review.md#step-0)** 의 STEP 0부터 시작합니다. 실시간 시연은 안내서의 세 가지 실행 조건을 모두 충족해야 합니다.
+
+Windows에서는 PowerShell 대신 Git Bash를 열어 저장소 루트에서 [동료평가 시연 안내서](docs/peer-review.md)의 `기록 · 저장소 루트(Git Bash/Mac)` 명령만 따라갑니다. 앱 실행 없이 기존 증적을 읽으며 학습합니다. Mac에서도 기록 학습을 할 수 있습니다.
 
 옵션 없이 실행하면 **읽기만 하는 점검**입니다. 환경이 없거나 `[FAIL]`이 나오면 안내에 따라 아래처럼 준비·복구합니다.
 
@@ -186,7 +188,7 @@ Codyssey_B4-2/
     ├── monitoring.md       # 관제 설계
     ├── reports/            # 리포트 3건 + 보너스
     ├── evidence/           # 실험 기록 발췌
-    └── mission/            # START · RESUME · 증빙 색인 · AI 사전평가 기록
+    └── mission/            # START · RESUME · 증빙 색인 · AI 사전평가 1·2차 기록
 ```
 
 ### 주요 파일
@@ -619,9 +621,10 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 | 자료 | 언제 보나 |
 | --- | --- |
 | [통합 보고서](MISSION_REPORT.md) | 세 장애의 증거, 전후 비교, 대응 우선순위, 개선 제안을 한 번에 볼 때 |
-| [동료평가 시연 안내서](docs/peer-review.md) | 현장에서 STEP 0~7을 순서대로 실행하고 설명할 때 (목표 약 15분) |
+| [동료평가 시연 안내서](docs/peer-review.md) | STEP 0~7 순서로 기록 학습 또는 실시간 시연을 진행할 때 (목표 약 15분, 실측 시간 미확인) |
 | [명령어 학습 안내서](docs/peer-review-command-guide.md) | 명령의 의미·옵션·출력 읽는 법을 익힐 때 |
-| [평가 체크리스트](docs/peer-review-checklist.md) | 요구사항이 어느 STEP과 증거에서 확인되는지 찾을 때 |
+| [평가 체크리스트](docs/peer-review-checklist.md) | 공식 요구사항별 STEP·증거·판정, 별도 AI 사전평가 결과를 확인할 때 |
+| AI 사전평가 기록 | [1차 3/20](docs/mission/ai-assessment-r1.md) · [2차 18/20](docs/mission/ai-assessment-r2.md) (미통과 #5·#15, 남은 기회 1회. 공식 요구사항과 별개) |
 | [재실습 가이드](docs/hands-on-guide.md) | 혼자 처음부터 전체 실험을 반복할 때 |
 | 장애 분석 리포트 | 결론과 근거를 확인할 때: [OOM](docs/reports/issue-1-oom-memoryguard.md) · [CPU](docs/reports/issue-2-cpu-threshold.md) · [Deadlock](docs/reports/issue-3-deadlock.md) · [보너스](docs/reports/bonus-scheduling.md) |
 | [미션 스토리][story] | 프로세스·메모리·락·스케줄링 개념을 그림으로 이해할 때 |

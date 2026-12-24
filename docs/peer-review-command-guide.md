@@ -2,10 +2,10 @@
 
 [동료평가 시연 안내서](peer-review.md)에서 실행하는 명령을 STEP 순서대로 풀어 설명합니다. 명령을 외우는 것이 아니라 **왜 이 명령을 골랐고, 출력에서 무엇을 읽고, 무엇은 알 수 없는지** 자기 말로 설명하는 것이 목표입니다.
 
-- 실습은 시연 안내서에서 하고, 이 문서는 설명이 필요할 때 펼쳐 봅니다. 시연에 나오지 않는 명령은 다루지 않습니다.
+- 실습은 시연 안내서에서 하고, 이 문서는 설명이 필요할 때 펼쳐 봅니다. 시연에서 생략한 상세 검증 명령도 해당 STEP에서 찾아볼 수 있습니다.
 - 개념(메모리 누수, 락, 스케줄링)은 [미션 스토리][story]에서 다룹니다.
 
-**목차** — [읽는 방법](#읽는-방법) · [STEP 0](#step-0-linux-실습-환경-준비) · [STEP 1](#step-1-애플리케이션과-프로세스-구조) · [STEP 2](#step-2-시스템-관제) · [STEP 3](#step-3-memory-leak-및-oom-분석) · [STEP 4](#step-4-cpu-장애-분석) · [STEP 5](#step-5-deadlock-분석) · [STEP 6](#step-6-장애-분석-리포트와-종합-비교) · [STEP 7](#step-7-스케줄링-알고리즘-추론) · [마지막 정리](#마지막-정리)
+**목차** — [읽는 방법](#읽는-방법) · [STEP 0](#step-0) · [STEP 1](#step-1) · [STEP 2](#step-2) · [STEP 3](#step-3) · [STEP 4](#step-4) · [STEP 5](#step-5) · [STEP 6](#step-6) · [STEP 7](#step-7) · [마지막 정리](#마지막-정리) · [막혔을 때](#막혔을-때)
 
 ## 읽는 방법
 
@@ -32,13 +32,17 @@ ps   -o pid,rss   -p 1234
 
 ### Mac에서 실행되나, 게스트에서 실행되나
 
+기록 학습은 Windows Git Bash 또는 Mac 터미널의 저장소 루트에서 `기록 · 저장소 루트(Git Bash/Mac)` 명령만 사용합니다. Windows에서는 PowerShell 대신 Git Bash를 사용하며 `orbctl`, `lsof`와 게스트 명령은 실행하지 않습니다. 실시간 시연은 시연 안내서의 세 조건을 모두 충족한 뒤 진행합니다.
+
 `orbctl`과 `lsof`는 Mac에서, `ss`·`top -H`·`/proc`은 Linux 게스트에서 씁니다. `orbctl run -m b4-2-lab bash`를 입력한 터미널은 그때부터 게스트 안입니다. 헷갈리면 `hostname`을 입력합니다.
 
 ---
 
-## STEP 0. Linux 실습 환경 준비
+<a id="step-0"></a>
+<a id="step-0-linux-실습-환경-준비"></a>
+## STEP 0. Linux 실행 환경
 
-> [시연 STEP 0으로 돌아가기](peer-review.md#step-0-linux-실습-환경-준비-1분)
+> [시연 STEP 0으로 돌아가기](peer-review.md#step-0)
 
 ### `orbctl list`, `orbctl config show`
 
@@ -76,13 +80,39 @@ ps   -o pid,rss   -p 1234
 
 비교할 때는 **한 번에 하나만** 바꿉니다. 두 개를 같이 바꾸면 무엇 때문에 결과가 달라졌는지 알 수 없습니다.
 
+### 공통 셸 함수
+
+실시간 · B
+```bash
+RUNS=()
+val() { sed -n "s/^$1=//p" "$2/run.txt"; }
+alive() {
+  local t; t=$(val worker_start_ticks "$1")
+  [ -n "$t" ] && [ "$(awk '{print $22}' "/proc/$(val worker_pid "$1")/stat" 2>/dev/null)" = "$t" ]
+}
+pick() {
+  D=$(ls -1d /var/lib/agent-lab/experiments/*-"$1" | tail -1); P=$(val worker_pid "$D")
+  if [ -n "$P" ] && [ -z "$(val end_ts "$D")" ] && alive "$D"
+  then RUNS+=("$D"); echo "기록 $D / worker PID $P"
+  else D=; P=; echo "중단: 실행 중인 $1 실험이 없습니다"; return 1; fi
+}
+runlog() {
+  local s e; s=$(val start_ts "$1" | cut -c1-23 | tr T. ' ,'); e=$(val end_ts "$1" | cut -c1-23 | tr T. ' ,')
+  [ -n "$s" ] && { [ -n "$e" ] || alive "$1"; } || { echo "중단: 실험 기록을 읽을 수 없습니다"; return 1; }
+  awk -v s="$s" -v e="$e" '$0 >= s && (e == "" || $0 <= e "~")' /var/log/agent-app/agent_app.log
+}
+```
+
+B를 새로 열면 다시 입력합니다. `pick`이 출력한 경로는 A의 `started … ->` 뒤 경로와 일치해야 합니다.
+
 ### `pick`, `runlog` (시연용 함수)
 
-함수는 긴 명령에 붙인 이름입니다. 내용은 시연 안내서 STEP 0에 있습니다.
+함수는 긴 명령에 붙인 이름입니다. 위 공통 셸 함수를 실시간 시연 전에 B에 복사합니다.
 
 | 함수 | 하는 일 |
 | --- | --- |
 | `val 항목 디렉터리` | 그 실험의 `run.txt`에서 항목 하나의 값만 출력 |
+| `alive 디렉터리` | 기록한 Worker의 시작 tick과 현재 PID의 시작 tick이 일치하는지 확인 |
 | `pick 이름` | 그 이름의 최근 실험이 **지금 실행 중이면** 기록 디렉터리를 `D`, worker PID를 `P`에 담고 `RUNS` 목록에 더함. 아니면 `중단` |
 | `runlog 디렉터리` | 앱 로그에서 그 실험의 시작(`start_ts`)과 끝(`end_ts`) 사이의 줄만 출력 |
 
@@ -90,9 +120,11 @@ ps   -o pid,rss   -p 1234
 - **명령 풀이:** 디렉터리 이름이 시각으로 시작하므로 `ls`의 마지막 줄(`tail -1`)이 최신입니다. `sed -n 's/^worker_pid=//p'`는 그 줄에서 이름을 지우고 숫자만 출력합니다. `awk '$0 >= s'`는 줄 맨 앞의 시각을 글자 순서로 비교합니다.
 - **왜 시작 시각까지 비교하나:** PID 번호는 나중에 다른 프로세스가 다시 쓸 수 있습니다. `/proc/PID/stat`의 22번째 값(시작 시각)이 기록과 같아야 같은 프로세스입니다.
 
-## STEP 1. 애플리케이션과 프로세스 구조
+<a id="step-1"></a>
+<a id="step-1-애플리케이션과-프로세스-구조"></a>
+## STEP 1. 프로그램별 역할
 
-> [시연 STEP 1로 돌아가기](peer-review.md#step-1-애플리케이션과-프로세스-구조-1분)
+> [시연 STEP 1로 돌아가기](peer-review.md#step-1)
 
 ### `run-agent.sh` (직접 만든 실행 래퍼)
 
@@ -149,9 +181,23 @@ ps -o pid,ppid,user,ni,nlwp,rss,stat,args -p "$PP,$P"
 - **출력 읽기:** `NAME` 열이 `127.0.0.1:15034`면 이 Mac 안에서만, `*:15034`면 모든 네트워크에서 접속을 받습니다.
 - **판단할 수 없는 것:** 다른 컴퓨터에서 실제로 접속되는지. 다른 컴퓨터에서 시험해야 압니다.
 
-## STEP 2. 시스템 관제
+### 상세 관찰 명령
 
-> [시연 STEP 2로 돌아가기](peer-review.md#step-2-시스템-관제-1분)
+실시간 · B (STEP 1의 Worker PID 확인 직후)
+```bash
+pstree -aps "$P"
+```
+
+기록 · 저장소 루트(Git Bash/Mac)
+```bash
+sed -n '/=== CPU sample 1/,/=== CPU sample 2/p' docs/evidence/m1.2-m1.4/live-samples.txt | tail -n 5
+```
+
+<a id="step-2"></a>
+<a id="step-2-시스템-관제"></a>
+## STEP 2. 관제 도구
+
+> [시연 STEP 2로 돌아가기](peer-review.md#step-2)
 
 ### `monitor.sh health`
 
@@ -194,9 +240,21 @@ ps -o pid,ppid,user,ni,nlwp,rss,stat,args -p "$PP,$P"
 - **출력 읽기:** `%CPU`(코어 1개 = 100), `RES`(물리 메모리, `ps`의 `RSS`에 해당), `S`(상태)
 - **`ps`와 차이:** `ps`의 `%CPU`는 시작부터의 평균, `top`은 직전 화면 이후의 사용률입니다. 그래서 `-n 1`의 첫 화면보다 STEP 4처럼 여러 번 볼 때의 둘째 화면부터가 "지금"의 값입니다.
 
-## STEP 3. Memory Leak 및 OOM 분석
+### 상세 관찰 명령
 
-> [시연 STEP 3으로 돌아가기](peer-review.md#step-3-memory-leak-및-oom-분석-3분)
+실시간 · B (STEP 1 앱 실행 중)
+```bash
+ps -o pid,stat,ni,pcpu,rss,etimes -p "$P"
+top -b -n 1 -p "$P" | tail -n 2
+```
+
+관제 도구의 전체 옵션과 기록 형식은 [관제 설계](monitoring.md), 합성 부하 실습은 [lab-guide §3](lab-guide.md#3-실행-래퍼로-합성-부하-실험-한-번)에서 확인합니다.
+
+<a id="step-3"></a>
+<a id="step-3-memory-leak-및-oom-분석"></a>
+## STEP 3. 메모리 장애
+
+> [시연 STEP 3으로 돌아가기](peer-review.md#step-3)
 
 ### `while ps …; do sleep 2; done`
 
@@ -242,9 +300,25 @@ ps -o pid,ppid,user,ni,nlwp,rss,stat,args -p "$PP,$P"
 - **출력 읽기:** `oom_kill` 뒤의 숫자는 부팅 후 누적 횟수입니다. **실행 전과 후가 같으면** 그 사이에 동작하지 않은 것입니다. 0이어야 하는 것이 아니라 늘지 않아야 합니다. `dmesg`는 커널 로그이고, 동작했다면 `Killed process` 줄이 남습니다. `grep -c`는 맞는 줄의 수를 세고 `-i`는 대소문자를 구분하지 않습니다. 부팅 후 기록이 모두 들어 있으므로 이 수도 전후를 비교합니다.
 - **판단할 수 없는 것:** 늘지 않았다는 것은 "커널이 아니다"까지입니다. MemoryGuard라는 판단은 앱 로그가 근거입니다.
 
-## STEP 4. CPU 장애 분석
+### 상세 검증 명령
 
-> [시연 STEP 4로 돌아가기](peer-review.md#step-4-cpu-장애-분석-3분)
+실시간 · B (OOM 실행 전과 A의 `ended` 뒤에 각각 실행)
+```bash
+sudo dmesg >/dev/null && sudo dmesg | grep -ciE 'out of memory|killed process'
+```
+
+전후 숫자를 비교합니다. 오류가 나오면 미확인입니다.
+
+실시간 · B (A의 `ended` 뒤)
+```bash
+cut -d, -f1,10 "$D/worker/proc.csv"
+```
+
+<a id="step-4"></a>
+<a id="step-4-cpu-장애-분석"></a>
+## STEP 4. CPU 장애
+
+> [시연 STEP 4로 돌아가기](peer-review.md#step-4)
 
 ### 이름이 비슷한 네 가지 값
 
@@ -277,9 +351,25 @@ awk -F, 'NR>1 && $7+0>p {p=$7+0} … END {print …}' proc.csv
 
 - **왜 쓰나:** 표본 사이에 놓친 사용이 없는지 검산합니다. 기존 실측에서 위반으로 끝난 실행은 24–36.5초 동안 0.31–0.47초만 썼습니다. 정말 CPU를 오래 썼다면 이 값도 커야 합니다.
 
-## STEP 5. Deadlock 분석
+### 상세 검증 명령
 
-> [시연 STEP 5로 돌아가기](peer-review.md#step-5-deadlock-분석-3분)
+실시간 · B (STEP 1의 한도 30 실행이 끝난 뒤)
+```bash
+grep -E '^(duration_ms|stop_reason|wrapper_sent)=' "$R/run.txt"
+```
+
+기록 · 저장소 루트(Git Bash/Mac)
+```bash
+grep -E 'proc_cpu_pct|sys_cpu_pct' docs/evidence/m1.2-monitor-selftest.txt
+```
+
+뒤 명령은 합성 시험에서 관제 도구의 CPU 측정을 확인한 결과입니다. 제공 앱의 CPU 급상승은 미관측입니다.
+
+<a id="step-5"></a>
+<a id="step-5-deadlock-분석"></a>
+## STEP 5. Deadlock
+
+> [시연 STEP 5로 돌아가기](peer-review.md#step-5)
 
 ### `wc -l < 파일`을 두 번
 
@@ -324,9 +414,25 @@ awk -F, 'NR>1 && $7+0>p {p=$7+0} … END {print …}' proc.csv
 
 다섯 가지가 **동시에, 계속** 나타날 때 교착상태로 추론하는 것이 합리적입니다.
 
-## STEP 6. 장애 분석 리포트와 종합 비교
+### 상세 검증 명령
 
-> [시연 STEP 6으로 돌아가기](peer-review.md#step-6-장애-분석-리포트와-종합-비교-2분)
+실시간 · B (STEP 5의 Worker 출현 약 15초 뒤)
+```bash
+top -H -b -n 1 -p "$P" | tail -n 4
+```
+
+실시간 · B (STEP 1의 false 실행 기록)
+```bash
+awk -F, 'NR>1 {print $4, $8}' "$R/worker/threads.csv" | sort | uniq -c
+```
+
+TID별 대기 지점의 표본 수를 셉니다. `false`에서도 스레드 3개가 관측됐으며 주 스레드는 정상 실행에서도 `futex_wait`에 나타납니다. 스택 추적은 확보하지 못했습니다.
+
+<a id="step-6"></a>
+<a id="step-6-장애-분석-리포트와-종합-비교"></a>
+## STEP 6. 기술 보고서
+
+> [시연 STEP 6으로 돌아가기](peer-review.md#step-6)
 
 ### `grep -n '^## ' docs/reports/issue-*.md`
 
@@ -334,9 +440,11 @@ awk -F, 'NR>1 && $7+0>p {p=$7+0} … END {print …}' proc.csv
 - **옵션:** `-n` 줄 번호 표시. `'^## '`의 `^`는 줄의 시작이라는 뜻이라 본문 속 `##`은 걸리지 않습니다. `issue-*.md`의 `*`는 이름이 다른 세 파일을 모두 가리킵니다.
 - **판단할 수 없는 것:** 내용이 맞는지. 제목만 확인한 것이므로 본문의 수치를 증적 파일과 대조해야 합니다.
 
-## STEP 7. 스케줄링 알고리즘 추론
+<a id="step-7"></a>
+<a id="step-7-스케줄링-알고리즘-추론"></a>
+## STEP 7. 스케줄링 추론
 
-> [시연 STEP 7로 돌아가기](peer-review.md#step-7-스케줄링-알고리즘-추론-1분)
+> [시연 STEP 7로 돌아가기](peer-review.md#step-7)
 
 ### `grep -E '\[Scheduler\]|\[Thread-[ABC]\]' … | cut -d' ' -f2-`
 
@@ -356,5 +464,16 @@ awk -F, 'NR>1 && $7+0>p {p=$7+0} … END {print …}' proc.csv
 | `ss -H -ltn 'sport = :15034'` | 포트가 닫혔는지 확인. `-l` LISTEN만, `-t` TCP, `-n` 숫자, `-H` 제목 줄 제거 | 출력이 비고 종료 코드 0이면 열린 포트 없음. `sudo ss -ltnp`처럼 `-p`를 더하면 주인 PID도 보임 |
 | `val worker_left_running …` | 부모가 끝난 뒤 worker가 남았는지 래퍼의 기록 확인 | `no`가 정상 |
 | `git status --short 경로` | 시연 중 증적·리포트가 바뀌지 않았는지 확인 | 아무것도 나오지 않으면 변경 없음 |
+
+## 막혔을 때
+
+| 증상 | 할 일 |
+| --- | --- |
+| `preflight failed`(65) | 바로 위의 `[ERROR]` 줄을 읽습니다. 포트 사용 중이면 이전 실행이 끝났는지 확인합니다 |
+| `refusing to start …`(66) | 승인 옵션이나 바이너리 해시를 확인합니다. 우회하지 않습니다 |
+| `pick`이 `중단`을 출력함 | A에 `worker child pid=…`가 나온 뒤 `pick 이름`을 다시 실행합니다. 앱이 이미 끝났거나 시작하지 못한 것이면 그 STEP은 기록 경로로 바꿉니다 |
+| `pick: command not found`, `R`이 비어 있음 | [STEP 0 공통 함수](#공통-셸-함수)를 다시 입력합니다. `R`에는 STEP 1에서 A가 출력한 `records:` 경로를 넣습니다(`R=/var/lib/…`) |
+| 예상과 다른 결과 | 나온 값을 그대로 말하고 기록 경로의 기존 실측과 비교합니다 |
+| Mac에 `*:15034`가 보임 | A에서 즉시 `Ctrl-C`, 기록 경로로 전환, Owner에게 알림 |
 
 [story]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story
