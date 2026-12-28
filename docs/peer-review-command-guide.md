@@ -1,10 +1,10 @@
 # B4-2 동료평가 명령어 학습 안내서
 
-[동료평가 시연 안내서](peer-review.md)에서 실행하는 명령을 STEP 순서대로 풀어 설명합니다. 명령을 외우는 것이 아니라 **왜 이 명령을 골랐고, 출력에서 무엇을 읽고, 무엇은 알 수 없는지** 자기 말로 설명하는 것이 목표입니다.
+[상세 실습 문서](peer-review-detail.md)에서 실행하는 명령을 STEP 순서대로 풀어 설명합니다. 명령을 외우는 것이 아니라 **왜 이 명령을 골랐고, 출력에서 무엇을 읽고, 무엇은 알 수 없는지** 자기 말로 설명하는 것이 목표입니다.
 
-- 실습은 시연 안내서에서 하고, 이 문서는 설명이 필요할 때 펼쳐 봅니다. 시연에서 생략한 상세 검증 명령도 해당 STEP에서 찾아볼 수 있습니다.
+- 자동 시연은 [시연 안내서](peer-review.md)의 `bash scripts/demo.sh`로 진행합니다. 명령어 직접 실습은 상세 문서에서 하고, 이 문서는 설명이 필요할 때 펼쳐 봅니다. 시연에서 생략한 상세 검증 명령도 해당 STEP에서 찾아볼 수 있습니다.
 - 개념(메모리 누수, 락, 스케줄링)은 [미션 스토리][story]에서 다룹니다.
-- 실시간 경로는 [A 메모리 누수(STEP 3)](peer-review.md#step-3), [B CPU(STEP 4)](peer-review.md#step-4), [C 교착상태(STEP 5)](peer-review.md#step-5) 중 하나를 선택합니다. STEP 0은 공통 준비, STEP 1·2는 기록을 읽는 공통 설명입니다. 정상 실행과 health/watch 직접 실습은 선택이며, 선택했을 때만 정상 기록 R과 임시 디렉터리 W가 생깁니다. 다른 장애는 기존 기록으로 설명하고 STEP 6 및 질의응답으로 이어 갑니다.
+- 명령어 직접 실습의 경로는 [A 메모리 누수(STEP 3)](peer-review-detail.md#step-3), [B CPU(STEP 4)](peer-review-detail.md#step-4), [C 교착상태(STEP 5)](peer-review-detail.md#step-5) 중 하나를 선택합니다. STEP 0은 공통 준비, STEP 1·2는 기록을 읽는 공통 설명입니다. 정상 실행과 health/watch 직접 실습은 선택이며, 선택했을 때만 정상 기록 R과 임시 디렉터리 W가 생깁니다. 다른 장애는 기존 기록으로 설명하고 STEP 6 및 질의응답으로 이어 갑니다.
 
 **목차** — [읽는 방법](#읽는-방법) · [STEP 0](#step-0) · [STEP 1](#step-1) · [STEP 2](#step-2) · [STEP 3](#step-3) · [STEP 4](#step-4) · [STEP 5](#step-5) · [STEP 6](#step-6) · [STEP 7](#step-7) · [마지막 정리](#마지막-정리) · [막혔을 때](#막혔을-때)
 
@@ -43,7 +43,7 @@ ps   -o pid,rss   -p 1234
 <a id="step-0-linux-실습-환경-준비"></a>
 ## STEP 0. Linux 실행 환경
 
-> [시연 STEP 0으로 돌아가기](peer-review.md#step-0)
+> [시연 STEP 0으로 돌아가기](peer-review-detail.md#step-0)
 
 ### `prepare-demo.sh --bootstrap`
 
@@ -95,7 +95,7 @@ ZIP 찾기, 키 준비, LAN 설정 확인, 필요 시 재시작, Machine 구성�
 
 ### 공통 셸 함수
 
-[시연 안내서 STEP 0 공통 셸 함수](peer-review.md#step-0)의 블록을 터미널 B에 그대로 복사합니다. B를 새로 열면 다시 입력합니다. `pick`이 출력한 경로는 A의 `started … ->` 뒤 경로와 일치해야 합니다.
+[시연 안내서 STEP 0 공통 셸 함수](peer-review-detail.md#step-0)의 블록을 터미널 B에 그대로 복사합니다. B를 새로 열면 다시 입력합니다. `pick`이 출력한 경로는 A의 `started … ->` 뒤 경로와 일치해야 합니다.
 
 ### `pick`, `runlog` (시연용 함수)
 
@@ -116,7 +116,7 @@ ZIP 찾기, 키 준비, LAN 설정 확인, 필요 시 재시작, Machine 구성�
 <a id="step-1-애플리케이션과-프로세스-구조"></a>
 ## STEP 1. 프로그램별 역할
 
-> [시연 STEP 1로 돌아가기](peer-review.md#step-1)
+> [시연 STEP 1로 돌아가기](peer-review-detail.md#step-1)
 
 ### `run-agent.sh` (직접 만든 실행 래퍼)
 
@@ -189,7 +189,7 @@ sed -n '/=== CPU sample 1/,/=== CPU sample 2/p' docs/evidence/m1.2-m1.4/live-sam
 <a id="step-2-시스템-관제"></a>
 ## STEP 2. 관제 도구
 
-> [시연 STEP 2로 돌아가기](peer-review.md#step-2)
+> [시연 STEP 2로 돌아가기](peer-review-detail.md#step-2)
 
 ### `monitor.sh health`
 
@@ -246,7 +246,7 @@ top -b -n 1 -p "$P" | tail -n 2
 <a id="step-3-memory-leak-및-oom-분석"></a>
 ## STEP 3. 메모리 장애
 
-> [시연 STEP 3으로 돌아가기](peer-review.md#step-3)
+> [시연 STEP 3으로 돌아가기](peer-review-detail.md#step-3)
 
 경로 A의 실시간 조건은 256/80/false, 90초 제한입니다. 256은 기존 메모리 시나리오 중 생존 시간이 가장 긴 32.7초 조건입니다. 128·200과 비교할 때는 기존 기록을 사용합니다.
 
@@ -312,7 +312,7 @@ cut -d, -f1,10 "$D/worker/proc.csv"
 <a id="step-4-cpu-장애-분석"></a>
 ## STEP 4. CPU 장애
 
-> [시연 STEP 4로 돌아가기](peer-review.md#step-4)
+> [시연 STEP 4로 돌아가기](peer-review-detail.md#step-4)
 
 ### 이름이 비슷한 네 가지 값
 
@@ -363,11 +363,11 @@ grep -E 'proc_cpu_pct|sys_cpu_pct' docs/evidence/m1.2-monitor-selftest.txt
 <a id="step-5-deadlock-분석"></a>
 ## STEP 5. Deadlock
 
-> [시연 STEP 5로 돌아가기](peer-review.md#step-5)
+> [시연 STEP 5로 돌아가기](peer-review-detail.md#step-5)
 
 ### 무응답 프로세스의 진단 순서
 
-AI 사전평가 #11의 주제와 연결합니다. [경로 C의 직접 관찰 명령](peer-review.md#step-5)을 다음 순서로 읽습니다. 60초 안에 마치도록 2~6은 시연 안내서에서 한 번에 붙여 넣습니다.
+AI 사전평가 #11의 주제와 연결합니다. [경로 C의 직접 관찰 명령](peer-review-detail.md#step-5)을 다음 순서로 읽습니다. 60초 안에 마치도록 2~6은 시연 안내서에서 한 번에 붙여 넣습니다.
 
 | 순서 | 도구 | 확인하는 값 |
 | --- | --- | --- |
@@ -441,7 +441,7 @@ TID별 대기 지점의 표본 수를 셉니다. `false`에서도 스레드 3개
 <a id="step-6-장애-분석-리포트와-종합-비교"></a>
 ## STEP 6. 기술 보고서
 
-> [시연 STEP 6으로 돌아가기](peer-review.md#step-6)
+> [시연 STEP 6으로 돌아가기](peer-review-detail.md#step-6)
 
 ### `grep -n '^## ' docs/reports/issue-*.md`
 
@@ -453,7 +453,7 @@ TID별 대기 지점의 표본 수를 셉니다. `false`에서도 스레드 3개
 <a id="step-7-스케줄링-알고리즘-추론"></a>
 ## STEP 7. 스케줄링 추론
 
-> [시연 STEP 7로 돌아가기](peer-review.md#step-7)
+> [시연 STEP 7로 돌아가기](peer-review-detail.md#step-7)
 
 ### `grep -E '\[Scheduler\]|\[Thread-[ABC]\]' … | cut -d' ' -f2-`
 
@@ -465,7 +465,7 @@ TID별 대기 지점의 표본 수를 셉니다. `false`에서도 스레드 3개
 
 ## 마지막 정리
 
-> [시연 마지막 정리로 돌아가기](peer-review.md#마지막-정리)
+> [시연 마지막 정리로 돌아가기](peer-review-detail.md#마지막-정리)
 
 | 명령 | 왜 쓰나 | 읽는 법 |
 | --- | --- | --- |

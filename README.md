@@ -56,9 +56,13 @@ bash scripts/prepare-demo.sh --bootstrap
 | **재점검** | `bash scripts/prepare-demo.sh` (읽기 전용, 전달 경로 실측은 SKIP) |
 | **수동 대안** | `--setup`(`--create-machine` 선택)으로 구성하고 [재실습 §0-1](docs/hands-on-guide.md#0-1-앱을-띄우기-전에-가짜-리스너로-전달-경로-확인-필수)의 전달 확인을 직접 수행 |
 
-**준비 완료 기준:** bootstrap의 `FAIL 0` 및 포트 전달 확인·정리 뒤 `[DONE] 시연 준비 완료`입니다. 그러면 **[동료평가 시연 안내서](docs/peer-review.md#step-0)** STEP 0으로 이동합니다. 실시간 시연은 안내서의 세 가지 조건을 모두 충족해야 합니다. `[DONE]`은 제공 앱 실행 승인이 아닙니다.
+**준비 완료 기준:** bootstrap의 `FAIL 0` 및 포트 전달 확인·정리 뒤 `[DONE] 시연 준비 완료`입니다. 그러면 다음 명령으로 **[동료평가 시연](docs/peer-review.md#step-0)**을 시작합니다. `[DONE]`은 제공 앱 실행 승인이 아닙니다.
 
-Windows에서는 PowerShell 대신 Git Bash를 열고 저장소 루트에서 [동료평가 시연 안내서](docs/peer-review.md)의 `기록(앱 실행 없음)` 명령만 따라갑니다. Mac에서도 기존 증적을 읽으며 기록 학습을 할 수 있습니다.
+```bash
+bash scripts/demo.sh
+```
+
+Windows에서는 Git Bash와 Python 3.9 이상으로 같은 명령을 실행해 기록 학습 모드를 이용합니다. 실제 앱을 통한 새 자동 시연 프로그램 검증은 아직 미확인입니다.
 
 ---
 
@@ -180,11 +184,12 @@ Codyssey_B4-2/
 │   ├── check-env.sh    # 실행 전 조건 검증
 │   ├── run-agent.sh    # 실험 실행 래퍼
 │   └── supervise.py    # 앱 실행·관측·종료 기록
-├── scripts/            # prepare-demo.sh(시연 환경 준비·점검), setup-lab.sh(Mac)·guest-setup.sh(게스트): 환경 구성
+├── scripts/            # demo.sh·demo_view.py(시연), prepare-demo.sh(준비), setup-lab.sh·guest-setup.sh(환경 구성)
 ├── config/             # agent-app.env.example (경로 5개, 비밀값 없음)
 ├── tests/              # 합성 부하, 관제 도구·준비 스크립트 자체 시험
 └── docs/
-    ├── peer-review.md                # 동료평가 시연 안내서 (STEP 0~7)
+    ├── peer-review.md                # 자동 시연 안내서
+    ├── peer-review-detail.md         # 명령어 직접 실습 (STEP 0~7)
     ├── peer-review-command-guide.md  # 명령어 학습 안내서
     ├── peer-review-checklist.md      # 평가 체크리스트
     ├── hands-on-guide.md   # 제공 앱 재실습 가이드
@@ -626,9 +631,10 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 | 자료 | 언제 보나 |
 | --- | --- |
 | [통합 보고서](MISSION_REPORT.md) | 세 장애의 증거, 전후 비교, 대응 우선순위, 개선 제안을 한 번에 볼 때 |
-| [동료평가 시연 안내서](docs/peer-review.md) | 공통 소개·준비 후 실시간 장애 하나(A/B/C) 선택, 나머지 기록 설명·종합 분석·질의응답 또는 전체 기록 학습 (목표 약 15분, 실측 시간 미확인) |
+| [동료평가 시연 안내서](docs/peer-review.md) | 터미널 하나에서 세 장애의 실제 시연 또는 기록 학습, 종합 비교 (실측 시간 미확인)
+| [상세 실습 문서](docs/peer-review-detail.md) | 명령어를 직접 입력하며 STEP별 원리를 학습할 때 |
 | [명령어 학습 안내서](docs/peer-review-command-guide.md) | 명령의 의미·옵션·출력 읽는 법을 익힐 때 |
-| [평가 체크리스트](docs/peer-review-checklist.md) | 공식 요구사항별 STEP·증거·판정, 별도 AI 사전평가 결과를 확인할 때 |
+| [평가 체크리스트](docs/peer-review-checklist.md) | 공식 요구사항과 AI 사전평가별 메뉴·스토리·보고서·증거·판정을 찾을 때 |
 | AI 사전평가 기록 | [1차 3/20](docs/mission/ai-assessment-r1.md) · [2차 18/20](docs/mission/ai-assessment-r2.md) (미통과 #5·#15, 남은 기회 1회. 공식 요구사항과 별개) |
 | [재실습 가이드](docs/hands-on-guide.md) | 혼자 처음부터 전체 실험을 반복할 때 |
 | 장애 분석 리포트 | 결론과 근거를 확인할 때: [OOM](docs/reports/issue-1-oom-memoryguard.md) · [CPU](docs/reports/issue-2-cpu-threshold.md) · [Deadlock](docs/reports/issue-3-deadlock.md) · [보너스](docs/reports/bonus-scheduling.md) |
