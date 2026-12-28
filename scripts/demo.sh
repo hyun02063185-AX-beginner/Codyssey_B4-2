@@ -16,7 +16,7 @@ VIEW=scripts/demo_view.py
 RECORD='기존 실측 기록(2026-12-04) · 지금 앱을 실행하지 않음'
 color=0
 [ -t 1 ] && [ -z "${NO_COLOR+x}" ] && color=1
-ready=0; blocked=0; mode=record; interrupted=; app_pid=; viewer_pid=; exp=
+ready=0; blocked=0; mode=record; interrupted=; app_pid=; viewer_pid=; relay_pid=; exp=
 sent=0; wait_exhausted=0; waiting=0
 orb() { orbctl run -m b4-2-lab sudo -n "$@"; }
 view() { "$PY" -B "$VIEW" "$@"; }
@@ -50,6 +50,7 @@ stop_app() {
 cleanup() {
   if [ -n "$app_pid" ] && [ "$wait_exhausted" = 0 ]; then stop_app || :; fi
   if active "$viewer_pid"; then kill -TERM "$viewer_pid" 2>/dev/null || :; fi
+  if active "$relay_pid"; then kill -TERM "$relay_pid" 2>/dev/null || :; fi
   rm -rf -- "$TMP"
 }
 trap cleanup EXIT
@@ -233,7 +234,10 @@ run_actual() {
     if [ "$rc" -eq 2 ] || [ -n "$interrupted" ]; then bad=1; break; fi
     if [ -z "$exp" ]; then
       if find_exp; then
-        orbctl run -m b4-2-lab sudo -n python3 -I - live "$kind" "$phase" "$exp" "$color" "$limit" <"$VIEW" &
+        # orbctl queries a terminal stdout, and the reply would arrive as our input.
+        cat <"$TMP/view" &
+        relay_pid=$!
+        orbctl run -m b4-2-lab sudo -n python3 -I - live "$kind" "$phase" "$exp" "$color" "$limit" <"$VIEW" >"$TMP/view" &
         viewer_pid=$!
       elif [ $((SECONDS-start)) -ge 15 ] || ! active "$app_pid"; then
         echo '!!! 실행 기록 경로 확인 실패 !!!'; bad=1; break
@@ -259,6 +263,12 @@ run_actual() {
     app_pid=
   fi
   viewer_pid=
+  if [ -n "$relay_pid" ]; then
+    # EOF follows the viewer's exit; an interrupted run does not wait for it.
+    if [ "$bad" = 1 ] || [ -n "$interrupted" ]; then kill -TERM "$relay_pid" 2>/dev/null || :; fi
+    wait "$relay_pid" 2>/dev/null || :
+    relay_pid=
+  fi
   if [ -z "$exp" ] && ! find_exp; then
     echo 'Wrapper 실행 출력:'
     # Preserve the refusal reason without printing a binary digest.
@@ -341,6 +351,7 @@ experiment() {
 }
 
 mkdir "$TMP/record-only"
+mkfifo "$TMP/view" || exit 1
 if preflight; then echo '실습 환경 상태: 준비 완료'; else echo '실습 환경 상태: 준비 미완료'; fi
 choose_mode || exit 0
 while :; do

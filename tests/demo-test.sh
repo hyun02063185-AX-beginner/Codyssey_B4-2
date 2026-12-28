@@ -49,6 +49,10 @@ if tool == "lsof":
         sys.exit(0)
     sys.exit(1)
 assert a[:5] == ["run", "-m", "b4-2-lab", "sudo", "-n"], a
+# The real orbctl queries the terminal when its stdout is a tty.
+if sys.stdout.isatty():
+    (p/"tty-query").touch()
+    print("\x1b]11;?\x1b\\\x1b[6n", end="", flush=True)
 a = a[5:]
 if a[0] == "awk":
     print("0" if a[-1] == "/proc/vmstat" else
@@ -340,6 +344,7 @@ def check_case(case):
                     tty.answer("번호를 선택하세요:", "5")
                 assert tty.wait() == 0
                 output = tty.output.decode(errors="replace")
+        assert not (path/"tty-query").exists(), "orbctl stdout is a tty"
         calls = (path/"calls").read_text()
         runs = [line for line in calls.splitlines() if "/opt/agent-app/bin/run-agent.sh" in line]
         if case in ("non-tty","prepare","record","record-flow","deny","preflight","menu-term","menu-hup","menu-int","pause-int","approve-int"):
