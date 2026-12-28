@@ -9,6 +9,14 @@
 
 ## 0. 시작 전에 꼭 — 포트 노출 확인
 
+우선 Mac 일반 터미널의 저장소 루트에서 준비 스크립트를 실행한다. 제공 ZIP은 `~/Downloads/`에 두고, 키는 첫 실행 시 화면에서 입력하거나 기존 파일을 사용한다.
+
+```bash
+bash scripts/prepare-demo.sh --bootstrap
+```
+
+LAN 설정 변경·재시작·가짜 리스너 확인은 필요한 경우 Owner 승인 뒤 수행한다. `[DONE]` 뒤에 §1로 진행한다. PATH export 안내가 나오면 현재 및 새 Mac 터미널마다 먼저 입력한다. 별도 제공 앱 실행 승인을 받고 첫 실행 중 Mac 포트도 다시 확인한다. `[STOP]`이면 해결 안내를 확인한다. 아래 §0-1은 수동 대안이자 판정 원리이다.
+
 **에이전트 실험 중 발견한 문제:** 이 앱은 게스트 안에서 `0.0.0.0:15034`로 열린다. 앱이 도는 동안 Mac에서 다음이 보였다(2026-12-04 실측, [port-exposure.txt](evidence/m1.2-m1.4/port-exposure.txt)).
 - OrbStack이 Mac의 **모든 네트워크 인터페이스**(`*:15034`)에서 LISTEN했다. OrbStack 기본 설정은 `machines.expose_ports_to_lan: true`이다.
 - Mac에서 자기 LAN 주소로 접속하면 성공했다.
@@ -33,24 +41,29 @@ orbctl config set machines.expose_ports_to_lan false
 
 ### 0-1. 앱을 띄우기 전에 가짜 리스너로 전달 경로 확인 (필수)
 
-**순서를 지킨다. 1단계가 끝나기 전에는 가짜 리스너도 띄우지 않는다.**
+bootstrap의 자동 포트 점검을 대신하여 직접 확인할 때는 아래 순서를 지킨다. **1단계가 끝나기 전에는 가짜 리스너도 띄우지 않는다.**
 
 1. **Owner 결정과 적용:** Owner가 LAN 노출 대응(위 `orbctl config set ...` 등)을 승인하고 적용했다. 적용 후 `orbctl config show`에서 `machines.expose_ports_to_lan: false`를 확인한다. 이 승인에는 아래 2–4단계의 가짜 리스너(60초, `0.0.0.0:15034`, 데이터 송신 없음, `b4-2-lab` 안)도 포함된다. 평소 합성 리스너는 127.0.0.1에만 묶는다는 규칙([START.md 안전 제약](mission/START.md#안전-제약))의 예외는 이 확인뿐이다.
 2. **포트가 비어 있는지:** 게스트 `orbctl run -m b4-2-lab ss -H -ltn 'sport = :15034'`의 출력이 **비어 있어야** 한다. 무엇이든 있으면 멈추고 원인부터 찾는다.
 3. **가짜 리스너 띄우기:** 아무것도 하지 않는 리스너를 같은 주소에 60초 동안 연다. 접속을 받기만 하고 데이터는 보내지 않는다.
    ```bash
-   orbctl run -m b4-2-lab timeout 60 python3 -c 'import socket,time; s=socket.socket(); s.bind(("0.0.0.0",15034)); s.listen(1); print("PROBE LISTENING", flush=True); time.sleep(60)' &
+   orbctl run -m b4-2-lab timeout 60 python3 -c 'import os,socket,time; s=socket.socket(); s.bind(("0.0.0.0",15034)); s.listen(1); print("PROBE LISTENING", os.getpid(), flush=True); time.sleep(60)' &
    sleep 3
    orbctl run -m b4-2-lab sudo ss -H -ltnp 'sport = :15034'   # 0.0.0.0:15034 한 줄, users:(("python3",...))
    ```
-   `PROBE LISTENING`이 찍히고 `ss`의 주인이 `python3`여야 한다. bind 오류가 나거나 주인이 다르면 판정하지 않고 멈춘다.
+   `PROBE LISTENING`과 PID가 찍히고 `ss`는 정확히 `0.0.0.0:15034` 한 줄이어야 한다. 주인이 `python3`이고 PID도 방금 출력한 값과 같아야 한다. bind 오류가 나거나 주인이 다르면 판정하지 않고 멈춘다.
 4. **Mac 쪽 판정** (가짜 리스너가 떠 있는 60초 안에, Mac 터미널):
    ```bash
-   lsof -nP -iTCP:15034 -sTCP:LISTEN
+   for i in 1 2 3 4 5; do
+     lsof -nP -iTCP:15034 -sTCP:LISTEN
+     echo "lsof 종료 코드=$?"
+     [ "$i" = 5 ] || sleep 1
+   done
    ```
-   - **통과:** `NAME`이 `127.0.0.1:15034` 또는 `[::1]:15034`뿐이거나, 줄이 없다.
+   - **통과:** 5회 모두 `NAME`이 `127.0.0.1:15034` 또는 `[::1]:15034`뿐이거나, 오류 없이 줄이 없다(종료 코드 1은 전달 없음).
+   - **확인 실패:** lsof 오류 또는 출력 해석 실패도 중단하고 직접 확인한다.
    - **불통과:** `*:15034`, 또는 `127.0.0.1`·`[::1]`이 아닌 주소(LAN 주소 등)의 `NAME`이 하나라도 있다. 이 경우 앱을 실행하지 않고 Owner에게 알린다.
-5. **정리:** `wait`로 가짜 리스너가 끝나기를 기다린 뒤, 게스트 `ss -H -ltn 'sport = :15034'`가 다시 비었는지 확인한다. 남아 있으면 다음 절로 가지 않는다(앱 사전 검증이 "포트 사용 중"으로 실패한다).
+5. **정리:** `wait`로 가짜 리스너가 끝나기를 기다린 뒤, 게스트 `ss -H -ltn 'sport = :15034'`와 Mac `lsof -nP -iTCP:15034 -sTCP:LISTEN`가 다시 비었는지 확인한다(`ss` 종료 코드 0, `lsof` 종료 코드 1 및 오류 출력 없음). 남아 있으면 다음 절로 가지 않는다(앱 사전 검증이 "포트 사용 중"으로 실패한다).
 
 **앱 실행(§2 이후)은 다음을 모두 만족할 때만 한다. 하나라도 아니면 앱을 실행하지 않고 멈춘 뒤 Owner에게 알린다.**
 
@@ -60,14 +73,14 @@ orbctl config set machines.expose_ports_to_lan false
 
 ## 1. 실습 환경 복구와 접속
 
-**목적:** 실습용 Linux(`b4-2-lab`)가 살아 있고 앱 배치가 맞는지 확인한다.
+**목적:** 실습용 Linux(`b4-2-lab`)가 살아 있고 앱 배치가 맞는지 확인한다. §0에서 bootstrap을 완료했다면 다시 실행하지 않고 접속으로 넘어간다. 환경을 다시 준비할 때는 다음 명령을 사용한다.
 
 ```bash
 # Mac 터미널
 orbctl list                                  # b4-2-lab 이 running 인지
 cd ~/Codyssey_B4-2 && git fetch origin
 git switch main && git pull --ff-only      # 장애 실험·리포트·worker 감시 도구는 PR #3으로 main에 병합됨
-scripts/setup-lab.sh --zip ~/Downloads/agent-app-leak.zip --key-file ~/b42-private/secret.key
+bash scripts/prepare-demo.sh --bootstrap
 ```
 
 - **이유:** `setup-lab.sh`는 ZIP 해시, 바이너리, 키, 실행 계정, 도구를 확인한다. 이미 맞으면 아무것도 바꾸지 않는다(`changed=0`). 저장소의 도구가 더 새로우면 게스트 도구를 백업하고 바꾼다.
@@ -77,7 +90,7 @@ scripts/setup-lab.sh --zip ~/Downloads/agent-app-leak.zip --key-file ~/b42-priva
   orbctl run -m b4-2-lab sha256sum /opt/agent-app/bin/supervise.py | cut -c1-12
   orbctl run -m b4-2-lab grep -c worker_pid /opt/agent-app/bin/supervise.py
   ```
-- **예상 출력:** 마지막 줄 `[RESULT] OK errors=0`. Machine이 없으면 `--create-machine`을 붙인다. 처음부터 만드는 방법은 [lab-guide.md §0](lab-guide.md#0-환경-다시-만들기-새-mac-또는-처음-한-번).
+- **예상 출력:** bootstrap에서 `FAIL 0`, 포트 확인·정리 뒤 `[DONE] 시연 준비 완료`. 수동 구성은 [lab-guide §0](lab-guide.md#0-환경-다시-만들기-새-mac-또는-처음-한-번)의 setup-lab 명령과 §0-1을 사용한다.
 
 이제 **Mac 터미널 창을 두 개** 연다. 둘 다 게스트로 들어간다.
 

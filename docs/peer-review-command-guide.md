@@ -32,7 +32,7 @@ ps   -o pid,rss   -p 1234
 
 ### Mac에서 실행되나, 게스트에서 실행되나
 
-기록 학습은 Windows Git Bash 또는 Mac 터미널의 저장소 루트에서 `기록 · 저장소 루트(Git Bash/Mac)` 명령만 사용합니다. Windows에서는 PowerShell 대신 Git Bash를 사용하며 `orbctl`, `lsof`와 게스트 명령은 실행하지 않습니다. 실시간 시연은 시연 안내서의 세 조건을 모두 충족한 뒤 진행합니다.
+기록 학습은 Windows Git Bash 또는 Mac 터미널의 저장소 루트에서 `기록(앱 실행 없음)` 명령만 사용합니다. Windows에서는 PowerShell 대신 Git Bash를 사용하며 `orbctl`, `lsof`와 게스트 명령은 실행하지 않습니다. 실시간 시연은 시연 안내서의 세 조건을 모두 충족한 뒤 진행합니다.
 
 `orbctl`과 `lsof`는 Mac에서, `ss`·`top -H`·`/proc`은 Linux 게스트에서 씁니다. `orbctl run -m b4-2-lab bash`를 입력한 터미널은 그때부터 게스트 안입니다. 헷갈리면 `hostname`을 입력합니다.
 
@@ -44,13 +44,25 @@ ps   -o pid,rss   -p 1234
 
 > [시연 STEP 0으로 돌아가기](peer-review.md#step-0)
 
+### `prepare-demo.sh --bootstrap`
+
+Mac 일반 터미널의 저장소 루트에서 실행합니다.
+
+**Mac**
+
+```bash
+bash scripts/prepare-demo.sh --bootstrap
+```
+
+ZIP 찾기, 키 준비, LAN 설정 확인, 필요 시 재시작, Machine 구성과 읽기 전용 검증, Owner 승인 뒤 가짜 리스너의 포트 확인과 정리를 차례로 수행합니다. `[STOP]`이면 그 단계의 해결 안내를 확인합니다. 무옵션 `bash scripts/prepare-demo.sh`는 재점검에 사용합니다. 제공 앱 실행 여부는 별도로 승인받습니다.
+
 ### `orbctl list`, `orbctl config show`
 
 - **왜 쓰나:** 실습용 Linux가 켜져 있는지, 게스트 포트가 Mac 바깥으로 열리지 않는지 확인합니다. 둘 다 읽기만 합니다.
 - **얻는 정보:** Machine의 이름과 상태(`running`/`stopped`), OrbStack 설정값
 - **옵션:** `grep -E 'machines\.(…)'`은 설정 중 `machines.`으로 시작하는 두 줄만 고릅니다. `docker.expose_ports_to_lan`이라는 비슷한 설정이 따로 있어서 `machines.`까지 적습니다.
 - **판단할 수 있는 것:** `machines.expose_ports_to_lan: false`이면 LAN 노출이 꺼지도록 **설정되어** 있습니다.
-- **판단할 수 없는 것:** 실제로 어느 주소에 열리는지. 그래서 앱을 켠 뒤 `lsof`로 다시 확인합니다.
+- **판단할 수 없는 것:** 실제로 어느 주소에 열리는지. bootstrap의 가짜 리스너 검사와 앱을 켠 뒤 `lsof` 재확인으로 실제 전달 주소를 확인합니다.
 
 ### `hostname`, `/etc/os-release`, `uname -m`, `id`
 
@@ -82,32 +94,11 @@ ps   -o pid,rss   -p 1234
 
 ### 공통 셸 함수
 
-실시간 · B
-```bash
-RUNS=()
-val() { sed -n "s/^$1=//p" "$2/run.txt"; }
-alive() {
-  local t; t=$(val worker_start_ticks "$1")
-  [ -n "$t" ] && [ "$(awk '{print $22}' "/proc/$(val worker_pid "$1")/stat" 2>/dev/null)" = "$t" ]
-}
-pick() {
-  D=$(ls -1d /var/lib/agent-lab/experiments/*-"$1" | tail -1); P=$(val worker_pid "$D")
-  if [ -n "$P" ] && [ -z "$(val end_ts "$D")" ] && alive "$D"
-  then RUNS+=("$D"); echo "기록 $D / worker PID $P"
-  else D=; P=; echo "중단: 실행 중인 $1 실험이 없습니다"; return 1; fi
-}
-runlog() {
-  local s e; s=$(val start_ts "$1" | cut -c1-23 | tr T. ' ,'); e=$(val end_ts "$1" | cut -c1-23 | tr T. ' ,')
-  [ -n "$s" ] && { [ -n "$e" ] || alive "$1"; } || { echo "중단: 실험 기록을 읽을 수 없습니다"; return 1; }
-  awk -v s="$s" -v e="$e" '$0 >= s && (e == "" || $0 <= e "~")' /var/log/agent-app/agent_app.log
-}
-```
-
-B를 새로 열면 다시 입력합니다. `pick`이 출력한 경로는 A의 `started … ->` 뒤 경로와 일치해야 합니다.
+[시연 안내서 STEP 0 공통 셸 함수](peer-review.md#step-0)의 블록을 터미널 B에 그대로 복사합니다. B를 새로 열면 다시 입력합니다. `pick`이 출력한 경로는 A의 `started … ->` 뒤 경로와 일치해야 합니다.
 
 ### `pick`, `runlog` (시연용 함수)
 
-함수는 긴 명령에 붙인 이름입니다. 위 공통 셸 함수를 실시간 시연 전에 B에 복사합니다.
+함수는 긴 명령에 붙인 이름입니다. 시연 안내서 STEP 0의 공통 셸 함수를 실시간 시연 전에 B에 복사합니다.
 
 | 함수 | 하는 일 |
 | --- | --- |
@@ -188,7 +179,7 @@ ps -o pid,ppid,user,ni,nlwp,rss,stat,args -p "$PP,$P"
 pstree -aps "$P"
 ```
 
-기록 · 저장소 루트(Git Bash/Mac)
+기록(앱 실행 없음)
 ```bash
 sed -n '/=== CPU sample 1/,/=== CPU sample 2/p' docs/evidence/m1.2-m1.4/live-samples.txt | tail -n 5
 ```
@@ -358,7 +349,7 @@ awk -F, 'NR>1 && $7+0>p {p=$7+0} … END {print …}' proc.csv
 grep -E '^(duration_ms|stop_reason|wrapper_sent)=' "$R/run.txt"
 ```
 
-기록 · 저장소 루트(Git Bash/Mac)
+기록(앱 실행 없음)
 ```bash
 grep -E 'proc_cpu_pct|sys_cpu_pct' docs/evidence/m1.2-monitor-selftest.txt
 ```
@@ -469,11 +460,40 @@ TID별 대기 지점의 표본 수를 셉니다. `false`에서도 스레드 3개
 
 | 증상 | 할 일 |
 | --- | --- |
+| `orbctl: command not found` | Mac에서 `export PATH="$HOME/.orbstack/bin:/Applications/OrbStack.app/Contents/MacOS/bin:$PATH"`를 입력합니다. bootstrap이 출력한 export 한 줄이 있다면 그 줄을 사용합니다. OrbStack이 없는 경우 [설치 안내](https://orbstack.dev)를 확인합니다 |
+| ZIP을 찾지 못함 | 코디세이에서 다시 받습니다. Safari가 자동으로 압축을 풀었을 수 있으므로 ZIP 원본을 보관하고 `bash scripts/prepare-demo.sh --bootstrap --zip "$HOME/Downloads/agent-app-leak.zip"`으로 지정할 수 있습니다 |
+| 키가 틀려 앱 부팅 `[3/6]`에서 실패 | 준비 단계는 키의 존재·권한 등을 확인하며 값의 정확성은 앱 부팅에서 드러납니다. 본인이 Mac의 키 파일과 게스트 `/opt/agent-app/api_keys/secret.key`를 확인한 후 잘못된 파일을 옮기거나 지우고 `bash scripts/prepare-demo.sh --bootstrap`을 다시 실행합니다 |
+| setup-lab이 `secret.key exists with different content`로 멈춤 | Mac 쪽이 틀렸으면 해당 파일을 옮기고 bootstrap을 재실행하여 게스트 키를 사용합니다. 게스트 쪽이 틀렸으면 위 키 오류 절차로 두 파일을 확인하고 수정합니다 |
 | `preflight failed`(65) | 바로 위의 `[ERROR]` 줄을 읽습니다. 포트 사용 중이면 이전 실행이 끝났는지 확인합니다 |
 | `refusing to start …`(66) | 승인 옵션이나 바이너리 해시를 확인합니다. 우회하지 않습니다 |
 | `pick`이 `중단`을 출력함 | A에 `worker child pid=…`가 나온 뒤 `pick 이름`을 다시 실행합니다. 앱이 이미 끝났거나 시작하지 못한 것이면 그 STEP은 기록 경로로 바꿉니다 |
 | `pick: command not found`, `R`이 비어 있음 | [STEP 0 공통 함수](#공통-셸-함수)를 다시 입력합니다. `R`에는 STEP 1에서 A가 출력한 `records:` 경로를 넣습니다(`R=/var/lib/…`) |
+| bootstrap의 포트 확인이 실패함 | LAN 노출이면 앱을 실행하지 말고 Owner에게 알립니다. 다른 작업이 없는지 확인한 뒤 Mac에서 `orbctl stop`, `orbctl start` 순서로 실행하고 bootstrap을 재실행합니다. lsof 오류나 출력 해석 실패는 `lsof -nP -iTCP:15034 -sTCP:LISTEN`을 직접 확인합니다 |
 | 예상과 다른 결과 | 나온 값을 그대로 말하고 기록 경로의 기존 실측과 비교합니다 |
 | Mac에 `*:15034`가 보임 | A에서 즉시 `Ctrl-C`, 기록 경로로 전환, Owner에게 알림 |
+
+### 키 파일을 확인한 뒤 옮기는 예
+
+앱 부팅의 `[3/6]`에서 키 오류가 발생하면 A에서 앱이 끝났는지 먼저 확인합니다. 잘못된 파일이 어느 쪽인지 본인이 판단한 후 해당 명령만 실행합니다. 값은 화면과 문서에 출력하지 않습니다. Mac에서 `--key-file`을 사용했다면 그 파일 경로를 사용합니다.
+
+**Mac** (기본 위치의 Mac 키가 틀렸을 때)
+
+```bash
+mv -n "$HOME/b42-private/secret.key" "$HOME/b42-private/secret.key.backup.$(date +%Y%m%d%H%M%S)"
+```
+
+**터미널 B** (게스트 키가 틀렸을 때)
+
+```bash
+sudo mv -n /opt/agent-app/api_keys/secret.key "/root/secret.key.b42-backup.$(date +%Y%m%d%H%M%S)"
+```
+
+Mac의 저장소 루트에서 다시 구성합니다. 올바른 게스트 키가 남아 있으면 재사용하며 둘 다 없으면 키 입력을 요청합니다.
+
+**Mac**
+
+```bash
+bash scripts/prepare-demo.sh --bootstrap
+```
 
 [story]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story

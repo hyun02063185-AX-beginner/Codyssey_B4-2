@@ -1,4 +1,35 @@
-# RESUME — B4-2 / AI 사전평가 1차 결과 보완 (2026-12-20)
+# RESUME — B4-2 / 동료평가 시연 환경·안내서 개선 (2026-12-28)
+
+> **2026-12-28 · GPT 검수와 Owner 승인 대기.** 작업 지시 "B4-2 동료평가 시연 환경 및 안내서 개선"에 따라 최신 `main`(`cc4637f`, PR #7 병합)에서 `feature/b42-demo-preparation`을 만들었다. 준비 명령을 `prepare-demo.sh --bootstrap` 하나로 모으고 시연 안내서를 실행 순서대로 다시 정리했다. **제공 앱 실행 · 새 장애 실험 · 증적 · 리포트 · 요구사항 판정 변경 없음**(6/9 PASS, 1 PARTIAL, 2 작성·검토 대기). 아래 R2 기록의 "병합 대기"는 당시 상태이며 PR #7은 병합됐다.
+
+- **LEAD·REVIEW_AGENT Claude Code**(설계 · 독립 검토 · 실제 Mac 확인 · 커밋) · **Codex GPT-6.2 Sol Medium**(구현) · WORK_LEVEL L2 · 교육장 Mac, macOS 15.7.9, OrbStack 2.2.5
+
+| 파일 | 변경 |
+| --- | --- |
+| `scripts/prepare-demo.sh` | `--bootstrap` 추가(11단계). 무옵션 점검과 `--setup`은 유지. 구성은 계속 `setup-lab.sh`에 위임 |
+| `tests/prepare-demo-test.sh` | 44개 → 113개. 시나리오마다 독립 디렉터리, 6개 묶음 병렬(약 17~20초) |
+| `docs/peer-review.md` | STEP마다 요구사항 · 목적 · 명령 · 결과 · 의미 · 스토리 6단 구성. 실행 위치(Mac / 터미널 A / 터미널 B / 기록) 표시, 역할표, 공통 셸 함수 포함 |
+| `README.md`, `hands-on-guide.md`, `lab-guide.md`, `peer-review-command-guide.md`, `START.md` | `--bootstrap`을 우선 경로로 연결. 수동 절차는 대안으로 유지. 키 오류 등 문제 해결 추가 |
+
+**안전 설계:** 사용자 승인은 LAN 설정 변경, OrbStack 재시작, 가짜 리스너 세 가지이며 기본값은 No다. 터미널 입력이 아니면 거부로 처리하고, 승인을 건너뛰는 옵션은 없다. 다른 Machine·컨테이너·Kubernetes가 실행 중이거나 조회에 실패하면 재시작하지 않는다. 키 값은 출력·인자·저장소에 남지 않으며 기존 키 파일은 덮어쓰지 않는다. `[DONE]`은 제공 앱 실행 승인이 아니다.
+
+| 검증 | 결과 |
+| --- | --- |
+| `/bin/bash tests/prepare-demo-test.sh` (Bash 3.2, stub·PTY) | 113/113 |
+| 실제 Mac, 기존 `b4-2-lab`에서 `--bootstrap` 1~9단계 | 통과, PASS 26, `changed=0` |
+| 승인할 수 없는 입력(비터미널) | 10단계에서 리스너를 띄우지 않고 STOP, 종료 코드 1 |
+| 문서 링크·앵커·bash 문법, `main` 대비 앵커·스토리 링크·실행 값·수치·판정 보존 | 오류 0, 누락 0 |
+| Claude 검토 | 스크립트 차단 3 · 권고 3, 문서 차단 3 · 권고 2 → 모두 반영 확인 |
+
+**실제 확인 전:** (1) 10단계 가짜 리스너 자동 점검 — Owner 승인 대기 (2) 새 Mac에서의 Machine 생성과 키 입력 (3) LAN 설정 변경 · OrbStack 재시작 (4) 실시간 시연 전체와 소요 시간. (2)~(4)는 stub 시험 또는 문서 검토까지만 했다.
+
+**Notion 갱신 필요:** 미션 카드가 PR #7 미병합, main `87242d8`로 남아 있다. 이 작업은 Notion을 수정하지 않았다.
+
+**다음:** GPT 검수 → Owner 승인 → `main` 병합 → 교육장 Mac에서 `--bootstrap`부터 시연 연습.
+
+---
+
+# 이전 기록 — AI 사전평가 1차 결과 보완 (2026-12-20)
 
 > **2026-12-24 · 동료평가 재구성 R2 (Owner가 개선 방향 승인 · Owner 병합 대기).** 브랜치 `docs/b42-peer-review-r2`(base `87242d8`). Owner가 R1 재구성안을 승인해 [peer-review.md](../peer-review.md)에 적용했다(641 → 347줄, STEP 0~7). 공통 셸 함수와 상세 명령은 [명령어 학습 안내서](../peer-review-command-guide.md#공통-셸-함수)로 옮겼고 초안 파일은 지웠다. [체크리스트](../peer-review-checklist.md)와 README의 링크를 새 스토리 화면 번호로 바꾸고 [AI 사전평가 2차 18/20](ai-assessment-r2.md)을 기록했다. 옛 STEP 제목 앵커는 그대로 열린다. 제공 앱 실행 · 새 실험 · 증적 · 리포트 변경 없음, 요구사항 판정 변화 없음(6/9 PASS, 1 PARTIAL).
 >

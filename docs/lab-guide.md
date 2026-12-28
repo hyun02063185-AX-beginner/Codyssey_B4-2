@@ -8,17 +8,23 @@
 
 ## 0. 환경 다시 만들기 (새 Mac 또는 처음 한 번)
 
+Mac 일반 터미널에서 저장소를 복제하고 코디세이에서 받은 ZIP을 `~/Downloads/`에 둔다.
+
 ```bash
 git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2.git
 cd Codyssey_B4-2
-# 제공 ZIP은 코디세이에서 다시 받는다.
-# 키 파일은 저장소 밖에 만든다: 공식 원문이 지정한 테스트 값 한 줄 (예: ~/b42-private/secret.key, 권한 600).
-# 값은 이 저장소에 적지 않는다.
-scripts/setup-lab.sh --zip ~/Downloads/agent-app-leak.zip --key-file ~/b42-private/secret.key
-# Machine이 없으면 --create-machine 을 붙인다(대상은 항상 b4-2-lab). 여러 번 실행해도 기존 데이터는 지우지 않는다.
+bash scripts/prepare-demo.sh --bootstrap
 ```
 
-마지막에 `[RESULT] OK errors=0`이 나오면 배치와 권한이 맞은 것이다. 미리 검사하는 충돌이 있으면 아무것도 바꾸지 않고 `ERROR …; nothing changed`로 멈춘다. 다른 내용의 키, 심볼릭 링크, 다른 바이너리, 조건에 맞지 않는 `agent-runner` 계정이 그런 충돌이다. 그때는 원인을 확인한 뒤 다시 실행한다. 기존 `/etc/default/agent-app`이 저장소 버전과 다르면 그대로 두고 경고하며 새 버전을 `.b42-new`로 옆에 쓴다. 키가 없거나 남겨 둔 env 파일이 검증을 통과하지 못하면, 도구는 설치된 뒤 마지막 사전 검증에서 오류로 보고된다(지워지는 것은 없다).
+키 파일이 없으면 공식 원문의 지정 값을 화면에 입력한다. 값과 파일은 저장소에 적지 않는다. 필요한 LAN 설정·재시작과 포트 확인을 승인한 뒤 `[DONE]`이면 다음 단계로 간다. `[STOP]`이면 해결 안내를 확인한다.
+
+수동 구성 대안은 다음과 같다. 키 파일은 저장소 밖에 미리 준비하고, Machine이 없다면 `--create-machine`을 붙인다.
+
+```bash
+scripts/setup-lab.sh --zip ~/Downloads/agent-app-leak.zip --key-file ~/b42-private/secret.key
+```
+
+마지막에 `[RESULT] OK errors=0`이 나오면 배치와 권한이 맞은 것이다. 미리 검사하는 충돌이 있으면 아무것도 바꾸지 않고 `ERROR …; nothing changed`로 멈춘다. 다른 내용의 키, 심볼릭 링크, 다른 바이너리, 조건에 맞지 않는 `agent-runner` 계정이 그런 충돌이다. 그때는 원인을 확인한 뒤 다시 실행한다. 기존 `/etc/default/agent-app`이 저장소 버전과 다르면 그대로 두고 경고하며 새 버전을 `.b42-new`로 옆에 쓴다. 키가 없거나 남겨 둔 env 파일이 검증을 통과하지 못하면, 도구는 설치된 뒤 마지막 사전 검증에서 오류로 보고된다(지워지는 것은 없다). 제공 앱을 실행할 때는 별도 승인과 [재실습 가이드 §0-1](hands-on-guide.md#0-1-앱을-띄우기-전에-가짜-리스너로-전달-경로-확인-필수)의 안전 조건을 지킨다.
 
 ## 1. 실행 조건 사전 검증
 
