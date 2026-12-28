@@ -1,347 +1,188 @@
 # B4-2 동료평가 시연 안내서
 
-> 공식 동료평가 문항은 미확보입니다. 아래 요구사항과 상태는 [공식 요구사항 체크리스트](peer-review-checklist.md)를 따릅니다. 명령의 뜻과 상세 검증은 [명령어 학습 안내서](peer-review-command-guide.md), 전체 재실습은 [재실습 가이드](hands-on-guide.md), 비교와 예방 제안은 [통합 보고서](../MISSION_REPORT.md)를 참고합니다.
+Mac에서 터미널 하나로 세 가지 장애를 관찰하고, 원인을 설명하는 안내서입니다.
+직접 명령어를 입력하며 배우려면 [상세 실습 문서](peer-review-detail.md)를 참고하세요.
 
-목표는 약 15분(설계 목표, 실측 시간 미확인)입니다. 실시간은 정상 1회·장애 3회만 실행하고 전후 비교는 기존 기록을 활용합니다. 기록 학습은 보존 증적을 읽으며 진행합니다. 실시간에서 나온 PID·수치·시각은 기존 실측과 별도로 설명합니다.
+## A. 미션 소개
 
-| 학습 경로 | 환경과 사용 조건 |
-| --- | --- |
-| 기록 학습 | Windows Git Bash 또는 Mac 터미널의 저장소 루트. 앱 실행 없이 `기록` 명령만 사용 |
-| 실시간 시연 | Mac + OrbStack `b4-2-lab`. 아래 조건 세 가지 모두 충족 |
+컴퓨터가 갑자기 느려지거나 멈췄을 때 무엇이 문제인지 알아야 같은 장애를 예방할 수 있습니다.
+이번 미션에서는 세 가지 장애를 일으키는 제공 Agent를 Linux에서 실행했습니다.
+Agent는 서버에서 동작하는 프로그램입니다.
 
-Windows에서는 PowerShell 대신 Git Bash를 사용합니다. `orbctl` · `lsof` · 게스트 명령은 Windows에서 실행하지 않습니다.
+- **메모리 누수(Memory Leak)** — 사용한 메모리가 반환되지 않아 계속 늘어납니다.
+- **CPU 과점유(CPU Spike)** — 프로그램의 계산 작업이 많아 처리 능력이 부족해질 수 있습니다.
+- **교착상태(Deadlock)** — 서로 필요한 자원을 잡고 상대를 기다려 작업이 멈춥니다.
 
-## 시연 준비 및 안전
-
-실시간 경로는 다음 세 조건을 모두 충족한 경우에 사용합니다.
-
-1. [README Quick Start](../README.md#0-quick-start--환경-준비-및-시연-시작)의 `scripts/prepare-demo.sh`가 `[DONE] 시연 준비 완료`로 종료됩니다.
-2. [재실습 가이드 §0-1](hands-on-guide.md#0-1-앱을-띄우기-전에-가짜-리스너로-전달-경로-확인-필수)의 가짜 리스너 확인을 통과하고 리스너를 종료해 포트가 비어 있어야 합니다. 앱은 게스트 `0.0.0.0:15034`에 바인딩합니다. OrbStack의 LAN 노출을 막습니다([실측 기록](evidence/m1.2-m1.4/port-exposure.txt)).
-3. Owner가 이번 제공 앱 실행을 승인해야 합니다. `[DONE]`은 환경 점검 결과이며 별도의 실행 승인이 필요합니다. 하나라도 충족하지 않으면 기록 경로로 진행합니다.
-
-실시간 시연에서 Mac은 저장소 루트, A는 게스트 앱 실행 전용, B는 게스트 관찰 전용입니다. A와 B는 각각 Mac 터미널에서 `orbctl run -m b4-2-lab bash`로 접속합니다. B에 [명령어 안내서 STEP 0 공통 함수](peer-review-command-guide.md#공통-셸-함수)의 `RUNS=()`, `val`, `alive`, `pick`, `runlog`를 복사합니다. B를 새로 열면 다시 입력합니다. `pick`이 중단을 출력하면 PID·실행 시각을 확인하고 재시도하며 이미 종료된 실행은 기록 경로로 전환합니다. `R`은 정상 비교 실행의 기록 위치입니다. 각 실행의 A 출력에서 records 경로를 보존합니다. `pick`이 출력한 경로가 A의 `started … ->` 뒤 경로와 일치하는지 확인합니다.
-
-실행 중 포트의 외부 노출이나 lsof 오류가 확인되면 A에서 즉시 Ctrl-C로 종료하고 기록 경로로 전환하여 Owner에게 알립니다. `--max-runtime`은 정상 120초·메모리/CPU 90초·교착 60초를 유지합니다. 기존 실측의 150초 제한과 이번 시연의 120초 제한을 구별합니다.
-
-<a id="step-0"></a>
-<a id="step-0-linux-실습-환경-준비-1분"></a>
-## STEP 0. Linux 실행 환경
-
-**요구사항** 제공 `agent-leak-app` 실행에 필요한 일반 사용자·환경변수·키·포트·로그 조건을 충족한다. (PASS)
-
-**설명** 격리된 Linux 게스트를 사용하는 이유는 장애의 영향을 실습 환경에 한정하기 위해서입니다. 앱을 실행하기 전에 필요한 계정과 파일, 포트가 준비됐는지 확인하겠습니다.
-
-**실행 명령**
-
-**실시간 · Mac**
-```bash
-orbctl list
-orbctl config show | grep -E 'machines\.(expose_ports_to_lan|forward_ports)'
-```
-**실시간 · B**
-```bash
-hostname; . /etc/os-release; echo "$PRETTY_NAME"; uname -m
-id agent-runner
-sudo /opt/agent-app/bin/check-env.sh --as agent-runner \
-  --set MEMORY_LIMIT=512 --set CPU_MAX_OCCUPY=30 --set MULTI_THREAD_ENABLE=false
-```
-**기록 · 저장소 루트(Git Bash/Mac)**
-```bash
-grep -E 'RESULT|KEY|PORT|Checking|Verifying' docs/evidence/m1.2-m1.4/first-run.txt
-```
-
-**관측 결과** 기존 Ubuntu 24.04 실측에서 보존된 실행 14회가 부팅 점검을 통과했습니다. 실시간에서는 `b4-2-lab` running, LAN 노출 false, agent-runner에 sudo 그룹 없음, 키 존재, 포트 비어 있음, `[RESULT] OK errors=0`을 확인합니다.
-
-**검증** 실행 조건을 충족한 것을 확인한 뒤 앱의 부팅 점검으로 키 유효성을 확인합니다. 포트 노출을 확인하지 못하거나 실행 승인이 없으면 기록으로 시연합니다.
-
-**관련 스토리** [1 시스템 장애 분석](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=1) · [2 실습 환경과 프로그램](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=2) · [3 환경변수를 이용한 장애 재현](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=3)
+Linux에서 프로그램의 자원 사용량과 상태를 시간에 따라 기록하면 장애가 발생한 순간을 앱 로그와 대조할 수 있습니다.
+이를 바탕으로 장애별 원인을 추론하고, 환경변수를 변경하여 전후 결과를 비교했습니다.
+최종 분석은 [통합 기술 보고서](../MISSION_REPORT.md)와 [장애별 보고서 3건](#step-6)에 있습니다.
 
 <a id="step-1"></a>
 <a id="step-1-애플리케이션과-프로세스-구조-1분"></a>
-## STEP 1. 프로그램별 역할
 
-**요구사항** 실행 조건 확인(요구사항 1 연계).
+## B. 실습 환경과 프로그램의 역할
 
-**설명** 제공 Agent를 실행하는 도구는 직접 만든 Wrapper입니다. 실제 일을 하는 Worker의 자원 사용은 Watch가 Linux의 /proc에서 읽어 남깁니다. 부모와 자식의 PID를 구별해 관찰하겠습니다.
-
-**실행 명령**
-
-**실시간 · A** (120초 제한)
-```bash
-sudo /opt/agent-app/bin/run-agent.sh --approved-app-run --name peer-run --interval 1 --max-runtime 120 \
-  --set MEMORY_LIMIT=512 --set CPU_MAX_OCCUPY=30 --set MULTI_THREAD_ENABLE=false \
-  -- /opt/agent-app/agent-leak-app
-```
-**실시간 · B** (Worker PID 출현 직후)
-```bash
-pick peer-run && R=$D
-sudo ss -H -ltnp 'sport = :15034'
-```
-**실시간 · Mac** (게스트 LISTEN 직후)
-```bash
-lsof -nP -iTCP:15034 -sTCP:LISTEN; echo "lsof 종료 코드=$?"
-```
-127.0.0.1:15034 또는 [::1]:15034 외 주소가 보이거나 lsof 오류가 나면 A에서 즉시 Ctrl-C로 중단하고 기록으로 전환합니다. 목록 없이 종료 코드 1이면 진행할 수 있습니다.
-**실시간 · B** (A의 기록 경로와 일치할 때)
-```bash
-PP=$(val pid "$D")
-ps -o pid,ppid,user,ni,nlwp,rss,stat,args -p "$PP,$P"
-sudo grep -E '^\[[1-6]/6\]' "$D/app.stdout.log"
-```
-**기록 · 저장소 루트(Git Bash/Mac)**
-```bash
-grep -E '^(run_user|approved_app_run|pid|worker_pid)=' docs/evidence/m1.2-m1.4/first-run.txt
+```mermaid
+flowchart TD
+    subgraph Mac["Mac"]
+        Orb["OrbStack<br/>Linux 실행 환경"]
+        Auto["자동 시연 프로그램<br/>환경변수 설정 · 실행 관리"]
+    end
+    Orb --> Ubuntu
+    Auto --> Wrapper
+    subgraph Ubuntu["Ubuntu · b4-2-lab"]
+        Wrapper["Wrapper<br/>Agent와 Watch 실행"]
+        Wrapper --> Agent["제공 Agent<br/>장애 발생"]
+        Wrapper --> Watch["Watch<br/>Linux 자원 관측"]
+        Watch -->|관찰| Agent
+        Agent --> AppLog["앱 로그"]
+        Watch --> LinuxData["관제 데이터"]
+        Wrapper --> Run["실행·종료 기록"]
+    end
+    AppLog --> Compare["로그와 관제 결과 비교"]
+    LinuxData --> Compare
+    Run --> Compare
+    Compare --> Result["장애 발견 → 원인 분석 → 조치 검증"]
 ```
 
-**관측 결과** 부모와 Worker의 PID·PPID 관계, 실행 사용자, 부팅 점검 여섯 단계 `[OK]`를 확인합니다.
+| 프로그램 | 역할 |
+| --- | --- |
+| OrbStack | Mac에서 격리된 Ubuntu 실행 환경 제공 |
+| 자동 시연 프로그램 | Mac 메뉴에서 실험 조건 지정, 실행 승인·관리, 기록 표시 |
+| Wrapper (`run-agent.sh`, `supervise.py`) | 일반 사용자로 Agent와 Watch를 시작하고 시간 제한과 종료 기록 관리 |
+| 제공 Agent (`agent-leak-app`) | 장애 시나리오 수행, 앱 로그 기록 |
+| Watch (`monitor.sh watch`) | Linux의 프로세스 자원을 1초 간격으로 관측, CSV 기록 |
 
-**검증** 첫 누수 실행에서 부모만 관찰했을 때는 메모리 증가가 보이지 않았습니다. Worker PID를 기록해 실제 작업을 관찰하며, 정상 실행 경로 R은 이후 비교에서 재사용합니다. [상세 명령과 검증](peer-review-command-guide.md#step-1)
+자동 시연 프로그램은 Mac에서 Wrapper를 호출하고, 실제 Agent와 Watch는 Ubuntu 안에서 실행됩니다.
+Wrapper의 권한·프로세스 식별·종료 처리 방식은 [상세 문서 STEP 1](peer-review-detail.md#step-1)에 있습니다.
 
-**관련 스토리** [2 실습 환경과 프로그램](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=2) · [3 환경변수를 이용한 장애 재현](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=3) · [4 프로세스와 관찰 대상](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=4)
+<a id="step-0"></a>
+<a id="step-0-linux-실습-환경-준비-1분"></a>
+
+## C. 시연 진행 안내
+
+실습 환경 준비가 끝난 Mac 터미널에서 저장소 루트로 이동합니다. 시연에 필요한 명령은 하나입니다.
+
+```bash
+bash scripts/demo.sh
+```
+
+프로그램이 준비 상태를 읽기 전용으로 점검한 뒤 모드를 선택합니다.
+**실제 시연**은 제공 Agent를 실행하며, **기록 학습**은 2026-12-04의 기존 실측 자료를 보여 줍니다.
+Windows 등 실습 환경이 없는 경우 Git Bash와 Python 3.9 이상으로 기록 학습을 할 수 있습니다.
+
+<details>
+<summary>실습 환경 준비가 아직 필요할 때</summary>
+
+Mac에서 `bash scripts/prepare-demo.sh --bootstrap`을 실행하여 포트 전달 확인과 정리까지 마치세요.
+[준비 방법](../README.md#0-quick-start--환경-준비-및-시연-시작)을 참고하세요.
+
+</details>
+
+### 메뉴별 진행
+
+| 메뉴 | 화면에서 볼 것 | 말할 것 | 미션 스토리 |
+| --- | --- | --- | --- |
+| 1. 메모리 누수 | Heap 로그, RSS 증가, MemoryGuard 종료 로그, oom_kill 전후 | 기존 기록에서 Heap과 RSS가 함께 늘었습니다. MemoryGuard 로그와 커널의 oom_kill 횟수가 그대로인 점을 근거로 앱 보호 기능이 종료를 일으킨 것으로 판단합니다(추론). | [5][s5] · [6][s6] |
+| 2. CPU 과점유 | 앱 Current Load 최대, Linux CPU 최대, 임계 위반 로그 | 앱이 보고한 부하가 높아져 임계 위반 로그가 남았습니다. Linux가 따로 측정한 CPU 최대 표본에서는 기존 실측의 급상승이 관측되지 않았습니다. | [7][s7] · [8][s8] |
+| 3. 교착상태(데드락) | 락 획득·대기 로그, 살아 있는 PID, 로그 정지 시간, TID별 대기 지점 | 서로 필요한 자원을 기다린다는 로그가 나오고 PID는 살아 있는데 새 로그가 멈춥니다. 이 기록과 작업 스레드의 대기 지점을 근거로 순환 대기를 추론하고 설정 변경 후 작업 진행을 확인합니다. | [9][s9] · [10][s10] · [11][s11] |
+| 4. 실험 결과 비교 | 세 장애의 조건, 생존 시간, 최대 자원 표본, 출처 | Before와 After의 생존 시간·최대 자원 사용량을 비교하고 종료 주체를 설명합니다. 함께 표시된 제한 시간과 출처도 확인합니다. | [12][s12] |
+| 5. 종료 / m. 모드 변경 | 메뉴 종료 또는 학습 모드 변경 | 시연을 마치거나 필요에 따라 기존 실측 기록으로 학습을 계속합니다. | — |
+
+실험 목적 → 실행 조건 → 실행 → 로그·관제 관찰 → 결과 요약 → 조치 → After 실행 → 비교표 → 스토리 순으로 진행합니다.
+각 단계에서 Enter로 넘어갑니다. 스토리 링크에서 `o`를 입력하면 첫 화면을 브라우저에서 열 수 있습니다(Mac 터미널).
+
+예상 실행 시간은 기존 실측과 새 Wrapper 시간 제한을 기준으로 잡았습니다. 설명과 승인 입력 시간은 별도입니다.
+
+| 메뉴 | Before + After 실행 시간 예상 | 새 실행 제한 |
+| --- | --- | --- |
+| 1 | 약 17.5 + 32.7초 | 각각 60초 |
+| 2 | 약 24 + 60초 | 각각 60초 |
+| 3 | 약 40 + 40초 | 각각 40초 |
+| 4 | 기록 조회와 설명 | 앱 실행 없음 |
+
+준비가 완료되었다는 표시만으로 실행을 승인한 것은 아닙니다. 각 Before/After 실행 전에 조건과 최대 시간을 읽고 `y`를 입력합니다.
+승인하지 않으면 앱을 실행하지 않습니다. After를 거부하면 기존 기록을 사용하며 표에 출처가 표시됩니다.
+메뉴, Enter, 실행 승인 등 입력 대기 중 Ctrl-C를 누르면 시연 프로그램이 종료됩니다. 실행 중 Ctrl-C를 누르면 Wrapper의 정리를 기다린 뒤 메뉴로 돌아갑니다. TERM/HUP 신호는 입력 대기 중에는 바로 종료하며 실행 중에는 정리 후 종료합니다. 잔류 확인이 실패하면 이후 실제 실행은 차단되므로 안내된 명령으로 상태를 확인한 뒤 demo.sh를 다시 시작하세요.
 
 <a id="step-2"></a>
 <a id="step-2-시스템-관제-1분"></a>
-## STEP 2. 관제 도구
 
-**요구사항** 관제 증거 수집(요구사항 2·4·6 연계).
+### 관제 화면을 읽는 방법
 
-**설명** B4-1의 health는 한 시점에서 서버 상태를 판정합니다. B4-2의 watch는 Worker의 자원 사용을 1초마다 기록하므로 짧은 변화도 살필 수 있습니다.
+| 화면 표시 | 뜻 | 색 |
+| --- | --- | --- |
+| `[앱 로그]` | 제공 프로그램이 기록한 문장 | 기본색 |
+| `[앱 로그]` … `[CRITICAL]` | 앱이 심각한 상황으로 기록한 문장 | 붉은색 |
+| `[Linux 관제]` | Watch가 Ubuntu에서 측정한 값 | 파란색 |
+| `[실행 종료]` · `[정리 확인]` | 앱 종료와 잔류 확인 결과 | 녹색 |
 
-**실행 명령**
-
-**실시간 · B** (STEP 1 앱 실행 중)
-```bash
-W=$(mktemp -d /tmp/b42-peer.XXXXXX) &&
-sudo env MONITOR_LOG_FILE="$W/health.log" /opt/agent-app/bin/monitor.sh health; echo "exit=$?"
-
-sudo /opt/agent-app/bin/monitor.sh watch --pid "$P" --interval 1 --duration 5 --out "${W:?}/watch"
-tail -n 5 "$R/worker/proc.csv" | cut -d, -f1,6,7,8,10,12
-```
-**기록 · 저장소 루트(Git Bash/Mac)**
-```bash
-grep -n -A 12 'worker proc.csv' docs/evidence/m1.2-m1.4/oom-memoryguard.txt | head -n 14
-```
-
-**관측 결과** health에서 `OK PROCESS`, `OK PORT`, `HEALTHY exit=0`을 예상하며 UFW 미구성 경고는 종료 코드를 바꾸지 않습니다. Watch는 1초 CSV 표본을 남깁니다.
-
-**검증** 합성 시험에서 관제 도구의 동작을 확인했습니다(145/145, 조건부 5개 제외). 제공 앱 실행 중 health 판정은 아직 확인하지 못했습니다. A에서 ended를 기다리거나 Ctrl-C로 종료한 뒤 다음 실험을 진행합니다. [상세 명령과 검증](peer-review-command-guide.md#step-2)
-
-**관련 스토리** [2 실습 환경과 프로그램](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=2) · [3 환경변수를 이용한 장애 재현](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=3) · [4 프로세스와 관찰 대상](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=4)
+색이 나오지 않는 환경에서도 앞머리로 누가 남긴 기록인지 구분할 수 있습니다.
+앱 로그의 날짜·밀리초·`[INFO]`는 화면에서만 줄였습니다. 시각과 내용은 그대로이고 원본 기록은 바꾸지 않습니다.
+PID는 실행 중인 프로세스의 번호이고, RSS는 실제 메모리에 올라와 있는 크기입니다.
+기록 학습에서도 로그와 관제 표본을 시각 순서로 표시합니다. 핵심 로그가 길면 중간 줄을 생략하며 원문은 상세 기록에서 확인할 수 있습니다.
 
 <a id="step-3"></a>
 <a id="step-3-memory-leak-및-oom-분석-3분"></a>
-## STEP 3. 메모리 장애
 
-**요구사항**
+### 메뉴 1 — 메모리 누수
 
-- OOM 케이스에서 `monitor.sh`로 메모리 상승을 관찰하고 MemoryGuard 강제 종료 로그를 식별한다. (PASS)
-- `MEMORY_LIMIT` 변경 전후를 최소 2회 실행해 생존 시간 차이를 기록한다. (PASS)
-
-**설명** 메모리가 해제되지 않고 누적되면 다른 프로그램이 사용할 수 있는 공간이 줄어듭니다. Worker의 메모리 기록이 증가한 뒤 앱 보호 로그가 남는지 보겠습니다. 한도를 바꿔 종료 시간도 비교합니다. 실시간에서 커널 로그 전후 비교는 [상세 검증 명령](peer-review-command-guide.md#step-3)을 참고합니다.
-
-**실행 명령**
-
-**실시간 · B** (실행 전)
-```bash
-grep oom_kill /proc/vmstat
-```
-**실시간 · A** (90초 제한)
-```bash
-sudo /opt/agent-app/bin/run-agent.sh --approved-app-run --name peer-oom --interval 1 --max-runtime 90 \
-  --set MEMORY_LIMIT=128 --set CPU_MAX_OCCUPY=80 --set MULTI_THREAD_ENABLE=false \
-  -- /opt/agent-app/agent-leak-app
-```
-**실시간 · B** (Worker 출현 직후)
-```bash
-pick peer-oom &&
-while ps -o etimes=,rss= -p "$P"; do sleep 2; done
-```
-**실시간 · B** (A의 ended 뒤)
-```bash
-runlog "$D" | grep -E 'MemoryWorker|MemoryGuard'
-grep -E '^(worker_pid|duration_ms|exit_kind|signal|wrapper_sent|stop_reason)=' "$D/run.txt"
-grep oom_kill /proc/vmstat
-```
-**기록 · 저장소 루트(Git Bash/Mac)**
-```bash
-sed -n '/run 20261204T120548-m12-oom-limit256/,/run 20261204T120952/p' docs/evidence/m1.2-m1.4/oom-memoryguard.txt | grep -E 'MemoryWorker|MemoryGuard|^(worker_pid|signal|wrapper_sent|duration_ms)='
-grep -A 8 '=== m12-oom-limit' docs/evidence/m1.2-m1.4/wrapper-and-kernel-checks.txt | grep -E '===|oom_kill|dmesg'
-grep -E '^(env_MEMORY_LIMIT|duration_ms|signal|wrapper_sent)=' docs/evidence/m1.2-m1.4/oom-memoryguard.txt
-```
-
-**관측 결과** 한도 128·200·256에서 생존 시간 17,467·23,480·32,709ms, Worker RSS 표본 최대 146,368·197,684·274,464 KiB였습니다. MemoryGuard 자체 종료 메시지, 부모 signal=KILL, wrapper_sent=none, oom_kill 0→0을 관찰했습니다.
-
-**검증** 커널 OOM 종료 횟수가 그대로이고 앱 로그가 Worker의 자체 종료를 알렸으므로 앱의 보호 종료로 판단합니다. Heap·MemoryGuard의 계산 방식과 Worker 종료 신호는 모릅니다. 128·200·256에서는 한도가 늘수록 종료가 늦어졌지만 300·512(80/false)는 CPU 시나리오로 바뀌었습니다. 256~300 사이는 시험하지 않았고 메모리 해제라는 근본 해결도 제공 앱에서 시험하지 않았습니다. [상세 명령과 검증](peer-review-command-guide.md#step-3)
-
-**관련 스토리** [5 메모리 누수](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=5) · [6 메모리 보호와 종료](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=6)
+Heap(앱 내부 Heap 지표)과 RSS는 서로 다른 측정값입니다. 앱이 Heap을 계산하는 방식은 미확인입니다.
+한도를 올리면 종료가 늦어질 수 있습니다. 누수의 근본 원인은 여전히 남습니다.
+[상세 실습](peer-review-detail.md#step-3)
 
 <a id="step-4"></a>
 <a id="step-4-cpu-장애-분석-3분"></a>
-## STEP 4. CPU 장애
 
-**요구사항**
+### 메뉴 2 — CPU 과점유
 
-- CPU 케이스에서 특정 프로세스 CPU 급상승을 관제 도구로 확인하고 Watchdog 종료 로그를 식별한다. (PARTIAL)
-- `CPU_MAX_OCCUPY` 변경 전후를 비교한다. (PASS)
-
-**설명** CPU를 오래 사용하는 작업이 있으면 다른 작업은 차례를 기다릴 수 있습니다. 이 실습에서는 앱이 기록한 내부 부하와 OS가 측정한 Worker CPU를 비교합니다. 한도를 낮춘 실행에서는 앱 부하가 어떻게 변했는지 확인하겠습니다.
-
-**실행 명령**
-
-**실시간 · A** (90초 제한)
-```bash
-sudo /opt/agent-app/bin/run-agent.sh --approved-app-run --name peer-cpu --interval 1 --max-runtime 90 \
-  --set MEMORY_LIMIT=512 --set CPU_MAX_OCCUPY=80 --set MULTI_THREAD_ENABLE=false \
-  -- /opt/agent-app/agent-leak-app
-```
-**실시간 · B** (Worker 출현 직후)
-```bash
-pick peer-cpu &&
-top -b -d 3 -n 8 -p "$P" | grep --line-buffered 'agent-l'
-```
-**실시간 · B** (A의 ended 뒤)
-```bash
-runlog "$D" | grep CpuWorker
-awk -F, 'NR>1 && $7+0>p {p=$7+0} NR>1 && $8+0>s {s=$8+0} END {print "proc_cpu_pct max=" p+0, "sys_cpu_pct max=" s+0}' "$D/worker/proc.csv"
-grep -E '^(duration_ms|signal|wrapper_sent|stop_reason|ru_utime_s)=' "$D/run.txt"
-```
-**실시간 · B** (STEP 1의 한도 30과 비교)
-```bash
-runlog "$R" | grep -E 'Peak reached|Cooldown complete|Threshold'
-```
-**기록 · 저장소 루트(Git Bash/Mac)** (한도 100과 30)
-```bash
-sed -n '/run 20261204T121028-m13-cpu-occ100/,/worker threads.csv/p' docs/evidence/m1.2-m1.4/cpu-threshold.txt | grep -E 'CpuWorker|^(signal|wrapper_sent|duration_ms|ru_utime_s)='
-sed -n '/run 20261204T121028-m13-cpu-occ100/,/worker threads.csv/p' docs/evidence/m1.2-m1.4/cpu-threshold.txt | grep -E '^12:10:[0-9.]+,' | cut -d, -f1,4,5
-sed -n '/run 20261204T121118-m13-cpu-occ30/,/run 20261204T121350/p' docs/evidence/m1.2-m1.4/cpu-threshold.txt | grep -E 'Peak reached|Cooldown complete|^(stop_reason|duration_ms|wrapper_sent)='
-```
-
-**관측 결과** 한도 100에서 앱 Load 50.61% 위반, 부모 24.046초 종료(signal=TERM, wrapper_sent=none), Worker CPU 최대 4.01%를 기록했습니다. 80·100에서 모두 50% 근처에 위반했고 30·10에서는 150초 제한까지 끝나지 않았습니다.
-
-**검증** 앱의 부하 위반 직후 종료한 기록으로 자체 보호 동작을 추론했습니다. 위반 기준은 설정 한도와 따로 있는 것으로 보입니다. OS CPU 급상승은 관측하지 못했고 Watchdog이라는 이름과 앱 지표 계산 방식, 정확한 종료 주체는 확인하지 못했습니다. 한도를 낮춘 것은 임시 조치이며 150초 이후 동작과 근본 해결은 확인하지 못했습니다. [상세 명령과 검증](peer-review-command-guide.md#step-4)
-
-**관련 스토리** [7 CPU 사용률](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=7) · [8 CPU 장애와 보호 기능](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=8)
+앱이 보고하는 Current Load와 Linux CPU%는 서로 다른 값입니다. 결과 요약과 비교표 아래에서 Current Load 최대값과 Linux CPU 최대 표본을 함께 확인합니다.
+기존 실측에서는 OS CPU 급상승을 관측하지 못했고 로그에 Watchdog이라는 명칭도 없습니다. 공식 요구사항 4는 PARTIAL입니다.
+[상세 실습](peer-review-detail.md#step-4)
 
 <a id="step-5"></a>
 <a id="step-5-deadlock-분석-3분"></a>
-## STEP 5. Deadlock
 
-**요구사항**
+### 메뉴 3 — 교착상태(데드락)
 
-- Deadlock 케이스에서 PID 존재, CPU/MEM 정체, 로그 멈춤을 증명하고 스레드/락 대기를 논리적으로 추론한다. (PASS)
-- `MULTI_THREAD_ENABLE` 변경으로 deadlock 재현/회피 결과를 비교한다. (PASS)
-
-**설명** 공유 자원을 하나씩 쥔 작업들이 상대 자원을 기다리면 순환 대기가 생길 수 있습니다. 로그의 락 관계와 실제 작업 스레드가 기다리는 지점을 함께 확인하겠습니다. 설정을 바꾼 기록과 비교해 교착을 피할 수 있었는지 살펴봅니다.
-
-**실행 명령**
-
-**실시간 · A** (60초 제한)
-```bash
-sudo /opt/agent-app/bin/run-agent.sh --approved-app-run --name peer-lock --interval 1 --max-runtime 60 \
-  --set MEMORY_LIMIT=512 --set CPU_MAX_OCCUPY=30 --set MULTI_THREAD_ENABLE=true \
-  -- /opt/agent-app/agent-leak-app
-```
-**실시간 · B** (Worker 출현 약 15초 뒤)
-```bash
-pick peer-lock && {
-  L=/var/log/agent-app/agent_app.log
-  runlog "$D" | grep -E 'LOCK ACQUIRED|WAITING'
-  ps -o pid,stat,pcpu,rss,etimes -p "$P"; wc -l < "$L"; sleep 5; ps -o pid,stat,pcpu,rss,etimes -p "$P"; wc -l < "$L"
-  ps -L -o pid,tid,stat,pcpu -p "$P"
-  for t in /proc/"$P"/task/*; do printf '%s ' "${t##*/}"; sudo cat "$t/wchan"; echo; done
-}
-```
-**실시간 · B** (STEP 1의 false 설정)
-```bash
-runlog "$R" | grep -E 'MemoryWorker|CpuWorker' | tail -n 3
-```
-**기록 · 저장소 루트(Git Bash/Mac)** (true/false)
-```bash
-grep -E 'LOCK ACQUIRED|WAITING' docs/evidence/m1.2-m1.4/deadlock.txt | head -n 4
-sed -n '/=== Deadlock sample 1/,/=== Deadlock sample 2/p' docs/evidence/m1.2-m1.4/live-samples.txt
-grep -E 'futex_wait|do_select|^(duration_ms|stop_reason|wrapper_sent)=' docs/evidence/m1.2-m1.4/deadlock.txt
-sed -n '/run 20261204T121118-m13-cpu-occ30/,/run 20261204T121350/p' docs/evidence/m1.2-m1.4/cpu-threshold.txt | grep -E 'All tasks completed|,S,do_select|,S,futex_wait'
-```
-
-**관측 결과** true에서 락 보유 및 대기 로그, 마지막 로그 9.192초, Worker 관찰 89.220초, CPU 0·RSS 정체, 두 작업 TID futex_wait를 관찰했습니다. false에도 스레드 3개가 있고 작업 로그가 진행되며 do_select가 나타났습니다.
-
-**검증** 락 순서와 작업 스레드의 대기 및 로그 정지를 함께 보고 순환 대기를 추론했습니다. 주 스레드 futex_wait는 정상에도 있으므로 근거에서 제외하며 스택 추적은 확보하지 못했습니다. false는 임시 회피이고 같은 순서의 락 획득·타임아웃과 해제는 근본 해결 제안입니다. A의 ended 및 records를 확인하고 진행합니다. [상세 명령과 검증](peer-review-command-guide.md#step-5)
-
-**관련 스토리** [9 스레드와 공유 자원](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=9) · [10 교착상태의 발생](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=10) · [11 교착상태 진단과 회피](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=11)
+락은 공유 자원을 한 번에 한 작업만 쓰도록 하는 장치입니다. 락 획득·대기 로그와 PID 생존, 로그 정지, 스레드 대기 위치를 함께 봅니다. 기록 학습에서는 작업 TID별 전체 대기 표본 수를 관제 출력 끝에 한 번 표시합니다.
+`false`에서도 작업 스레드 두 개를 관측했습니다. 이 설정은 교착상태의 임시 회피입니다. 스택 추적을 확보하지 못해 정확한 코드 위치는 미확인입니다.
+[상세 실습](peer-review-detail.md#step-5)
 
 <a id="step-6"></a>
 <a id="step-6-장애-분석-리포트와-종합-비교-2분"></a>
-## STEP 6. 기술 보고서
 
-**요구사항**
+### 메뉴 4 — 종합 분석과 기술 보고서
 
-- 각 케이스 리포트에 Description, Evidence & Logs, Root Cause Analysis, Workaround & Verification을 포함한다. (작성·검토 대기)
-- OOM/CPU/Deadlock 각각의 필수 증거 자료를 첨부한다. (작성·검토 대기)
+시간 제한에 도달하면 Wrapper가 Agent를 종료합니다. 앱의 자체 종료와 구분하세요.
+시간 제한 이후의 생존 여부는 미확인입니다. 비교표는 이번 세션의 실측값과 기존 기록의 출처를 표시합니다.
 
-**설명** 세 장애에서 무엇을 관찰했고 무엇을 추론했는지 증거를 들어 설명하겠습니다. 육하원칙으로 리포트 전체를 점검하고 실행 조건과 재현 경로, 조치 전후를 기록합니다. 동료가 같은 기록으로 판단할 수 있어야 합니다.
-
-**실행 명령**
-
-**기록 · 저장소 루트(Git Bash/Mac)** (두 경로 공통, 기존 보고서의 절 확인)
-```bash
-grep -n '^## ' docs/reports/issue-*.md
-```
-
-**관측 결과** [OOM](reports/issue-1-oom-memoryguard.md), [CPU](reports/issue-2-cpu-threshold.md), [Deadlock](reports/issue-3-deadlock.md)의 현상·증거·원인·조치 및 검증 절과 STEP 3~5의 증거를 확인합니다.
-
-**검증** 각 장애의 증거를 비교해 임시 조치의 결과를 설명하고 근본 해결 방향을 제안합니다. 제공 앱에서 근본 해결을 시험하지 않았고, 실제 Issue 등록과 제출도 아직 진행하지 않았습니다.
-
-**관련 스토리** [12 세 가지 장애 종합 정리](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=12)
+- [메모리 장애 보고서](reports/issue-1-oom-memoryguard.md)
+- [CPU 장애 보고서](reports/issue-2-cpu-threshold.md)
+- [교착상태 보고서](reports/issue-3-deadlock.md)
 
 <a id="step-7"></a>
 <a id="step-7-스케줄링-알고리즘-추론-1분"></a>
-## STEP 7. 스케줄링 추론
 
-**요구사항** 로그 타임스탬프와 실행 순서를 분석해 Round-Robin/FCFS/Priority 중 스케줄링 알고리즘을 추론하고 장단점 및 적합 서비스 유형을 정리한다. (작성)
+보너스 학습은 [스케줄링 추론](peer-review-detail.md#step-7)과 [보고서](reports/bonus-scheduling.md)를 참고하세요.
 
-**설명** 앱 안의 작업들이 어떤 순서로 실행되고 언제 교체되는지 읽습니다. 그 순서를 세 가지 스케줄링 방식과 비교해 어떤 방식과 맞는지 설명하겠습니다.
+<a id="qna"></a>
 
-**실행 명령**
+## 질의응답
 
-**실시간 · B** (STEP 1의 기록)
-```bash
-runlog "$R" | grep -E '\[Scheduler\]|\[Thread-[ABC]\]' | cut -d' ' -f2-
-```
-**기록 · 저장소 루트(Git Bash/Mac)**
-```bash
-sed -n '/=== m13-cpu-occ30/,/All tasks completed/p' docs/evidence/m1.2-m1.4/scheduler-bonus.txt | cut -d' ' -f2-
-```
-
-**관측 결과** A→B→C가 약 100ms씩 번갈아 진행하고 40%·80%에서 Preempted, Resumed 후 100% 완료했습니다.
-
-**검증** 교대 실행 순서로부터 Round-Robin이 가장 잘 맞는다고 추론했습니다. 동일 우선순위 Priority 방식일 가능성은 남아 있으며 Linux 커널의 스케줄링 방식은 확인하지 못했습니다. [장단점과 적합 서비스](reports/bonus-scheduling.md)를 설명합니다.
-
-**관련 스토리** [SQ-1 실행 순서 읽기](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=SQ-1) · [SQ-2 세 방식의 시간축](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=SQ-2) · [SQ-3 어울리는 서비스](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=SQ-3)
+[상세 질의응답](peer-review-detail.md#qna)과 [평가 체크리스트](peer-review-checklist.md)에서 근거와 답변을 찾으세요.
 
 <a id="마지막-정리"></a>
-## 마지막 정리 (실시간 필수)
-
-실시간 경로로 진행했다면 B(게스트)에서 반드시 실행합니다.
-**실시간 · B**
-```bash
-pgrep -af '^/opt/agent-app/agent-leak-app'; echo "pgrep 종료 코드=$?"
-ss -H -ltn 'sport = :15034'; echo "ss 종료 코드=$?"
-for d in "${RUNS[@]}"; do echo "$d: $(val worker_left_running "$d")"; done
-```
-
-**실시간 · Mac**
-```bash
-lsof -nP -iTCP:15034 -sTCP:LISTEN; echo "lsof 종료 코드=$?"
-git status --short docs/evidence docs/reports
-```
-
-- 실험·Worker: 앱 목록이 비고 `pgrep 종료 코드=1`(찾은 것 없음), 결과가 **네 줄**이고 모두 `no`여야 합니다. 네 줄보다 적으면 빠진 실험은 A의 `records:` 경로의 `run.txt`로 확인합니다.
-- 포트: 목록이 비고 `ss 종료 코드=0`, `lsof 종료 코드=1`(찾은 것 없음)이어야 합니다. 다른 코드나 오류 문구가 나오면 확인하지 못한 것입니다.
-- 증적: 게스트에 이번 `peer-*` 디렉터리 4개가 있고 저장소 증적·리포트 상태 출력은 비어 있어야 합니다.
-
-프로세스가 남아 있으면 임의로 종료하지 말고 PID와 `run.txt`를 먼저 확인합니다. 시연 기록은 새 실험 결과이므로 기존 증적 파일에 섞지 않습니다. 이번 시연의 임시 파일만 지우려면 B에서 `echo "$W"`가 `/tmp/b42-peer.…`인지 확인한 뒤 `sudo rm -r "$W"`를 실행합니다.
-
 <a id="막혔을-때"></a>
-## 문제 해결
 
-오류가 나오면 [명령어 안내서의 막혔을 때](peer-review-command-guide.md#막혔을-때)를 확인합니다.
+메뉴 5로 종료합니다. 실제 앱을 활용한 새 자동 시연 프로그램의 동작과 전체 소요 시간은 아직 미확인입니다.
+환경 점검 실패 시 기록 학습을 선택하거나 [문제 해결](peer-review-detail.md#막혔을-때)을 참고하세요.
+
+[s5]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=5
+[s6]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=6
+[s7]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=7
+[s8]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=8
+[s9]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=9
+[s10]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=10
+[s11]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=11
+[s12]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=12

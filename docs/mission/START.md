@@ -56,7 +56,7 @@ M0.2에서 로컬 ZIP과 두 바이너리의 크기·SHA-256·ELF 아키텍처�
 
 **실습 환경 복구:** Owner가 승인한 전용 Machine 이름은 `b4-2-lab`이다. 정상적인 호스트 터미널에서 Machine 목록을 확인한 뒤 대상이 없으면 이 이름으로만 생성한다. 게스트 명령은 항상 `-m b4-2-lab`으로 대상을 명시한다. B4-1 Agent도 TCP 15034를 사용한다. 각 미션을 별도 머신에서 수행하고, B4-2 게스트의 리스너를 따로 확인한다.
 
-**새 PC에서 재개:** 이 저장소를 clone하고 `scripts/setup-lab.sh --zip <ZIP> --key-file <저장소 밖 키 파일>`을 실행한다(Machine이 없으면 `--create-machine`). 제공 ZIP은 다시 받는다. 학습자용 순서는 [lab-guide.md](../lab-guide.md).
+**새 PC에서 재개:** 이 저장소를 clone하고 제공 ZIP을 다시 받아 `~/Downloads/`에 둔다. Mac 터미널의 저장소 루트에서 `bash scripts/prepare-demo.sh --bootstrap`을 실행한다. 키가 없으면 화면에서 입력한다. 수동 구성은 `scripts/setup-lab.sh --zip <ZIP> --key-file <저장소 밖 키 파일>`(Machine이 없으면 `--create-machine`)과 [재실습 가이드 §0-1](../hands-on-guide.md#0-1-앱을-띄우기-전에-가짜-리스너로-전달-경로-확인-필수)을 따른다. 학습자용 순서는 [lab-guide.md](../lab-guide.md).
 
 ## 안전 제약
 

@@ -22,39 +22,47 @@
 
 ## 0. Quick Start — 환경 준비 및 시연 시작
 
-1. Mac에서 OrbStack을 실행합니다.
-2. 저장소 **밖**에 파일 두 개를 준비합니다. 둘 다 저장소에는 올리지 않습니다.
-   - 제공 ZIP: 코디세이에서 받은 `agent-app-leak.zip` → `~/Downloads/`
-   - 키 파일: 공식 원문이 지정한 테스트 값 한 줄 → `~/b42-private/secret.key` (권한 600)
-3. 저장소를 복제하고 준비 스크립트를 실행합니다.
+준비물은 코디세이에서 받은 제공 Agent ZIP(`agent-app-leak.zip`)과 이 Git 저장소입니다. ZIP을 `~/Downloads/`에 두고 압축 파일과 키를 저장소에 올리지 않습니다. Mac에 OrbStack이 없다면 [설치 안내](https://orbstack.dev)를 확인합니다.
 
-   ```bash
-   git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2.git
-   cd Codyssey_B4-2
-   bash scripts/prepare-demo.sh
-   ```
+Mac의 일반 터미널에서 저장소를 복제합니다.
 
-4. `[DONE] 시연 준비 완료`가 나오면 **[동료평가 시연 안내서](docs/peer-review.md#step-0)** 의 STEP 0부터 시작합니다. 실시간 시연은 안내서의 세 가지 실행 조건을 모두 충족해야 합니다.
+```bash
+git clone https://github.com/hyun02063185-AX-beginner/Codyssey_B4-2.git
+cd Codyssey_B4-2
+```
 
-Windows에서는 PowerShell 대신 Git Bash를 열어 저장소 루트에서 [동료평가 시연 안내서](docs/peer-review.md)의 `기록 · 저장소 루트(Git Bash/Mac)` 명령만 따라갑니다. 앱 실행 없이 기존 증적을 읽으며 학습합니다. Mac에서도 기록 학습을 할 수 있습니다.
+이후 저장소 루트에서 다음 한 명령으로 준비합니다.
 
-옵션 없이 실행하면 **읽기만 하는 점검**입니다. 환경이 없거나 `[FAIL]`이 나오면 안내에 따라 아래처럼 준비·복구합니다.
+```bash
+bash scripts/prepare-demo.sh --bootstrap
+```
 
-| 상황 | 명령 |
+첫 실행에서 키가 없으면 화면에 공식 원문의 지정 값을 두 번 입력합니다. 입력은 화면에 표시되지 않으며 키 값은 저장소에 적지 않습니다. 기존 호스트 키 파일이나 게스트 키가 있으면 재사용합니다. ZIP이나 키 파일의 위치가 다르면 `--zip 경로`, `--key-file 경로`를 추가합니다.
+
+| 승인 항목 | 사용자에게 묻는 경우 |
 | --- | --- |
-| 처음이거나 Mac이 초기화됨 | `bash scripts/prepare-demo.sh --setup --create-machine` |
-| `b4-2-lab`은 있는데 꺼져 있거나 도구·파일이 다름 | `bash scripts/prepare-demo.sh --setup` |
-| ZIP이나 키 파일이 다른 위치에 있음 | 위 명령에 `--zip 경로`, `--key-file 경로` 추가 |
+| LAN 노출 설정 변경 | `machines.expose_ports_to_lan`이 true일 때. OrbStack 전체 Machine에 적용됩니다 |
+| OrbStack 재시작 | 이번 실행에서 LAN 설정을 변경했고 다른 작업이 없는 경우 |
+| 포트 점검 | 환경 점검이 모두 통과했을 때. 제공 앱 대신 최대 60초 가짜 Python 리스너를 사용하고 정리합니다 |
 
-`--setup`은 검증된 [setup-lab.sh](scripts/setup-lab.sh)를 호출합니다. 기존 실험 기록은 지우지 않습니다. 이미 구축된 환경을 복구할 때도 ZIP 파일이 필요합니다. 해시가 다른 바이너리나 내용이 다른 키가 이미 있으면 덮어쓰지 않고 멈추며, 내용이 다른 환경 파일은 그대로 두고 경고합니다. 이때는 직접 확인해야 합니다.
+승인은 일반 터미널에서 기본값 No로 받습니다. 마지막 안내에 PATH export 명령이 나오면 현재 및 새 Mac 터미널마다 먼저 입력합니다. 이미 준비된 환경은 포트 점검 승인 한 번만 필요합니다. `[STOP]`이면 표시된 해결 명령을 확인한 뒤 재실행합니다.
+
+`--bootstrap`은 [setup-lab.sh](scripts/setup-lab.sh)를 호출합니다. 기존 실험 기록은 지우지 않습니다. 환경을 복구할 때도 ZIP 파일이 필요합니다. 해시가 다른 바이너리나 내용이 다른 키가 이미 있으면 덮어쓰지 않고 멈추며, 내용이 다른 환경 파일은 그대로 두고 경고합니다.
 
 | 구분 | 항목 |
 | --- | --- |
-| **자동 점검** | OrbStack·`b4-2-lab` 상태, Ubuntu·CPU 구조, 실행 계정과 권한, 관제 도구(`ps`·`top`·`ss` 등), ZIP·바이너리 SHA-256, 환경변수·디렉터리 권한, `secret.key` 존재(내용은 출력하지 않음), 포트 15034, LAN 노출 설정, 배포된 관제 스크립트의 일치 여부와 소유자·쓰기 권한 |
-| **`--setup`에서 자동 준비** | Machine 생성(`--create-machine`)·시작, 실행 계정, 디렉터리, 바이너리·키·환경 파일 배치, 관제 스크립트 설치 |
-| **직접 해야 하는 것** | ZIP·키 파일 준비, OrbStack LAN 노출 설정 변경(Owner 결정), [가짜 리스너로 포트 전달 경로 확인](docs/hands-on-guide.md#0-1-앱을-띄우기-전에-가짜-리스너로-전달-경로-확인-필수), 제공 앱 실행 승인과 실행 |
+| **자동 준비** | 설치·PATH·ZIP 확인, 필요한 키 생성, Machine 생성·시작, 실행 계정·디렉터리·바이너리·키·환경 파일 배치, 관제 스크립트 설치 |
+| **자동 점검** | OrbStack·`b4-2-lab` 상태, Ubuntu·CPU 구조, 계정과 권한, 관제 도구, ZIP·바이너리 SHA-256, 환경변수·키 존재·포트 15034, LAN 노출 설정과 배포 도구 일치 여부, 승인 뒤 가짜 리스너의 실제 전달 및 정리 |
+| **재점검** | `bash scripts/prepare-demo.sh` (읽기 전용, 전달 경로 실측은 SKIP) |
+| **수동 대안** | `--setup`(`--create-machine` 선택)으로 구성하고 [재실습 §0-1](docs/hands-on-guide.md#0-1-앱을-띄우기-전에-가짜-리스너로-전달-경로-확인-필수)의 전달 확인을 직접 수행 |
 
-**준비 완료 기준:** `FAIL 0`이고 게스트 점검까지 마쳤을 때만 `[DONE]`이 나옵니다. `SKIP`은 ZIP이 Mac에 없는 경우(게스트에 이미 설치되었으면 괜찮음)와 포트 전달 경로 확인(항상 직접 해야 함)에서 정상입니다. 하나라도 빠지면 `[STOP]`과 종료 코드 1로 끝납니다. `[DONE]`은 환경이 준비됐다는 뜻이며 **제공 앱 실행 승인이 아닙니다.** 스크립트는 앱을 실행하지 않습니다. 앱을 실행할 수 없으면 시연 안내서의 `기록 경로`로 발표합니다.
+**준비 완료 기준:** bootstrap의 `FAIL 0` 및 포트 전달 확인·정리 뒤 `[DONE] 시연 준비 완료`입니다. 그러면 다음 명령으로 **[동료평가 시연](docs/peer-review.md#step-0)**을 시작합니다. `[DONE]`은 제공 앱 실행 승인이 아닙니다.
+
+```bash
+bash scripts/demo.sh
+```
+
+Windows에서는 Git Bash와 Python 3.9 이상으로 같은 명령을 실행해 기록 학습 모드를 이용합니다. 실제 앱을 통한 새 자동 시연 프로그램 검증은 아직 미확인입니다.
 
 ---
 
@@ -176,11 +184,12 @@ Codyssey_B4-2/
 │   ├── check-env.sh    # 실행 전 조건 검증
 │   ├── run-agent.sh    # 실험 실행 래퍼
 │   └── supervise.py    # 앱 실행·관측·종료 기록
-├── scripts/            # prepare-demo.sh(시연 준비 점검), setup-lab.sh(Mac)·guest-setup.sh(게스트): 환경 구성
+├── scripts/            # demo.sh·demo_view.py(시연), prepare-demo.sh(준비), setup-lab.sh·guest-setup.sh(환경 구성)
 ├── config/             # agent-app.env.example (경로 5개, 비밀값 없음)
 ├── tests/              # 합성 부하, 관제 도구·준비 스크립트 자체 시험
 └── docs/
-    ├── peer-review.md                # 동료평가 시연 안내서 (STEP 0~7)
+    ├── peer-review.md                # 자동 시연 안내서
+    ├── peer-review-detail.md         # 명령어 직접 실습 (STEP 0~7)
     ├── peer-review-command-guide.md  # 명령어 학습 안내서
     ├── peer-review-checklist.md      # 평가 체크리스트
     ├── hands-on-guide.md   # 제공 앱 재실습 가이드
@@ -200,7 +209,7 @@ Codyssey_B4-2/
 | `bin/run-agent.sh` | 실험 이름, 실험값 3개, `--max-runtime`, 명령 | 허용 명령 검사(`--approved-app-run` 없으면 합성 도구만), 사전 검증, 실험 디렉터리 생성 | 실패 시 아무것도 시작하지 않고 64/65/66 |
 | `bin/supervise.py` | `run-agent.sh`가 넘긴 설정 | 앱을 `agent-runner`로 실행, watch 2개 시작, 중지 요청과 시간 제한 처리, `wait4`로 종료 회수 | `run.txt`(종료 방식·신호·래퍼가 보낸 신호·worker PID), 앱 로그 사본 |
 | `scripts/setup-lab.sh`, `guest-setup.sh` | 제공 ZIP, 저장소 밖 키 파일 | ZIP·바이너리 SHA-256 확인, 배치, 충돌을 바꾸기 전에 검사 | 이미 맞으면 `changed=0` |
-| `scripts/prepare-demo.sh` | (선택) `--setup`, ZIP·키 파일 경로 | 시연 조건을 읽기 전용으로 점검. `--setup`일 때만 `setup-lab.sh`에 준비·복구를 맡김 | `[PASS]`/`[FAIL]`/`[SKIP]` 목록, 모두 충족하면 `[DONE]` |
+| `scripts/prepare-demo.sh` | `--bootstrap`, 무옵션 재점검, `--zip`·`--key-file` | 11단계 준비·구성·검증, 승인 뒤 포트 전달 확인 및 정리. 수동 준비는 `--setup` 사용 | `[PASS]`/`[FAIL]`/`[SKIP]`, 모두 충족하면 `[DONE]` |
 | `config/agent-app.env.example` | — | 공식 경로 5개와 Health Check 식별 패턴 | 실험값 3개는 일부러 넣지 않음 |
 | `tests/` | — | 실제 앱 없이 CPU·메모리·스레드·자식 프로세스를 흉내 내는 합성 부하 | 관제 도구 자체 시험 145개 |
 
@@ -299,11 +308,11 @@ B4-1 `monitor.sh`는 한 번 실행에 한 시점의 상태를 판정합니다. 
 
 **1. 저장소 복제와 환경 준비 (Mac 터미널)**
 
-[Quick Start](#0-quick-start--환경-준비-및-시연-시작)를 따릅니다. `--setup`이 부르는 `setup-lab.sh`는 게스트 사전 검증 결과 `[RESULT] OK errors=0`까지 확인합니다.
+[Quick Start](#0-quick-start--환경-준비-및-시연-시작)를 따릅니다. `--bootstrap`이 부르는 `setup-lab.sh`는 게스트 사전 검증 결과 `[RESULT] OK errors=0`까지 확인합니다.
 
 **2. 포트 노출 확인 (앱 실행보다 먼저)**
 
-앱은 게스트에서 `0.0.0.0:15034`로 열립니다. OrbStack 설정에 따라 이 포트가 Mac의 LAN 쪽으로 전달될 수 있습니다.
+bootstrap은 Owner 승인 뒤 전달 경로를 자동 점검합니다. 아래는 설정을 직접 확인하는 대안과 원리입니다. 앱은 게스트에서 `0.0.0.0:15034`로 열립니다. OrbStack 설정에 따라 이 포트가 Mac의 LAN 쪽으로 전달될 수 있습니다.
 
 ```bash
 orbctl config show | grep -E 'expose_ports_to_lan|forward_ports'   # Mac. 읽기만 한다
@@ -583,6 +592,7 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 | --- | --- | --- |
 | **제공 앱 실험** | 2026-12-04, 15회 실행 / 14회 기록 보존 | 장애 시나리오 재현과 전후 비교. 14회 모두 끝난 뒤 앱 프로세스 0, LISTEN 0, `oom_kill` 0 → 0 |
 | **관제 도구 자체 시험** | 합성 프로세스(`tests/fake-agent.py`)로 `tests/monitor-selftest.sh` 실행 | **145/145 통과** ([출력](docs/evidence/m1.2-monitor-selftest.txt)). 실제 앱이 아닌 합성 시험입니다. 앱 로그 디렉터리가 비어 있을 때만 도는 5개는 조건에 따라 건너뛰었고 145에 포함하지 않았습니다 |
+| **시연 준비 스크립트 시험** | `/bin/bash tests/prepare-demo-test.sh` (Bash 3.2, stub 및 PTY) | stub·PTY 시험 113/113 통과. 실제 Mac(기존 `b4-2-lab`)에서는 `--bootstrap` 11단계 전체 통과(PASS 27, `changed=0`): 가짜 리스너가 Mac의 루프백으로만 전달되고 종료 뒤 포트가 비는 것까지 확인. 새 Mac의 Machine 생성·키 입력, LAN 설정 변경·OrbStack 재시작은 **실제 확인 전** |
 | **소스·문서 검토** | Codex 읽기 전용 검토 (M1.2 산출물 4회, 이번 README 정비 4회) | M1.2 4차 PASS, README 정비 수정 권고 반영 ([RESUME 검토 기록](docs/mission/RESUME.md)) |
 
 ### 공식 요구사항 판정 (증빙 색인 기준)
@@ -621,9 +631,10 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 | 자료 | 언제 보나 |
 | --- | --- |
 | [통합 보고서](MISSION_REPORT.md) | 세 장애의 증거, 전후 비교, 대응 우선순위, 개선 제안을 한 번에 볼 때 |
-| [동료평가 시연 안내서](docs/peer-review.md) | STEP 0~7 순서로 기록 학습 또는 실시간 시연을 진행할 때 (목표 약 15분, 실측 시간 미확인) |
+| [동료평가 시연 안내서](docs/peer-review.md) | 터미널 하나에서 세 장애의 실제 시연 또는 기록 학습, 종합 비교 (실측 시간 미확인)
+| [상세 실습 문서](docs/peer-review-detail.md) | 명령어를 직접 입력하며 STEP별 원리를 학습할 때 |
 | [명령어 학습 안내서](docs/peer-review-command-guide.md) | 명령의 의미·옵션·출력 읽는 법을 익힐 때 |
-| [평가 체크리스트](docs/peer-review-checklist.md) | 공식 요구사항별 STEP·증거·판정, 별도 AI 사전평가 결과를 확인할 때 |
+| [평가 체크리스트](docs/peer-review-checklist.md) | 공식 요구사항과 AI 사전평가별 메뉴·스토리·보고서·증거·판정을 찾을 때 |
 | AI 사전평가 기록 | [1차 3/20](docs/mission/ai-assessment-r1.md) · [2차 18/20](docs/mission/ai-assessment-r2.md) (미통과 #5·#15, 남은 기회 1회. 공식 요구사항과 별개) |
 | [재실습 가이드](docs/hands-on-guide.md) | 혼자 처음부터 전체 실험을 반복할 때 |
 | 장애 분석 리포트 | 결론과 근거를 확인할 때: [OOM](docs/reports/issue-1-oom-memoryguard.md) · [CPU](docs/reports/issue-2-cpu-threshold.md) · [Deadlock](docs/reports/issue-3-deadlock.md) · [보너스](docs/reports/bonus-scheduling.md) |
