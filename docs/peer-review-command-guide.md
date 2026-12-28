@@ -4,6 +4,7 @@
 
 - 실습은 시연 안내서에서 하고, 이 문서는 설명이 필요할 때 펼쳐 봅니다. 시연에서 생략한 상세 검증 명령도 해당 STEP에서 찾아볼 수 있습니다.
 - 개념(메모리 누수, 락, 스케줄링)은 [미션 스토리][story]에서 다룹니다.
+- 실시간 경로는 [A 메모리 누수(STEP 3)](peer-review.md#step-3), [B CPU(STEP 4)](peer-review.md#step-4), [C 교착상태(STEP 5)](peer-review.md#step-5) 중 하나를 선택합니다. STEP 0은 공통 준비, STEP 1·2는 기록을 읽는 공통 설명입니다. 정상 실행과 health/watch 직접 실습은 선택이며, 선택했을 때만 정상 기록 R과 임시 디렉터리 W가 생깁니다. 다른 장애는 기존 기록으로 설명하고 STEP 6 및 질의응답으로 이어 갑니다.
 
 **목차** — [읽는 방법](#읽는-방법) · [STEP 0](#step-0) · [STEP 1](#step-1) · [STEP 2](#step-2) · [STEP 3](#step-3) · [STEP 4](#step-4) · [STEP 5](#step-5) · [STEP 6](#step-6) · [STEP 7](#step-7) · [마지막 정리](#마지막-정리) · [막혔을 때](#막혔을-때)
 
@@ -125,9 +126,9 @@ ZIP 찾기, 키 준비, LAN 설정 확인, 필요 시 재시작, Machine 구성�
 | --- | --- |
 | `sudo` | 실행 계정을 바꾸려면 관리자 권한이 필요함. 앱 자체는 `agent-runner`로 실행됨 |
 | `--approved-app-run` | 제공 앱 실행을 승인받았다는 표시. 없으면 래퍼가 거부함 |
-| `--name peer-run` | 기록 디렉터리 이름 |
+| `--name peer-run` | 선택 정상 실행의 기록 디렉터리 이름. 경로 A/B/C는 peer-oom/peer-cpu/peer-lock |
 | `--interval 1` | 관제 간격(초) |
-| `--max-runtime 120` | 120초 뒤 SIGTERM으로 멈춤. 10초 안에 안 끝나면 SIGKILL |
+| `--max-runtime 120` | 선택 정상 실행 120초, 경로 A/B 90초, C 60초. 제한 뒤 SIGTERM, 10초 안에 안 끝나면 SIGKILL |
 | `--set …` | 실험값 3개. 하나라도 빠지면 실행하지 않음 |
 | `--` | 여기까지가 래퍼의 옵션이고, 뒤는 실행할 명령이라는 구분 |
 
@@ -174,7 +175,7 @@ ps -o pid,ppid,user,ni,nlwp,rss,stat,args -p "$PP,$P"
 
 ### 상세 관찰 명령
 
-실시간 · B (STEP 1의 Worker PID 확인 직후)
+**터미널 B** (STEP 1 선택 정상 실행 Worker PID 확인 직후)
 ```bash
 pstree -aps "$P"
 ```
@@ -233,7 +234,7 @@ sed -n '/=== CPU sample 1/,/=== CPU sample 2/p' docs/evidence/m1.2-m1.4/live-sam
 
 ### 상세 관찰 명령
 
-실시간 · B (STEP 1 앱 실행 중)
+**터미널 B** (STEP 1 선택 정상 실행 중)
 ```bash
 ps -o pid,stat,ni,pcpu,rss,etimes -p "$P"
 top -b -n 1 -p "$P" | tail -n 2
@@ -246,6 +247,8 @@ top -b -n 1 -p "$P" | tail -n 2
 ## STEP 3. 메모리 장애
 
 > [시연 STEP 3으로 돌아가기](peer-review.md#step-3)
+
+경로 A의 실시간 조건은 256/80/false, 90초 제한입니다. 256은 기존 메모리 시나리오 중 생존 시간이 가장 긴 32.7초 조건입니다. 128·200과 비교할 때는 기존 기록을 사용합니다.
 
 ### `while ps …; do sleep 2; done`
 
@@ -344,7 +347,7 @@ awk -F, 'NR>1 && $7+0>p {p=$7+0} … END {print …}' proc.csv
 
 ### 상세 검증 명령
 
-실시간 · B (STEP 1의 한도 30 실행이 끝난 뒤)
+**터미널 B** (정상 실행을 선택했고 R이 있을 때만)
 ```bash
 grep -E '^(duration_ms|stop_reason|wrapper_sent)=' "$R/run.txt"
 ```
@@ -361,6 +364,21 @@ grep -E 'proc_cpu_pct|sys_cpu_pct' docs/evidence/m1.2-monitor-selftest.txt
 ## STEP 5. Deadlock
 
 > [시연 STEP 5로 돌아가기](peer-review.md#step-5)
+
+### 무응답 프로세스의 진단 순서
+
+AI 사전평가 #11의 주제와 연결합니다. [경로 C의 직접 관찰 명령](peer-review.md#step-5)을 다음 순서로 읽습니다. 60초 안에 마치도록 2~6은 시연 안내서에서 한 번에 붙여 넣습니다.
+
+| 순서 | 도구 | 확인하는 값 |
+| --- | --- | --- |
+| 1 PID 확인 | ps | PID, ETIMES |
+| 2 작업 진행 | wc -l, 로그 | 로그 줄 수의 변화 |
+| 3 자원 사용 | ps, Watch CSV | CPU, RSS 정체 |
+| 4 스레드 | ps -L, top -H | TID와 상태 |
+| 5 대기 지점 | /proc/PID/task/*/wchan | 작업 스레드의 대기 함수 |
+| 6 락 관계 | runlog, grep | 획득·대기 로그의 시각과 순서 |
+
+기존 [deadlock.txt](evidence/m1.2-m1.4/deadlock.txt)·[live-samples.txt](evidence/m1.2-m1.4/live-samples.txt)에서 이 근거를 조합합니다. 스택 추적은 미확보입니다. [보고서 4절](../MISSION_REPORT.md#4-bug-deadlock)과 [6-2절](../MISSION_REPORT.md#6-2-장애가-동시에-일어났을-때)을 함께 읽습니다.
 
 ### `wc -l < 파일`을 두 번
 
@@ -407,12 +425,12 @@ grep -E 'proc_cpu_pct|sys_cpu_pct' docs/evidence/m1.2-monitor-selftest.txt
 
 ### 상세 검증 명령
 
-실시간 · B (STEP 5의 Worker 출현 약 15초 뒤)
+**터미널 B** (경로 C Worker 출현 약 15초 뒤)
 ```bash
 top -H -b -n 1 -p "$P" | tail -n 4
 ```
 
-실시간 · B (STEP 1의 false 실행 기록)
+**터미널 B** (정상 실행을 선택했고 R이 있을 때만)
 ```bash
 awk -F, 'NR>1 {print $4, $8}' "$R/worker/threads.csv" | sort | uniq -c
 ```
@@ -467,7 +485,7 @@ TID별 대기 지점의 표본 수를 셉니다. `false`에서도 스레드 3개
 | `preflight failed`(65) | 바로 위의 `[ERROR]` 줄을 읽습니다. 포트 사용 중이면 이전 실행이 끝났는지 확인합니다 |
 | `refusing to start …`(66) | 승인 옵션이나 바이너리 해시를 확인합니다. 우회하지 않습니다 |
 | `pick`이 `중단`을 출력함 | A에 `worker child pid=…`가 나온 뒤 `pick 이름`을 다시 실행합니다. 앱이 이미 끝났거나 시작하지 못한 것이면 그 STEP은 기록 경로로 바꿉니다 |
-| `pick: command not found`, `R`이 비어 있음 | [STEP 0 공통 함수](#공통-셸-함수)를 다시 입력합니다. `R`에는 STEP 1에서 A가 출력한 `records:` 경로를 넣습니다(`R=/var/lib/…`) |
+| `pick: command not found`, `R`이 비어 있음 | [STEP 0 공통 함수](#공통-셸-함수)를 다시 입력합니다. 정상 실행을 선택했을 때만 `R`에 STEP 1의 A 기록 경로를 넣습니다. 미실행이면 기존 증적을 사용합니다 |
 | bootstrap의 포트 확인이 실패함 | LAN 노출이면 앱을 실행하지 말고 Owner에게 알립니다. 다른 작업이 없는지 확인한 뒤 Mac에서 `orbctl stop`, `orbctl start` 순서로 실행하고 bootstrap을 재실행합니다. lsof 오류나 출력 해석 실패는 `lsof -nP -iTCP:15034 -sTCP:LISTEN`을 직접 확인합니다 |
 | 예상과 다른 결과 | 나온 값을 그대로 말하고 기록 경로의 기존 실측과 비교합니다 |
 | Mac에 `*:15034`가 보임 | A에서 즉시 `Ctrl-C`, 기록 경로로 전환, Owner에게 알림 |

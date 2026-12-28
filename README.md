@@ -626,7 +626,7 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 | 자료 | 언제 보나 |
 | --- | --- |
 | [통합 보고서](MISSION_REPORT.md) | 세 장애의 증거, 전후 비교, 대응 우선순위, 개선 제안을 한 번에 볼 때 |
-| [동료평가 시연 안내서](docs/peer-review.md) | STEP 0~7 순서로 기록 학습 또는 실시간 시연을 진행할 때 (목표 약 15분, 실측 시간 미확인) |
+| [동료평가 시연 안내서](docs/peer-review.md) | 공통 소개·준비 후 실시간 장애 하나(A/B/C) 선택, 나머지 기록 설명·종합 분석·질의응답 또는 전체 기록 학습 (목표 약 15분, 실측 시간 미확인) |
 | [명령어 학습 안내서](docs/peer-review-command-guide.md) | 명령의 의미·옵션·출력 읽는 법을 익힐 때 |
 | [평가 체크리스트](docs/peer-review-checklist.md) | 공식 요구사항별 STEP·증거·판정, 별도 AI 사전평가 결과를 확인할 때 |
 | AI 사전평가 기록 | [1차 3/20](docs/mission/ai-assessment-r1.md) · [2차 18/20](docs/mission/ai-assessment-r2.md) (미통과 #5·#15, 남은 기회 1회. 공식 요구사항과 별개) |
