@@ -587,7 +587,7 @@ A 100%               │ B 100%               │ C 100%  → All tasks complete
 | --- | --- | --- |
 | **제공 앱 실험** | 2026-12-04, 15회 실행 / 14회 기록 보존 | 장애 시나리오 재현과 전후 비교. 14회 모두 끝난 뒤 앱 프로세스 0, LISTEN 0, `oom_kill` 0 → 0 |
 | **관제 도구 자체 시험** | 합성 프로세스(`tests/fake-agent.py`)로 `tests/monitor-selftest.sh` 실행 | **145/145 통과** ([출력](docs/evidence/m1.2-monitor-selftest.txt)). 실제 앱이 아닌 합성 시험입니다. 앱 로그 디렉터리가 비어 있을 때만 도는 5개는 조건에 따라 건너뛰었고 145에 포함하지 않았습니다 |
-| **시연 준비 스크립트 시험** | `/bin/bash tests/prepare-demo-test.sh` (Bash 3.2, stub 및 PTY) | stub·PTY 시험 113/113 통과. 실제 Mac(기존 `b4-2-lab`)에서는 `--bootstrap` 1~9단계 통과(`changed=0`), 승인이 없으면 10단계에서 멈추는 것까지 확인. 가짜 리스너 자동 점검, 새 Mac의 Machine 생성, LAN 설정 변경·OrbStack 재시작은 **실제 확인 전** |
+| **시연 준비 스크립트 시험** | `/bin/bash tests/prepare-demo-test.sh` (Bash 3.2, stub 및 PTY) | stub·PTY 시험 113/113 통과. 실제 Mac(기존 `b4-2-lab`)에서는 `--bootstrap` 11단계 전체 통과(PASS 27, `changed=0`): 가짜 리스너가 Mac의 루프백으로만 전달되고 종료 뒤 포트가 비는 것까지 확인. 새 Mac의 Machine 생성·키 입력, LAN 설정 변경·OrbStack 재시작은 **실제 확인 전** |
 | **소스·문서 검토** | Codex 읽기 전용 검토 (M1.2 산출물 4회, 이번 README 정비 4회) | M1.2 4차 PASS, README 정비 수정 권고 반영 ([RESUME 검토 기록](docs/mission/RESUME.md)) |
 
 ### 공식 요구사항 판정 (증빙 색인 기준)
