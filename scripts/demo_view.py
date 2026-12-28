@@ -16,7 +16,11 @@ SOURCES = {
     "lock": ("deadlock.txt", "m14-deadlock-mt-true", "cpu-threshold.txt", "m13-cpu-occ30"),
 }
 NAMES = {"mem": "메모리 누수", "cpu": "CPU 과점유", "lock": "교착상태(데드락)"}
-CLEAN = ("no", "yes_killed", "yes_already_gone")
+CLEAN = {"no": "없음", "yes_killed": "없음 (정리 절차가 종료시킴)",
+         "yes_already_gone": "없음 (정리 시점에 이미 종료됨)"}
+BLUE, GREEN, RED, BOLD = "94", "32", "1;31", "1"
+LOG = "[앱 로그]    "  # Same width as WATCH: Hangul takes two columns.
+WATCH = "[Linux 관제] "
 
 
 def complete(data):
@@ -105,11 +109,35 @@ def filtered(line, kind, phase):
     return any(key in line for key in ("Scenario Selected", "CRITICAL") + keywords)
 
 
+def paint(text, code, color):
+    print(f"\033[{code}m{text}\033[0m" if color else text, flush=True)
+
+
+def short(line):
+    """Screen form of an app log line: the date, milliseconds and [INFO] are dropped."""
+    line = re.sub(r"^\d{4}-\d\d-\d\d (\d\d:\d\d:\d\d),\d{3}(?= )", r"\1", line)
+    return re.sub(r"^(\d\d:\d\d:\d\d) \[INFO\]", r"\1", line)
+
+
 def log_line(line, color):
-    line = safe(line)
-    if color and any(key in line for key in ("CRITICAL", "LOCK ACQUIRED", "BLOCKED", "All tasks completed")):
-        line = "\033[1m" + line + "\033[0m"
-    print("[앱 로그] " + line, flush=True)
+    text = LOG + safe(short(line))
+    if "CRITICAL" in line:
+        paint(text, RED, color)
+    elif any(key in line for key in ("LOCK ACQUIRED", "BLOCKED", "All tasks completed")):
+        paint(text, BOLD, color)
+    else:
+        print(text, flush=True)
+
+
+def intro(info, kind, color):
+    print(f"실행 날짜 {info.get('start_ts', '미확인')[:10]} · 앱 로그의 날짜·밀리초·[INFO]는 줄여 표시합니다(원문은 상세 기록).", flush=True)
+    if kind == "cpu":
+        paint(WATCH + "프로세스 CPU는 코어 하나를 100%로 계산합니다.", BLUE, color)
+
+
+def ending(info, color):
+    seconds = num(float(info["duration_ms"]) / 1000, 1) if info.get("duration_ms") else "미확인"
+    paint(f"[실행 종료] {seconds}초 · 신호 {info.get('signal', '없음')}", GREEN, color)
 
 
 def sample_time(row, info):
@@ -148,7 +176,7 @@ def thread_text(row, threads, info):
     return " ".join(f'{t["tid"]}:{t["state"]}/{t["wchan"] or "미확인"}' for t in tids.values()) or "미확인"
 
 
-def record_threads(threads, info):
+def record_threads(threads, info, color):
     # The evidence excerpt has counts, without timestamps for individual TIDs.
     counts = {}
     for thread in threads:
@@ -156,34 +184,30 @@ def record_threads(threads, info):
             continue
         waits = counts.setdefault(thread["tid"], {})
         point = thread["wchan"] or "미확인"
-        waits[point] = waits.get(point, 0) + thread["count"]
-    print("[Linux 관제] 작업 TID별 대기 지점 (전체 기록의 표본 수)")
+        waits[point] = waits.get(point, 0) + thread.get("count", 1)
+    paint(WATCH + "작업 TID별 대기 지점 (전체 기록의 표본 수)", BLUE, color)
     for tid, waits in counts.items():
         detail = ", ".join(f"{point} {count}회" for point, count in
                            sorted(waits.items(), key=lambda item: -item[1]))
-        print(safe(f"[Linux 관제] {tid}: {detail}"))
+        paint(WATCH + safe(f"{tid}: {detail}"), BLUE, color)
     if not counts:
-        print("[Linux 관제] 작업 TID 미확인")
+        paint(WATCH + "작업 TID 미확인", BLUE, color)
 
 
-def sample_line(row, first, logs, threads, info, kind, record):
-    elapsed = num(row["elapsed_s"], 1)
+def sample_line(row, first, logs, info, kind, color):
+    zone = dt.datetime.strptime(info["start_ts"][-5:], "%z").tzinfo
+    clock = dt.datetime.fromtimestamp(sample_time(row, info), zone).strftime("%H:%M:%S")
     rss = float(row["rss_kib"]) / 1024
     cpu = cpu_text(row.get("proc_cpu_pct"), row is first)
     if kind == "mem":
         delta = rss - float(first["rss_kib"]) / 1024
-        detail = f"RSS {rss:.1f} MiB (처음 대비 {delta:+.1f} MiB)"
+        detail = f"RSS {rss:.1f} MiB (처음 대비 {delta:+.1f})"
     elif kind == "cpu":
-        system = cpu_text(row.get("sys_cpu_pct"), row is first)
-        detail = f"프로세스 CPU {cpu} (코어 하나=100), 서버 전체 CPU {system}"
+        detail = f"프로세스 CPU {cpu} · 서버 전체 {cpu_text(row.get('sys_cpu_pct'), row is first)}"
     else:
         gap = silence(row, logs, info)
-        detail = f"PID {info.get('worker_pid', '미확인')} 생존 · CPU {cpu} · RSS {rss:.1f} MiB"
-        detail += f" · 로그 정지 {num(gap, 1)}초"
-        if not record:
-            detail += f"\n[Linux 관제] 작업 TID: {thread_text(row, threads, info)}"
-    for line in detail.split("\n"):
-        print(safe(f"[Linux 관제] {elapsed}초 · {line}" if not line.startswith("[Linux 관제]") else line), flush=True)
+        detail = f"PID {info.get('worker_pid', '미확인')} 생존 · 로그 정지 {num(gap, 1)}초 · CPU {cpu} · RSS {rss:.1f} MiB"
+    paint(WATCH + safe(f"{clock} {num(row['elapsed_s'], 0)}초째 · {detail}"), BLUE, color)
 
 
 def display(info, logs, proc, threads, kind, phase, color):
@@ -203,26 +227,33 @@ def display(info, logs, proc, threads, kind, phase, color):
         indices = sorted(set(range(0, len(proc), stride)) | {len(proc) - 1})
         events.extend((sample_time(proc[i], info), "sample", proc[i]) for i in indices)
 
+    intro(info, kind, color)
     for _, event, data in sorted(events, key=lambda item: item[0] if item[0] is not None else float("inf")):
         if event == "log":
             log_line(data, color)
         elif event == "sample":
-            sample_line(data, proc[0], logs, threads, info, kind, True)
+            sample_line(data, proc[0], logs, info, kind, color)
         else:
-            print(f"[앱 로그] … 중간 {data}줄 생략 (원문은 상세 기록)")
-    print(f"[앱 로그] 생략 {len(logs) - len(kept)}줄")
+            print(f"{LOG}… 중간 {data}줄 생략 (원문은 상세 기록)")
     if kind == "lock":
-        record_threads(threads, info)
+        record_threads(threads, info, color)
+    print(f"{LOG}화면에 표시하지 않은 줄: 모두 {len(logs) - len(kept)}줄")
+    ending(info, color)
 
 
 def live(exp, kind, phase, color, limit):
     count = 0
     last = -3.0
+    states = None
+    started = False
     deadline = time.monotonic() + limit + 30
     while time.monotonic() < deadline:
         info, logs, proc, threads = live_data(exp)
         if len(logs) < count:
             raise ValueError("앱 로그가 줄어들었습니다")
+        if not started and "start_ts" in info:
+            intro(info, kind, color)
+            started = True
         for line in logs[count:]:
             if filtered(line, kind, phase):
                 log_line(line, color)
@@ -230,10 +261,17 @@ def live(exp, kind, phase, color, limit):
         done = "observation" in info and ("app_logs_copied" in info or "app_logs_error" in info)
         if proc and (float(proc[-1]["elapsed_s"]) >= last + 3 or
                      (done and float(proc[-1]["elapsed_s"]) > last)):
-            sample_line(proc[-1], proc[0], logs, threads, info, kind, False)
+            sample_line(proc[-1], proc[0], logs, info, kind, color)
+            # The per-thread states repeat for the whole run: print them only when they change.
+            if kind == "lock" and thread_text(proc[-1], threads, info) not in (states, "미확인"):
+                states = thread_text(proc[-1], threads, info)
+                paint(WATCH + "작업 TID별 상태/대기 지점: " + safe(states), BLUE, color)
             last = float(proc[-1]["elapsed_s"])
         if done:
-            print(f"[앱 로그] 생략 {sum(not filtered(line, kind, phase) for line in logs)}줄", flush=True)
+            if kind == "lock":
+                record_threads(threads, info, color)
+            print(f"{LOG}화면에 표시하지 않은 줄: 모두 {sum(not filtered(line, kind, phase) for line in logs)}줄", flush=True)
+            ending(info, color)
             return
         time.sleep(0.5)
     raise ValueError("뷰어 종료 기록 대기 시간 초과")
@@ -324,7 +362,7 @@ def table(headers, values):
 
 def notes(s):
     if s["kind"] == "mem":
-        print("Heap(앱 내부 할당량)과 RSS(Linux 상주 메모리)는 서로 다른 측정값입니다.")
+        print("Heap(앱 내부 Heap 지표)과 RSS(Linux 상주 메모리)는 서로 다른 측정값입니다. Heap의 계산 방식은 미확인입니다.")
         print("한도 상향은 종료를 늦출 뿐 누수 해결이 아닙니다.")
     elif s["kind"] == "cpu":
         print("Current Load는 앱 자체 지표이고 Linux CPU%와 다릅니다.")
@@ -356,7 +394,7 @@ def show(s):
         ["생존 시간", survival(s)], ["Worker PID", norm(s["worker"])],
         ["최대 RSS 표본", num(s["rss"], 1) + " MiB"], *cpu_rows,
         ["종료 신호 / 상태", norm(s["signal"]) + " / " + norm(s["exit_status"])],
-        ["종료 주체", s["owner"]], ["Worker 소멸", ("확인 (" + s["cleanup"] + ")") if s["cleanup"] in CLEAN else norm(s["cleanup"])],
+        ["종료 주체", s["owner"]], ["Worker 잔류", CLEAN.get(s["cleanup"]) or norm(s["cleanup"])],
         ["oom_kill 전후", " → ".join(s["oom"])],
     ])
     if not s["expected"]:

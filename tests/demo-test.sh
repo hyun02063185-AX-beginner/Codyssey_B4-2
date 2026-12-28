@@ -19,11 +19,12 @@ import signal
 import subprocess
 import sys
 import tempfile
+import termios
 import time
 
 ROOT = pathlib.Path(sys.argv[1])
 STUB = r"""
-import os, pathlib, sys, time, signal
+import os, pathlib, sys, time, signal, termios
 p = pathlib.Path(os.environ["FIXTURE"])
 a = sys.argv[1:]
 mode = os.environ["CASE"]
@@ -49,10 +50,17 @@ if tool == "lsof":
         sys.exit(0)
     sys.exit(1)
 assert a[:5] == ["run", "-m", "b4-2-lab", "sudo", "-n"], a
-# The real orbctl queries the terminal when its stdout is a tty.
-if sys.stdout.isatty():
-    (p/"tty-query").touch()
-    print("\x1b]11;?\x1b\\\x1b[6n", end="", flush=True)
+def raw(fd, flags):
+    state = termios.tcgetattr(fd)
+    state[1] &= ~termios.OPOST
+    state[3] &= ~flags
+    termios.tcsetattr(fd, termios.TCSANOW, state)
+# The real orbctl puts the terminal in raw mode if any standard stream is a tty,
+# and does not fully restore it when it is terminated.
+for fd in (0, 1, 2):
+    if os.isatty(fd):
+        (p/"tty-raw").touch()
+        raw(fd, termios.ICANON | termios.ECHO | termios.ISIG)
 a = a[5:]
 if a[0] == "awk":
     print("0" if a[-1] == "/proc/vmstat" else
@@ -67,7 +75,12 @@ elif a[0] == "ss":
 elif a[0] == "python3":
     code = sys.stdin.read()
     if a[3] == "live" and mode == "viewer":
+        print("fixture viewer error", file=sys.stderr)
         sys.exit(1)
+    if a[3] == "live" and mode in ("raw", "int"):
+        # Something else damaged the terminal: demo.sh must put it back.
+        raw(os.open("/dev/tty", os.O_RDWR), termios.ICANON | termios.ECHO)
+        (p/"damaged").touch()
     args = a[3:]
     args[3] = str(p/"exp")
     sys.argv = ["viewer"] + args
@@ -200,6 +213,12 @@ class Terminal:
     def send(self, text):
         os.write(self.master, (text+"\n").encode())
 
+    def check_modes(self):
+        state = termios.tcgetattr(self.master)
+        assert state[1] & termios.OPOST and state[1] & termios.ONLCR, "output processing is off"
+        for flag in ("ICANON", "ECHO", "ISIG"):
+            assert state[3] & getattr(termios, flag), flag + " is off"
+
     def interrupt(self):
         os.write(self.master, b"\x03")
 
@@ -301,7 +320,7 @@ def check_case(case):
                     if case in ("int", "hup", "int-lsof"):
                         tty.expect("④ 로그 관찰")
                         deadline = time.monotonic()+5
-                        marker = path / ("lsof-wait" if case == "int-lsof" else "running")
+                        marker = path / {"int-lsof": "lsof-wait", "int": "damaged"}.get(case, "running")
                         while not marker.exists() and time.monotonic()<deadline:
                             time.sleep(0.03)
                         assert marker.exists()
@@ -341,10 +360,21 @@ def check_case(case):
                 if case in ("lan","error","viewer","offset","int","hup","int-lsof"):
                     tty.expect("정리 확인")
                 if case != "hup" and not waiting:
-                    tty.answer("번호를 선택하세요:", "5")
+                    tty.expect("번호를 선택하세요:")
+                    tty.check_modes()
+                    tty.send("5")
                 assert tty.wait() == 0
+                # A bare LF leaves the cursor in the middle of the line (staircase output).
+                text = tty.output
+                if case in ("raw", "int"):
+                    assert (path/"damaged").exists()
+                    text = re.sub("④.*?정리 확인".encode(), b"", text, flags=re.S)
+                assert not re.search(rb"(?<!\r)\n", text), "bare LF on the terminal"
+                assert b"\x1b" not in tty.output, "NO_COLOR is set"
                 output = tty.output.decode(errors="replace")
-        assert not (path/"tty-query").exists(), "orbctl stdout is a tty"
+        assert not (path/"tty-raw").exists(), "orbctl was given a terminal"
+        if case == "viewer":
+            assert "fixture viewer error" in output, output
         calls = (path/"calls").read_text()
         runs = [line for line in calls.splitlines() if "/opt/agent-app/bin/run-agent.sh" in line]
         if case in ("non-tty","prepare","record","record-flow","deny","preflight","menu-term","menu-hup","menu-int","pause-int","approve-int"):
@@ -372,7 +402,7 @@ def check_case(case):
                                f"--approved-app-run --name demo-{kind}-{phase} --interval 1 --max-runtime {limit} "
                                f"--set MEMORY_LIMIT={mem} --set CPU_MAX_OCCUPY={cpu} --set MULTI_THREAD_ENABLE={multi} "
                                "-- /opt/agent-app/agent-leak-app"), run
-            assert "OLD RUN" not in output and ">>> Scenario Selected: [Synthetic]  spaces" in output
+            assert "OLD RUN" not in output and "12:00:00 >>> Scenario Selected: [Synthetic]  spaces" in output
             assert "open https://" in calls
         if case in ("left", "unconfirmed", "bad-path"):
             assert not (path/"term").exists() and len(runs)==1
@@ -414,17 +444,41 @@ def evidence():
     lock_after, _ = render("lock", "after")
     assert before["app_load"] == 50.61 and after["app_load"] == 30.00
     assert "프로세스 CPU –(첫 표본)" in cpu_before and "미확인%" not in cpu_before
-    assert cpu_before.index("[Linux 관제] 0.0초") < cpu_before.index("[앱 로그]")
-    assert cpu_before.index("[앱 로그]") < cpu_before.index("[Linux 관제] 9.0초") < cpu_before.index("CRITICAL")
+    assert cpu_before.index(" 0초째") < cpu_before.index("[앱 로그]    12:")
+    assert cpu_before.index("[앱 로그]    12:") < cpu_before.index(" 9초째") < cpu_before.index("CRITICAL")
     assert "[MemoryWorker]" not in cpu_after and "[CpuWorker]" not in lock_after
     assert "… 중간 " in cpu_after and "원문은 상세 기록" in cpu_after
     assert lock_before.count("작업 TID별 대기 지점") == 1
-    assert lock_before.index("작업 TID별 대기 지점") > lock_before.index("89.0초")
+    assert lock_before.index("작업 TID별 대기 지점") > lock_before.index("89초째")
     assert "48601: futex_wait 81회, do_select 2회" in lock_before
     with contextlib.redirect_stdout(io.StringIO()) as stream:
         view.notes(dict(before, cpu=20.0))
     assert "OS CPU 최대 20.00% 관측" in stream.getvalue()
     assert "급상승은 관측되지 않음" not in stream.getvalue()
+
+    # Screen form: shorter lines, same time and content; the source stays readable without color.
+    line = "2026-12-04 12:10:52,876 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.61000000000001%)."
+    assert view.short(line) == "12:10:52 [CRITICAL] [CpuWorker] CPU Threshold Violated! (50.61000000000001%)."
+    assert view.short("2026-12-04 12:10:30,951 [INFO] [CpuWorker] Current Load: 5.00%") == "12:10:30 [CpuWorker] Current Load: 5.00%"
+    assert view.short("2026-12-04 12:10:30,951 [WARNING] x [INFO] y") == "12:10:30 [WARNING] x [INFO] y"
+    assert view.short("no timestamp [INFO]") == "no timestamp [INFO]"
+    screens = {}
+    for color in (False, True):
+        data = view.recorded(root,"cpu","before")
+        with contextlib.redirect_stdout(io.StringIO()) as stream:
+            view.display(*data[:4],"cpu","before",color)
+        screens[color] = stream.getvalue()
+    assert "\033" not in screens[False]
+    assert re.sub(r"\033\[[0-9;]*m", "", screens[True]) == screens[False]
+    for row in screens[True].splitlines():
+        code = re.match(r"\033\[([0-9;]+)m", row)
+        want = ("1;31" if "CRITICAL" in row else "94" if "[Linux 관제]" in row else
+                "32" if "[실행 종료]" in row else None)
+        assert (code and code[1]) == want and (not code or row.endswith("\033[0m")), row
+    assert "Worker 잔류" in cpu_before and "Worker 소멸" not in cpu_before and "(no)" not in cpu_before
+    with contextlib.redirect_stdout(io.StringIO()) as stream:
+        view.show(dict(before, cleanup="yes_kill_unconfirmed"))
+    assert re.search(r"Worker 잔류 +\| yes_kill_unconfirmed", stream.getvalue())
 
     data = view.recorded(root,"cpu","after")
     logs = list(data[1])
@@ -432,10 +486,10 @@ def evidence():
     logs.insert(len(logs)//2, critical)
     with contextlib.redirect_stdout(io.StringIO()) as stream:
         view.display(data[0], logs, data[2], data[3], "cpu", "after", False)
-    assert critical in stream.getvalue() and "… 중간 " in stream.getvalue()
+    assert view.short(critical) in stream.getvalue() and "… 중간 " in stream.getvalue()
 
 
-cases = ["mem","cpu","lock","deny","non-tty","prepare","preflight","record","record-flow","lan","error",
+cases = ["raw","mem","cpu","lock","deny","non-tty","prepare","preflight","record","record-flow","lan","error",
          "int","hup","int-lsof","viewer","offset","left","unconfirmed","gone","fallback","unexpected",
          "menu-term","menu-hup","menu-int","pause-int","approve-int","refuse65","refuse66","refuse70","bad-path"]
 passed=0

@@ -15,12 +15,20 @@ EVIDENCE=docs/evidence/m1.2-m1.4
 VIEW=scripts/demo_view.py
 RECORD='기존 실측 기록(2026-12-04) · 지금 앱을 실행하지 않음'
 color=0
-[ -t 1 ] && [ -z "${NO_COLOR+x}" ] && color=1
+[ -t 1 ] && [ -z "${NO_COLOR+x}" ] && [ "${TERM:-dumb}" != dumb ] && color=1
+tty_state=
+[ ! -t 0 ] || tty_state=$(stty -g 2>/dev/null) || tty_state=
 ready=0; blocked=0; mode=record; interrupted=; app_pid=; viewer_pid=; relay_pid=; exp=
 sent=0; wait_exhausted=0; waiting=0
+# orbctl puts the terminal in raw mode if stdin, stdout or stderr is a tty: LF no longer
+# returns to column 1 and Ctrl-C sends no signal. Never pass it any of the three.
 orb() { orbctl run -m b4-2-lab sudo -n "$@"; }
 view() { "$PY" -B "$VIEW" "$@"; }
 guest_view() { orb python3 -I - "$@" <"$VIEW"; }
+restore_tty() { [ -z "$tty_state" ] || stty "$tty_state" 2>/dev/null || :; }
+paint() {
+  if [ "$color" = 1 ]; then printf '\033[%sm%s\033[0m\n' "$1" "$2"; else printf '%s\n' "$2"; fi
+}
 active() { [ -n "$1" ] && kill -0 "$1" 2>/dev/null; }
 
 signal_received() {
@@ -51,6 +59,7 @@ cleanup() {
   if [ -n "$app_pid" ] && [ "$wait_exhausted" = 0 ]; then stop_app || :; fi
   if active "$viewer_pid"; then kill -TERM "$viewer_pid" 2>/dev/null || :; fi
   if active "$relay_pid"; then kill -TERM "$relay_pid" 2>/dev/null || :; fi
+  restore_tty
   rm -rf -- "$TMP"
 }
 trap cleanup EXIT
@@ -122,7 +131,7 @@ check_mac() {
 }
 oom_count() {
   local output
-  output=$(orb awk '$1=="oom_kill" {print $2}' /proc/vmstat </dev/null) || return 1
+  output=$(orb awk '$1=="oom_kill" {print $2}' /proc/vmstat </dev/null 2>&1) || return 1
   [[ "$output" =~ ^[0-9]+$ ]] || return 1
   printf '%s\n' "$output"
 }
@@ -147,19 +156,19 @@ verify_cleanup() {
   done
   [ "$mac_ok" = 1 ] || ok=0
   if [ -n "$exp" ]; then
-    record=$(orb awk -F= '$1=="worker_left_running" {print $2}' "$exp/run.txt" </dev/null) || ok=0
+    record=$(orb awk -F= '$1=="worker_left_running" {print $2}' "$exp/run.txt" </dev/null 2>&1) || ok=0
     case "$record" in no|yes_killed|yes_already_gone) ;; *) ok=0;; esac
   elif grep -q 'started pid=' "$TMP/run.out"; then
     # A start was reported but its record path could not be validated.
     ok=0
   fi
   if [ "$ok" = 1 ] && [ "$blocked" = 0 ]; then
-    echo '정리 확인: 게스트 앱·포트 및 Mac 포트 잔류 없음.'
+    paint 32 '[정리 확인] 게스트 앱·포트 및 Mac 포트 잔류 없음.'
     return 0
   fi
   blocked=1
   mode=record
-  echo '!!! 정리 미확인 — 다음 실제 실행 차단 !!!'
+  paint '1;31' '!!! 정리 미확인 — 다음 실제 실행 차단 !!!'
   echo "orbctl run -m b4-2-lab sudo -n pgrep -af '^/opt/agent-app/agent-leak-app'"
   echo "orbctl run -m b4-2-lab sudo -n ss -H -ltn 'sport = :15034'"
   echo 'lsof -nP -iTCP:15034 -sTCP:LISTEN'
@@ -234,10 +243,9 @@ run_actual() {
     if [ "$rc" -eq 2 ] || [ -n "$interrupted" ]; then bad=1; break; fi
     if [ -z "$exp" ]; then
       if find_exp; then
-        # orbctl queries a terminal stdout, and the reply would arrive as our input.
         cat <"$TMP/view" &
         relay_pid=$!
-        orbctl run -m b4-2-lab sudo -n python3 -I - live "$kind" "$phase" "$exp" "$color" "$limit" <"$VIEW" >"$TMP/view" &
+        orbctl run -m b4-2-lab sudo -n python3 -I - live "$kind" "$phase" "$exp" "$color" "$limit" <"$VIEW" >"$TMP/view" 2>&1 &
         viewer_pid=$!
       elif [ $((SECONDS-start)) -ge 15 ] || ! active "$app_pid"; then
         echo '!!! 실행 기록 경로 확인 실패 !!!'; bad=1; break
@@ -269,6 +277,7 @@ run_actual() {
     wait "$relay_pid" 2>/dev/null || :
     relay_pid=
   fi
+  restore_tty
   if [ -z "$exp" ] && ! find_exp; then
     echo 'Wrapper 실행 출력:'
     # Preserve the refusal reason without printing a binary digest.
@@ -279,12 +288,13 @@ run_actual() {
     return 1
   fi
   after=$(oom_count) || { echo 'oom_kill 확인 실패'; return 1; }
-  if guest_view summary "$kind" "$phase" "$exp" "$before" "$after" >"$TMP/result.json" &&
+  if guest_view summary "$kind" "$phase" "$exp" "$before" "$after" >"$TMP/result.json" 2>"$TMP/result.err" &&
      view show "$TMP/result.json"; then
     [ -z "$interrupted" ] || return 1
     mv "$TMP/result.json" "$TMP/$kind-$phase.json"
     return 0
   fi
+  cat "$TMP/result.err"
   echo '!!! 결과 읽기 실패 — 비교에 사용하지 않습니다 !!!'
   return 1
 }
