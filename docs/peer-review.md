@@ -85,8 +85,8 @@ Mac에서 `bash scripts/prepare-demo.sh --bootstrap`을 실행하여 포트 전�
 | --- | --- | --- | --- |
 | 1. 메모리 누수 | Heap 로그, RSS 증가, MemoryGuard 종료 로그, oom_kill 전후 | 기존 기록에서 Heap과 RSS가 함께 늘었습니다. MemoryGuard 로그와 커널의 oom_kill 횟수가 그대로인 점을 근거로 앱 보호 기능이 종료를 일으킨 것으로 판단합니다(추론). | [5][s5] · [6][s6] |
 | 2. CPU 과점유 | 앱 Current Load 최대, Linux CPU 최대, 임계 위반 로그 | 앱이 보고한 부하가 높아져 임계 위반 로그가 남았습니다. Linux가 따로 측정한 CPU 최대 표본에서는 기존 실측의 급상승이 관측되지 않았습니다. | [7][s7] · [8][s8] |
-| 3. 교착상태(데드락) | 락 획득·대기 로그, 살아 있는 PID, 로그 정지 시간, TID별 대기 지점 | 서로 필요한 자원을 기다린다는 로그가 나오고 PID는 살아 있는데 새 로그가 멈춥니다. 이 기록과 작업 스레드의 대기 지점을 근거로 순환 대기를 추론하고 설정 변경 후 작업 진행을 확인합니다. | [9][s9] · [10][s10] · [11][s11] |
-| 4. 실험 결과 비교 | 세 장애의 조건, 생존 시간, 최대 자원 표본, 출처 | Before와 After의 생존 시간·최대 자원 사용량을 비교하고 종료 주체를 설명합니다. 함께 표시된 제한 시간과 출처도 확인합니다. | [12][s12] |
+| 3. 교착상태(데드락) | 락 획득·대기 로그, 살아 있는 PID, 로그 정지 시간, TID별 대기 지점 | 서로 필요한 자원을 기다린다는 로그가 나오고 PID는 살아 있는데 새 로그가 멈춥니다. 이 기록과 작업 스레드의 대기 지점을 근거로 순환 대기를 추론하고 설정 변경 후 작업 진행을 확인합니다. | [9][s9] · [10][s10] · [11][s11] · [12][s12] |
+| 4. 실험 결과 비교 | 세 장애의 조건, 생존 시간, 최대 자원 표본, 출처 | Before와 After의 생존 시간·최대 자원 사용량을 비교하고 종료 주체를 설명합니다. 함께 표시된 제한 시간과 출처도 확인합니다. | [13][s13] |
 | 5. 종료 / m. 모드 변경 | 메뉴 종료 또는 학습 모드 변경 | 시연을 마치거나 필요에 따라 기존 실측 기록으로 학습을 계속합니다. | — |
 
 시연은 한 화면씩 진행합니다. Enter를 누르면 화면을 비우고 다음 단계를 보여 줍니다.
@@ -193,4 +193,5 @@ Heap(앱 내부 Heap 지표)과 RSS는 서로 다른 측정값입니다. 앱이 
 [s9]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=9
 [s10]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=10
 [s11]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=11
-[s12]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=12
+[s12]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=12&v=2
+[s13]: https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=13

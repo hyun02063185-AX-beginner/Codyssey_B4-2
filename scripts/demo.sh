@@ -335,18 +335,20 @@ run_phase() {
 }
 
 story() {
-  local first title number numbers answer
+  local first title number numbers answer url
   screen '⑨ 관련 미션 스토리'
-  case "$1" in mem) numbers='5 6';; cpu) numbers='7 8';; lock) numbers='9 10 11';; *) numbers=12;; esac
+  case "$1" in mem) numbers='5 6';; cpu) numbers='7 8';; lock) numbers='9 10 11 12';; *) numbers=13;; esac
   first=
   for number in $numbers; do
     case "$number" in
       5) title='메모리 누수';; 6) title='메모리 보호와 종료';;
       7) title='CPU 사용률';; 8) title='CPU 장애와 보호 기능';;
-      9) title='스레드와 공유 자원';; 10) title='교착상태의 발생';;
-      11) title='교착상태 진단과 회피';; 12) title='세 가지 장애 종합 정리';;
+      9) title='스레드와 공유 자원';; 10) title='교착상태의 발생 원리';;
+      11) title='교착상태의 관찰과 진단';; 12) title='교착상태의 조치와 예방';;
+      13) title='세 가지 장애 종합 정리';;
     esac
     url="https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=$number"
+    [ "$number" != 12 ] || url="$url&v=2"
     [ -n "$first" ] || first=$url
     printf '%s. %s\n%s\n' "$number" "$title" "$url"
   done
