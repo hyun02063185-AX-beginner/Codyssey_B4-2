@@ -14,12 +14,17 @@ TMP=$(mktemp -d /tmp/b42-demo.XXXXXX) || exit 1
 EVIDENCE=docs/evidence/m1.2-m1.4
 VIEW=scripts/demo_view.py
 RECORD='기존 실측 기록(2026-12-04) · 지금 앱을 실행하지 않음'
+WATCHING='③ Agent 실행 · ④ 로그 관찰 · ⑤ Linux 관제'
 color=0
 [ -t 1 ] && [ -z "${NO_COLOR+x}" ] && [ "${TERM:-dumb}" != dumb ] && color=1
+# Screens are cleared only when a person is at a terminal; files and pipes stay plain text.
+clearing=0
+[ -t 0 ] && [ -t 1 ] && [ "${TERM:-dumb}" != dumb ] && clearing=1
 tty_state=
 [ ! -t 0 ] || tty_state=$(stty -g 2>/dev/null) || tty_state=
 ready=0; blocked=0; mode=record; interrupted=; app_pid=; viewer_pid=; relay_pid=; exp=
 sent=0; wait_exhausted=0; waiting=0
+subject=; page=0; pages=0; notice=
 # orbctl puts the terminal in raw mode if stdin, stdout or stderr is a tty: LF no longer
 # returns to column 1 and Ctrl-C sends no signal. Never pass it any of the three.
 orb() { orbctl run -m b4-2-lab sudo -n "$@"; }
@@ -92,22 +97,42 @@ state() {
   elif [ "$ready" = 1 ]; then echo '준비 완료'
   else echo '준비 미완료'; fi
 }
-heading() {
-  if [ "$mode" = record ]; then printf '\n%s\n' "$RECORD"; fi
-  printf '%s\n' "$*"
+clear_screen() {
+  if [ "$clearing" = 1 ]; then printf '\033[2J\033[H'; else printf '\n'; fi
+}
+mode_name() { if [ "$mode" = actual ]; then echo '실제 시연'; else echo '기록 학습'; fi; }
+# Start the next screen of a demo: subject, step, position and mode are always at the top.
+screen() {
+  page=$((page+1))
+  clear_screen
+  paint 1 "[$subject] $1"
+  printf '화면 %s / %s · %s\n' "$page" "$pages" "$(mode_name)"
+  [ "$mode" != record ] || printf '%s\n' "$RECORD"
+  printf '%s\n\n' '============================================================'
 }
 pause() {
   [ -z "$interrupted" ] || return 1
-  read_input ignored $'\nEnter로 계속하세요: '
+  read_input ignored $'\n'"[화면 $page/$pages] ${1:-Enter로 계속하세요: }"
+}
+# The menu clears the screen, so a failure or refusal message must be acknowledged first.
+hold() {
+  [ "$clearing" = 1 ] || return 0
+  case "$interrupted" in TERM|HUP) return 0;; esac
+  interrupted=
+  read_input ignored $'\nEnter를 누르면 메뉴로 돌아갑니다: ' || :
+}
+# Enter pressed too early must not start the app or skip the screens after the live log.
+discard_typeahead() {
+  [ ! -t 0 ] || "$PY" -c 'import termios; termios.tcflush(0, termios.TCIFLUSH)' 2>/dev/null || :
 }
 choose_mode() {
   if [ "$ready" = 1 ] && [ "$blocked" = 0 ]; then
     printf '1. 실제 시연  /  2. 기록 학습\n'
     read_input choice '모드를 선택하세요: ' || return 1
-    case "$choice" in 1) mode=actual;; 2) mode=record;; *) echo '1 또는 2를 선택하세요.';; esac
+    case "$choice" in 1) mode=actual;; 2) mode=record;; *) notice='1 또는 2를 선택하세요.';; esac
   else
     mode=record
-    echo '기록 학습 모드만 사용할 수 있습니다.'
+    notice='기록 학습 모드만 사용할 수 있습니다.'
   fi
 }
 check_mac() {
@@ -179,11 +204,7 @@ verify_cleanup() {
 
 conditions() {
   local phase=$1
-  if [ "$phase" = before ]; then
-    heading '② 실행 조건 — Before (변경 전)'
-  else
-    heading '② 실행 조건 — After (변경 후)'
-  fi
+  screen "② 실행 조건 — $label"
   if [ "$mode" = record ]; then
     view record-conditions "$kind" "$phase" "$EVIDENCE" "$color"
     return
@@ -206,29 +227,22 @@ conditions() {
     esac
   done
   echo "Wrapper 최대 ${limit}초"
+  printf '\nEnter를 누르면 제공 Agent를 b4-2-lab에서 실제로 실행합니다. 취소: Ctrl-C\n'
+  echo 'prepare-demo.sh --bootstrap의 포트 전달 확인을 마친 환경이어야 합니다.'
 }
 
 run_actual() {
-  local phase=$1 approve before after start rc bad=0 view_done=0 until
-  [ "$blocked" = 0 ] && preflight || return 1
+  local phase=$1 before after start rc bad=0 view_done=0 until
+  [ "$blocked" = 0 ] || return 1
+  # Only a person at the terminal can start the app.
+  if [ ! -t 0 ]; then echo '터미널 입력이 아니므로 앱을 실행하지 않습니다.'; return 1; fi
+  screen "$WATCHING — $label"
+  echo '실습 환경을 다시 점검합니다.'
+  preflight || return 1
   [ -z "$interrupted" ] || return 1
-  echo "실제 제공 Agent를 b4-2-lab에서 최대 ${limit}초 실행합니다."
-  echo "MEMORY_LIMIT=$mem CPU_MAX_OCCUPY=$cpu MULTI_THREAD_ENABLE=$multi"
-  echo 'prepare-demo.sh --bootstrap의 포트 전달 확인을 마친 환경이어야 합니다.'
-  approve=
-  rc=1
-  if [ -t 0 ]; then
-    read_input approve '실행을 승인하시겠습니까? [y/N] '
-    rc=$?
-  fi
-  if [ "$rc" != 0 ] || [[ "$approve" != y && "$approve" != Y ]]; then
-    echo '실행 거부. 앱을 실행하지 않습니다.'
-    return 2
-  fi
   before=$(oom_count) || { echo 'oom_kill 확인 실패'; return 1; }
   [ -z "$interrupted" ] || return 1
-  heading '③ Agent 실행'
-  heading '④ 로그 관찰 / ⑤ Linux 관제'
+  echo "MEMORY_LIMIT=$mem CPU_MAX_OCCUPY=$cpu MULTI_THREAD_ENABLE=$multi · 최대 ${limit}초 · 중단: Ctrl-C"
   exp=; sent=0; wait_exhausted=0; viewer_pid=
   : >"$TMP/run.out"
   # Direct call: the saved PID is the orbctl process that forwards TERM.
@@ -278,6 +292,7 @@ run_actual() {
     relay_pid=
   fi
   restore_tty
+  discard_typeahead
   if [ -z "$exp" ] && ! find_exp; then
     echo 'Wrapper 실행 출력:'
     # Preserve the refusal reason without printing a binary digest.
@@ -289,9 +304,12 @@ run_actual() {
   fi
   after=$(oom_count) || { echo 'oom_kill 확인 실패'; return 1; }
   if guest_view summary "$kind" "$phase" "$exp" "$before" "$after" >"$TMP/result.json" 2>"$TMP/result.err" &&
-     view show "$TMP/result.json"; then
+     view show "$TMP/result.json" >"$TMP/result.txt" 2>>"$TMP/result.err"; then
     [ -z "$interrupted" ] || return 1
     mv "$TMP/result.json" "$TMP/$kind-$phase.json"
+    pause || return 1
+    screen "⑥ 결과 요약 — $label · 이번 실측"
+    cat "$TMP/result.txt"
     return 0
   fi
   cat "$TMP/result.err"
@@ -300,41 +318,49 @@ run_actual() {
 }
 
 run_phase() {
-  local phase=$1
+  local phase=$1 label='Before (변경 전)'
+  [ "$phase" = before ] || label='After (변경 후)'
   conditions "$phase" || return 1
-  pause || return 1
+  if [ "$mode" = actual ]; then
+    discard_typeahead
+    pause 'Enter로 실행을 시작하세요: ' || return 1
+  else pause || return 1; fi
   if [ "$mode" = actual ]; then run_actual "$phase"; else
-    heading '③ Agent 실행 기록 (실행하지 않음)'
-    echo '④ 로그 관찰 / ⑤ Linux 관제'
-    view record "$kind" "$phase" "$EVIDENCE" "$color"
+    screen "$WATCHING — $label"
+    view record "$kind" "$phase" "$EVIDENCE" "$color" || return 1
+    pause || return 1
+    screen "⑥ 결과 요약 — $label"
+    view record-summary "$kind" "$phase" "$EVIDENCE"
   fi
 }
 
 story() {
-  local first title screen answer
-  heading '⑨ 관련 미션 스토리'
-  case "$1" in mem) screens='5 6';; cpu) screens='7 8';; lock) screens='9 10 11';; *) screens=12;; esac
+  local first title number numbers answer
+  screen '⑨ 관련 미션 스토리'
+  case "$1" in mem) numbers='5 6';; cpu) numbers='7 8';; lock) numbers='9 10 11';; *) numbers=12;; esac
   first=
-  for screen in $screens; do
-    case "$screen" in
+  for number in $numbers; do
+    case "$number" in
       5) title='메모리 누수';; 6) title='메모리 보호와 종료';;
       7) title='CPU 사용률';; 8) title='CPU 장애와 보호 기능';;
       9) title='스레드와 공유 자원';; 10) title='교착상태의 발생';;
       11) title='교착상태 진단과 회피';; 12) title='세 가지 장애 종합 정리';;
     esac
-    url="https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=$screen"
+    url="https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=$number"
     [ -n "$first" ] || first=$url
-    printf '%s. %s\n%s\n' "$screen" "$title" "$url"
+    printf '%s. %s\n%s\n' "$number" "$title" "$url"
   done
   if [ -t 0 ] && [ -t 1 ] && command -v open >/dev/null 2>&1; then
-    read_input answer 'o: 첫 화면 열기 / Enter: 메뉴로: ' || return 1
+    read_input answer $'\n'"[화면 $page/$pages] o: 첫 화면 열기 / Enter: 메뉴로: " || return 1
     [ "$answer" != o ] || open "$first"
   else pause; fi
 }
 
 experiment() {
-  local kind=$1 rc fallback=0 cache=$TMP
-  heading '① 실험 목적'
+  local kind=$1 cache=$TMP
+  page=0; pages=10
+  case "$kind" in mem) subject='메모리 누수';; cpu) subject='CPU 과점유';; lock) subject='교착상태(데드락)';; esac
+  screen '① 실험 목적'
   case "$kind" in
     mem) echo '메모리를 계속 사용하는 Agent가 어떤 근거로 종료되는지 살펴봅니다.';;
     cpu) echo '앱 내부 CPU 보호 동작과 Linux에서 잰 CPU 사용률을 비교합니다.';;
@@ -344,36 +370,46 @@ experiment() {
   if [ "$mode" = record ]; then cache="$TMP/record-only"; fi
   run_phase before || return
   pause || return
-  heading '⑦ 조치'
+  screen '⑦ 조치'
   case "$kind" in
     mem) echo 'MEMORY_LIMIT을 128에서 256으로 높여 종료 시점이 늦어지는지 살펴봅니다.';;
     cpu) echo 'CPU_MAX_OCCUPY를 100에서 30으로 낮춰 내부 보호 종료를 회피하는지 확인합니다.';;
     lock) echo 'MULTI_THREAD_ENABLE을 true에서 false로 바꿔 순환 대기를 회피하는지 확인합니다.';;
   esac
   pause || return
-  run_phase after; rc=$?
-  if [ "$rc" = 2 ]; then fallback=1; echo "$RECORD · After 승인 거부로 기존 기록을 사용합니다."
-  elif [ "$rc" != 0 ]; then return; fi
+  run_phase after || return
   pause || return
-  view compare "$kind" "$cache" "$EVIDENCE" "$fallback" "$mode"
+  screen '⑧ Before & After 비교'
+  view compare "$kind" "$cache" "$EVIDENCE" "$mode" || return
   pause || return
   story "$kind"
 }
 
 mkdir "$TMP/record-only"
 mkfifo "$TMP/view" || exit 1
-if preflight; then echo '실습 환경 상태: 준비 완료'; else echo '실습 환경 상태: 준비 미완료'; fi
+clear_screen
+paint 1 'B4-2 시스템 장애 분석 · 시작 점검'
+if preflight; then echo '실습 환경 상태: 준비 완료'; else echo '실습 환경 상태: 준비 미완료'; hold; fi
 choose_mode || exit 0
 while :; do
   case "$interrupted" in TERM|HUP) exit 0;; INT) interrupted=;; esac
-  mode_label='기록 학습'; [ "$mode" != actual ] || mode_label='실제 시연'
-  heading 'B4-2 시스템 장애 분석'
-  printf '실습 환경 상태: %s      모드: %s\n' "$(state)" "$mode_label"
+  clear_screen
+  [ "$mode" != record ] || printf '%s\n' "$RECORD"
+  paint 1 'B4-2 시스템 장애 분석'
+  printf '실습 환경 상태: %s      모드: %s\n' "$(state)" "$(mode_name)"
   printf '1. 메모리 누수 시연\n2. CPU 과점유 시연\n3. 교착상태(데드락) 시연\n4. 장애별 실험 결과 비교\n5. 종료\nm. 모드 바꾸기\n'
+  if [ -n "$notice" ]; then printf '\n%s\n' "$notice"; notice=; fi
   read_input selection '번호를 선택하세요: ' || break
   case "$selection" in
-    1) experiment mem;; 2) experiment cpu;; 3) experiment lock;;
-    4) view compare all "$TMP" "$EVIDENCE" 0 "$mode"; pause && story all;;
-    5) break;; m) choose_mode || break;; *) echo '메뉴 번호를 다시 선택하세요.';;
+    1) experiment mem || hold;; 2) experiment cpu || hold;; 3) experiment lock || hold;;
+    4) subject='세 장애 종합'; page=0; pages=2
+       screen '⑧ Before & After 비교'
+       { view compare all "$TMP" "$EVIDENCE" "$mode" && pause && story all; } || hold;;
+    5) break;;
+    m) if [ "$ready" = 1 ] && [ "$blocked" = 0 ]; then
+         clear_screen; paint 1 'B4-2 시스템 장애 분석 · 모드 선택'
+       fi
+       choose_mode || break;;
+    *) notice='메뉴 번호를 다시 선택하세요.';;
   esac
 done

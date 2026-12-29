@@ -127,6 +127,9 @@ else:
 """
 
 
+CLEAR = b"\x1b[2J\x1b[H"
+
+
 def snapshot(root):
     return {str(p.relative_to(root)): hashlib.sha256(p.read_bytes()).digest()
             for p in root.rglob("*") if p.is_file()}
@@ -141,15 +144,19 @@ def fixture(path, case):
     prep = repo/"scripts/prepare-demo.sh"
     prep.write_text('#!/bin/bash\necho prepare >> "$FIXTURE/calls"\n' +
                     ('echo "[FAIL] fixture"; echo "       해결: fixture"; exit 1\n' if case == "prepare" else
-                     'if [ "$CASE" = preflight ] && [ "$(grep -c "^prepare$" "$FIXTURE/calls")" -gt 1 ]; then echo "[FAIL] 재점검"; echo "       해결: fixture"; exit 1; fi\nexit 0\n'))
+                     'n=$(grep -c "^prepare$" "$FIXTURE/calls"); if { [ "$CASE" = preflight ] && [ "$n" -gt 1 ]; } || { [ "$CASE" = fallback ] && [ "$n" -gt 2 ]; }; then echo "[FAIL] 재점검"; echo "       해결: fixture"; exit 1; fi\nexit 0\n'))
     stubs = path / "stubs"
     stubs.mkdir()
     for tool in ("orbctl", "lsof", "open"):
         target = stubs/tool
         target.write_text("#!" + sys.executable + "\n" + STUB)
         target.chmod(0o755)
-    env = dict(os.environ, FIXTURE=str(path), CASE=case, NO_COLOR="1",
+    env = dict(os.environ, FIXTURE=str(path), CASE=case, TERM="xterm-256color", NO_COLOR="1",
                PATH=str(stubs)+os.pathsep+os.environ["PATH"])
+    if case in ("non-tty", "prepare", "record", "record-flow", "screens", "record-screens"):
+        del env["NO_COLOR"]
+    if case == "dumb":
+        env["TERM"] = "dumb"
     return repo, env
 
 
@@ -226,17 +233,19 @@ class Terminal:
         self.expect(prompt)
         self.send(value)
 
-    def start(self, menu="1", approve="y"):
+    def start(self, menu="1"):
         self.answer("모드를 선택하세요:", "1")
         self.answer("번호를 선택하세요:", menu)
         self.answer("Enter로 계속하세요:")
-        self.answer("Enter로 계속하세요:")
-        self.answer("[y/N]", approve)
+        self.answer("[화면 2/10] Enter로 실행을 시작하세요:")
 
-    def after(self, approve):
-        for _ in range(3):
+    def after(self):
+        for _ in range(2):
             self.answer("Enter로 계속하세요:")
-        self.answer("[y/N]", approve)
+        self.answer("[화면 6/10] Enter로 실행을 시작하세요:")
+
+    def back(self):
+        self.answer("Enter를 누르면 메뉴로 돌아갑니다:")
 
     def close(self):
         try:
@@ -258,6 +267,37 @@ class Terminal:
             print("PTY cleanup:", repr(cleanup_error), file=sys.stderr)
 
 
+def check_screens(case, data):
+    """Split at each clear: what is left between two clears is what one screen shows."""
+    before, *screens = data.decode(errors="replace").split(CLEAR.decode())
+    assert not before.strip(), "text before the first clear"
+    screens = [re.sub(r"\x1b\[[0-9;]*m", "", screen) for screen in screens]
+    assert "시작 점검" in screens[0] and "B4-2 시스템 장애 분석" in screens[1]
+    for screen in screens:
+        # One step per screen, and a wait for the user before it disappears.
+        assert len(re.findall(r"(?m)^화면 \d+ / \d+ · ", screen)) <= 1, screen
+        assert re.search(r"(계속하세요|돌아갑니다|메뉴로|선택하세요|시작하세요)[^\n]*\s*$", screen), screen
+    if case not in ("screens", "record-screens"):
+        return
+    demo = [s for s in screens if re.search(r"(?m)^화면 \d+ / ", s)]
+    watching = "③ Agent 실행 · ④ 로그 관찰 · ⑤ Linux 관제"
+    one = lambda label: ([f"② 실행 조건 — {label}"] + [f"{watching} — {label}", f"⑥ 결과 요약 — {label}"])
+    actual = case == "screens"
+    steps = (["① 실험 목적"] + one("Before (변경 전)") + ["⑦ 조치"] + one("After (변경 후)") +
+             ["⑧ Before & After 비교", "⑨ 관련 미션 스토리"])
+    assert len(demo) == len(steps), len(demo)
+    subject, mode = ("메모리 누수", "실제 시연") if actual else ("CPU 과점유", "기록 학습")
+    for number, (screen, step) in enumerate(zip(demo, steps), 1):
+        top = screen.splitlines()
+        assert top[0].startswith(f"[{subject}] {step}"), top[:3]
+        assert top[1] == f"화면 {number} / {len(steps)} · {mode}", top[:3]
+        assert screen.count("기존 실측 기록(2026-12-04)") == (0 if actual else 1), screen
+        # The live log, the summary and the comparison never share a screen.
+        assert ("[앱 로그]" in screen) == ("[Linux 관제]" in screen) == ("④" in step), screen
+        assert ("Worker 잔류" in screen) == ("⑥" in step), screen
+        assert ("생존(초)" in screen) == ("⑧" in step), screen
+
+
 def check_case(case):
     with tempfile.TemporaryDirectory(prefix="b42-demo-test-") as directory:
         path = pathlib.Path(directory)
@@ -265,11 +305,12 @@ def check_case(case):
         initial = snapshot(repo)
         if case in ("non-tty", "prepare", "record", "record-flow"):
             inputs = {"non-tty":"1\n1\n\n\ny\n5\n", "prepare":"4\n\n\n5\n",
-                      "record":"2\n4\n\n\n5\n", "record-flow":"2\n2\n" + "\n"*8 + "5\n"}[case]
+                      "record":"2\n4\n\n\n5\n", "record-flow":"2\n2\n" + "\n"*10 + "5\n"}[case]
             result = subprocess.run(["/bin/bash", "scripts/demo.sh"], cwd=repo, env=env,
                                     input=inputs, text=True, capture_output=True, timeout=12)
             output = result.stdout
             assert result.returncode == 0, result.stderr
+            assert "\x1b" not in output + result.stderr, "control characters in piped output"
             assert "번호를 선택하세요" in output
             if case == "prepare":
                 assert "[FAIL] fixture" in output and "해결: fixture" in output
@@ -295,8 +336,7 @@ def check_case(case):
                         tty.answer("번호를 선택하세요:", "1")
                         if case == "approve-int":
                             tty.answer("Enter로 계속하세요:")
-                            tty.answer("Enter로 계속하세요:")
-                            tty.expect("[y/N]")
+                            tty.expect("Enter로 실행을 시작하세요:")
                         else:
                             tty.expect("Enter로 계속하세요:")
                     else:
@@ -312,11 +352,47 @@ def check_case(case):
                     tty.answer("모드를 선택하세요:", "1")
                     tty.answer("번호를 선택하세요:", "1")
                     tty.answer("Enter로 계속하세요:")
-                    tty.answer("Enter로 계속하세요:")
+                    tty.answer("Enter로 실행을 시작하세요:")
                     tty.expect("[FAIL] 재점검")
+                    tty.back()
+                elif case in ("record-screens", "dumb"):
+                    tty.answer("모드를 선택하세요:", "2")
+                    tty.answer("번호를 선택하세요:", "x")
+                    tty.expect("메뉴 번호를 다시 선택하세요.")
+                    tty.answer("번호를 선택하세요:", "2")
+                    for number in range(1, 10):
+                        tty.answer(f"[화면 {number}/10] Enter로 계속하세요:")
+                    tty.answer("[화면 10/10] o: 첫 화면 열기")
+                elif case == "deny":
+                    # Extra Enters before the run prompt do not start the app; Ctrl-C there declines.
+                    tty.answer("모드를 선택하세요:", "1")
+                    tty.answer("번호를 선택하세요:", "1")
+                    tty.answer("Enter로 계속하세요:", "\n\n")
+                    tty.expect("Enter로 실행을 시작하세요:")
+                    time.sleep(1)
+                    tty.drain()
+                    assert tty.output.endswith("시작하세요: ".encode()), "typeahead started the app"
+                    tty.interrupt()
+                    assert tty.wait() == 0
+                    waiting = True
+                elif case == "typeahead":
+                    tty.start()
+                    tty.expect("Scenario Selected")
+                    tty.send("\n\n\n")
+                    tty.expect("정리 확인")
+                    tty.expect("[화면 3/10] Enter로 계속하세요:")
+                    time.sleep(1)
+                    tty.drain()
+                    assert "⑥ 결과 요약" not in tty.output.decode(errors="replace"), "typeahead skipped a screen"
+                    tty.send("")
+                    tty.expect("⑥ 결과 요약")
+                    tty.expect("[화면 4/10] Enter로 계속하세요:")
+                    tty.interrupt()
+                    assert tty.wait() == 0
+                    waiting = True
                 else:
                     menu = {"cpu":"2", "lock":"3"}.get(case, "1")
-                    tty.start(menu, "n" if case == "deny" else "y")
+                    tty.start(menu)
                     if case in ("int", "hup", "int-lsof"):
                         tty.expect("④ 로그 관찰")
                         deadline = time.monotonic()+5
@@ -337,20 +413,23 @@ def check_case(case):
                         tty.expect("정리 확인")
                     elif case in ("left", "unconfirmed", "bad-path"):
                         tty.expect("다음 실제 실행 차단")
+                        tty.back()
                         tty.answer("번호를 선택하세요:", "m")
                         tty.expect("기록 학습 모드만 사용할 수 있습니다.")
-                    elif case == "deny":
-                        tty.expect("실행 거부")
                     else:
+                        tty.answer("[화면 3/10] Enter로 계속하세요:")
                         tty.expect("⑥ 결과 요약")
                         if case == "unexpected":
                             tty.expect("예상한 결과와 다릅니다")
-                        tty.after("n" if case == "fallback" else "y")
+                        tty.after()
                         if case == "fallback":
-                            tty.expect("After 승인 거부")
+                            tty.expect("[FAIL] 재점검")
+                            tty.back()
+                            tty.answer("번호를 선택하세요:", "4")
                         else:
+                            tty.answer("[화면 7/10] Enter로 계속하세요:")
                             tty.expect("⑥ 결과 요약")
-                        tty.answer("Enter로 계속하세요:")
+                            tty.answer("Enter로 계속하세요:")
                         tty.expect("⑧ Before & After")
                         tty.expect("이번 실측")
                         if case == "fallback":
@@ -359,6 +438,8 @@ def check_case(case):
                         tty.answer("o: 첫 화면 열기", "o")
                 if case in ("lan","error","viewer","offset","int","hup","int-lsof"):
                     tty.expect("정리 확인")
+                if case in ("lan","error","viewer","offset","int","int-lsof") or case.startswith("refuse"):
+                    tty.back()
                 if case != "hup" and not waiting:
                     tty.expect("번호를 선택하세요:")
                     tty.check_modes()
@@ -370,14 +451,19 @@ def check_case(case):
                     assert (path/"damaged").exists()
                     text = re.sub("④.*?정리 확인".encode(), b"", text, flags=re.S)
                 assert not re.search(rb"(?<!\r)\n", text), "bare LF on the terminal"
-                assert b"\x1b" not in tty.output, "NO_COLOR is set"
+                if case == "dumb":
+                    assert CLEAR not in tty.output
+                elif not waiting and case != "hup":
+                    check_screens(case, tty.output)
+                if "NO_COLOR" in env:
+                    assert b"\x1b" not in tty.output.replace(CLEAR, b""), "NO_COLOR is set"
                 output = tty.output.decode(errors="replace")
         assert not (path/"tty-raw").exists(), "orbctl was given a terminal"
         if case == "viewer":
             assert "fixture viewer error" in output, output
         calls = (path/"calls").read_text()
         runs = [line for line in calls.splitlines() if "/opt/agent-app/bin/run-agent.sh" in line]
-        if case in ("non-tty","prepare","record","record-flow","deny","preflight","menu-term","menu-hup","menu-int","pause-int","approve-int"):
+        if case in ("non-tty","prepare","record","record-flow","deny","preflight","menu-term","menu-hup","menu-int","pause-int","approve-int","record-screens","dumb"):
             assert not runs, runs
         if case in ("lan","error","viewer","offset","int","hup","int-lsof"):
             assert (path/"term").read_text() == str(int(signal.SIGTERM))
@@ -491,7 +577,8 @@ def evidence():
 
 cases = ["raw","mem","cpu","lock","deny","non-tty","prepare","preflight","record","record-flow","lan","error",
          "int","hup","int-lsof","viewer","offset","left","unconfirmed","gone","fallback","unexpected",
-         "menu-term","menu-hup","menu-int","pause-int","approve-int","refuse65","refuse66","refuse70","bad-path"]
+         "menu-term","menu-hup","menu-int","pause-int","approve-int","refuse65","refuse66","refuse70","bad-path",
+         "screens","record-screens","dumb","typeahead"]
 passed=0
 with concurrent.futures.ThreadPoolExecutor(max_workers=8) as pool:
     futures={pool.submit(check_case,case):case for case in cases}
