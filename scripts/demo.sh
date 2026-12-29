@@ -112,7 +112,7 @@ screen() {
 }
 pause() {
   [ -z "$interrupted" ] || return 1
-  read_input ignored $'\n'"[화면 $page/$pages] Enter로 계속하세요: "
+  read_input ignored $'\n'"[화면 $page/$pages] ${1:-Enter로 계속하세요: }"
 }
 # The menu clears the screen, so a failure or refusal message must be acknowledged first.
 hold() {
@@ -121,7 +121,7 @@ hold() {
   interrupted=
   read_input ignored $'\nEnter를 누르면 메뉴로 돌아갑니다: ' || :
 }
-# Enter pressed while watching the live log must not skip the screens that follow it.
+# Enter pressed too early must not start the app or skip the screens after the live log.
 discard_typeahead() {
   [ ! -t 0 ] || "$PY" -c 'import termios; termios.tcflush(0, termios.TCIFLUSH)' 2>/dev/null || :
 }
@@ -227,31 +227,21 @@ conditions() {
     esac
   done
   echo "Wrapper 최대 ${limit}초"
+  printf '\nEnter를 누르면 제공 Agent를 b4-2-lab에서 실제로 실행합니다. 취소: Ctrl-C\n'
+  echo 'prepare-demo.sh --bootstrap의 포트 전달 확인을 마친 환경이어야 합니다.'
 }
 
 run_actual() {
-  local phase=$1 approve before after start rc bad=0 view_done=0 until
-  screen "실행 승인 — $label"
+  local phase=$1 before after start rc bad=0 view_done=0 until
   [ "$blocked" = 0 ] || return 1
+  # Only a person at the terminal can start the app.
+  if [ ! -t 0 ]; then echo '터미널 입력이 아니므로 앱을 실행하지 않습니다.'; return 1; fi
+  screen "$WATCHING — $label"
   echo '실습 환경을 다시 점검합니다.'
   preflight || return 1
   [ -z "$interrupted" ] || return 1
-  echo "실제 제공 Agent를 b4-2-lab에서 최대 ${limit}초 실행합니다."
-  echo "MEMORY_LIMIT=$mem CPU_MAX_OCCUPY=$cpu MULTI_THREAD_ENABLE=$multi"
-  echo 'prepare-demo.sh --bootstrap의 포트 전달 확인을 마친 환경이어야 합니다.'
-  approve=
-  rc=1
-  if [ -t 0 ]; then
-    read_input approve '실행을 승인하시겠습니까? [y/N] '
-    rc=$?
-  fi
-  if [ "$rc" != 0 ] || [[ "$approve" != y && "$approve" != Y ]]; then
-    echo '실행 거부. 앱을 실행하지 않습니다.'
-    return 2
-  fi
   before=$(oom_count) || { echo 'oom_kill 확인 실패'; return 1; }
   [ -z "$interrupted" ] || return 1
-  screen "$WATCHING — $label"
   echo "MEMORY_LIMIT=$mem CPU_MAX_OCCUPY=$cpu MULTI_THREAD_ENABLE=$multi · 최대 ${limit}초 · 중단: Ctrl-C"
   exp=; sent=0; wait_exhausted=0; viewer_pid=
   : >"$TMP/run.out"
@@ -331,7 +321,10 @@ run_phase() {
   local phase=$1 label='Before (변경 전)'
   [ "$phase" = before ] || label='After (변경 후)'
   conditions "$phase" || return 1
-  pause || return 1
+  if [ "$mode" = actual ]; then
+    discard_typeahead
+    pause 'Enter로 실행을 시작하세요: ' || return 1
+  else pause || return 1; fi
   if [ "$mode" = actual ]; then run_actual "$phase"; else
     screen "$WATCHING — $label"
     view record "$kind" "$phase" "$EVIDENCE" "$color" || return 1
@@ -364,9 +357,8 @@ story() {
 }
 
 experiment() {
-  local kind=$1 rc fallback=0 cache=$TMP
+  local kind=$1 cache=$TMP
   page=0; pages=10
-  [ "$mode" != actual ] || pages=12  # Each actual run also has an approval screen.
   case "$kind" in mem) subject='메모리 누수';; cpu) subject='CPU 과점유';; lock) subject='교착상태(데드락)';; esac
   screen '① 실험 목적'
   case "$kind" in
@@ -385,12 +377,10 @@ experiment() {
     lock) echo 'MULTI_THREAD_ENABLE을 true에서 false로 바꿔 순환 대기를 회피하는지 확인합니다.';;
   esac
   pause || return
-  run_phase after; rc=$?
-  if [ "$rc" = 2 ]; then fallback=1; page=$((pages-2)); echo "$RECORD · After 승인 거부로 기존 기록을 사용합니다."
-  elif [ "$rc" != 0 ]; then return; fi
+  run_phase after || return
   pause || return
   screen '⑧ Before & After 비교'
-  view compare "$kind" "$cache" "$EVIDENCE" "$fallback" "$mode" || return
+  view compare "$kind" "$cache" "$EVIDENCE" "$mode" || return
   pause || return
   story "$kind"
 }
@@ -414,7 +404,7 @@ while :; do
     1) experiment mem || hold;; 2) experiment cpu || hold;; 3) experiment lock || hold;;
     4) subject='세 장애 종합'; page=0; pages=2
        screen '⑧ Before & After 비교'
-       { view compare all "$TMP" "$EVIDENCE" 0 "$mode" && pause && story all; } || hold;;
+       { view compare all "$TMP" "$EVIDENCE" "$mode" && pause && story all; } || hold;;
     5) break;;
     m) if [ "$ready" = 1 ] && [ "$blocked" = 0 ]; then
          clear_screen; paint 1 'B4-2 시스템 장애 분석 · 모드 선택'

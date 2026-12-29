@@ -402,13 +402,13 @@ def show(s):
     print("상세 기록: " + s["source"])
 
 
-def compare(kind, cache, root, fallback=False, mode="actual"):
+def compare(kind, cache, root, mode="actual"):
     values = []
     results = []
     for key in SOURCES if kind == "all" else [kind]:
         for phase in ("before", "after"):
             path = cache / f"{key}-{phase}.json"
-            if path.exists() and not (fallback and phase == "after"):
+            if path.exists():
                 s = json.loads(read(path))
             else:
                 s = summary(*recorded(root, key, phase), key, phase)
@@ -481,8 +481,8 @@ def main(args):
     elif command == "show":
         show(json.loads(read(Path(args[1]))))
     elif command == "compare":
-        kind, cache, root, fallback, mode = args[1:]
-        compare(kind, Path(cache), Path(root), fallback == "1", mode)
+        kind, cache, root, mode = args[1:]
+        compare(kind, Path(cache), Path(root), mode)
     else:
         raise ValueError("알 수 없는 명령")
 

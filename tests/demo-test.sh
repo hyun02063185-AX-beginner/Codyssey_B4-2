@@ -144,7 +144,7 @@ def fixture(path, case):
     prep = repo/"scripts/prepare-demo.sh"
     prep.write_text('#!/bin/bash\necho prepare >> "$FIXTURE/calls"\n' +
                     ('echo "[FAIL] fixture"; echo "       해결: fixture"; exit 1\n' if case == "prepare" else
-                     'if [ "$CASE" = preflight ] && [ "$(grep -c "^prepare$" "$FIXTURE/calls")" -gt 1 ]; then echo "[FAIL] 재점검"; echo "       해결: fixture"; exit 1; fi\nexit 0\n'))
+                     'n=$(grep -c "^prepare$" "$FIXTURE/calls"); if { [ "$CASE" = preflight ] && [ "$n" -gt 1 ]; } || { [ "$CASE" = fallback ] && [ "$n" -gt 2 ]; }; then echo "[FAIL] 재점검"; echo "       해결: fixture"; exit 1; fi\nexit 0\n'))
     stubs = path / "stubs"
     stubs.mkdir()
     for tool in ("orbctl", "lsof", "open"):
@@ -233,17 +233,16 @@ class Terminal:
         self.expect(prompt)
         self.send(value)
 
-    def start(self, menu="1", approve="y"):
+    def start(self, menu="1"):
         self.answer("모드를 선택하세요:", "1")
         self.answer("번호를 선택하세요:", menu)
         self.answer("Enter로 계속하세요:")
-        self.answer("Enter로 계속하세요:")
-        self.answer("[y/N]", approve)
+        self.answer("[화면 2/10] Enter로 실행을 시작하세요:")
 
-    def after(self, approve):
-        for _ in range(3):
+    def after(self):
+        for _ in range(2):
             self.answer("Enter로 계속하세요:")
-        self.answer("[y/N]", approve)
+        self.answer("[화면 6/10] Enter로 실행을 시작하세요:")
 
     def back(self):
         self.answer("Enter를 누르면 메뉴로 돌아갑니다:")
@@ -277,15 +276,14 @@ def check_screens(case, data):
     for screen in screens:
         # One step per screen, and a wait for the user before it disappears.
         assert len(re.findall(r"(?m)^화면 \d+ / \d+ · ", screen)) <= 1, screen
-        assert re.search(r"(계속하세요|돌아갑니다|메뉴로|선택하세요|\[y/N\])[^\n]*\s*$", screen), screen
+        assert re.search(r"(계속하세요|돌아갑니다|메뉴로|선택하세요|시작하세요)[^\n]*\s*$", screen), screen
     if case not in ("screens", "record-screens"):
         return
     demo = [s for s in screens if re.search(r"(?m)^화면 \d+ / ", s)]
     watching = "③ Agent 실행 · ④ 로그 관찰 · ⑤ Linux 관제"
-    one = lambda label, actual: ([f"② 실행 조건 — {label}"] + ([f"실행 승인 — {label}"] if actual else []) +
-                                 [f"{watching} — {label}", f"⑥ 결과 요약 — {label}"])
+    one = lambda label: ([f"② 실행 조건 — {label}"] + [f"{watching} — {label}", f"⑥ 결과 요약 — {label}"])
     actual = case == "screens"
-    steps = (["① 실험 목적"] + one("Before (변경 전)", actual) + ["⑦ 조치"] + one("After (변경 후)", actual) +
+    steps = (["① 실험 목적"] + one("Before (변경 전)") + ["⑦ 조치"] + one("After (변경 후)") +
              ["⑧ Before & After 비교", "⑨ 관련 미션 스토리"])
     assert len(demo) == len(steps), len(demo)
     subject, mode = ("메모리 누수", "실제 시연") if actual else ("CPU 과점유", "기록 학습")
@@ -338,8 +336,7 @@ def check_case(case):
                         tty.answer("번호를 선택하세요:", "1")
                         if case == "approve-int":
                             tty.answer("Enter로 계속하세요:")
-                            tty.answer("Enter로 계속하세요:")
-                            tty.expect("[y/N]")
+                            tty.expect("Enter로 실행을 시작하세요:")
                         else:
                             tty.expect("Enter로 계속하세요:")
                     else:
@@ -355,7 +352,7 @@ def check_case(case):
                     tty.answer("모드를 선택하세요:", "1")
                     tty.answer("번호를 선택하세요:", "1")
                     tty.answer("Enter로 계속하세요:")
-                    tty.answer("Enter로 계속하세요:")
+                    tty.answer("Enter로 실행을 시작하세요:")
                     tty.expect("[FAIL] 재점검")
                     tty.back()
                 elif case in ("record-screens", "dumb"):
@@ -366,24 +363,36 @@ def check_case(case):
                     for number in range(1, 10):
                         tty.answer(f"[화면 {number}/10] Enter로 계속하세요:")
                     tty.answer("[화면 10/10] o: 첫 화면 열기")
+                elif case == "deny":
+                    # Extra Enters before the run prompt do not start the app; Ctrl-C there declines.
+                    tty.answer("모드를 선택하세요:", "1")
+                    tty.answer("번호를 선택하세요:", "1")
+                    tty.answer("Enter로 계속하세요:", "\n\n")
+                    tty.expect("Enter로 실행을 시작하세요:")
+                    time.sleep(1)
+                    tty.drain()
+                    assert tty.output.endswith("시작하세요: ".encode()), "typeahead started the app"
+                    tty.interrupt()
+                    assert tty.wait() == 0
+                    waiting = True
                 elif case == "typeahead":
                     tty.start()
                     tty.expect("Scenario Selected")
                     tty.send("\n\n\n")
                     tty.expect("정리 확인")
-                    tty.expect("[화면 4/12] Enter로 계속하세요:")
+                    tty.expect("[화면 3/10] Enter로 계속하세요:")
                     time.sleep(1)
                     tty.drain()
                     assert "⑥ 결과 요약" not in tty.output.decode(errors="replace"), "typeahead skipped a screen"
                     tty.send("")
                     tty.expect("⑥ 결과 요약")
-                    tty.expect("[화면 5/12] Enter로 계속하세요:")
+                    tty.expect("[화면 4/10] Enter로 계속하세요:")
                     tty.interrupt()
                     assert tty.wait() == 0
                     waiting = True
                 else:
                     menu = {"cpu":"2", "lock":"3"}.get(case, "1")
-                    tty.start(menu, "n" if case == "deny" else "y")
+                    tty.start(menu)
                     if case in ("int", "hup", "int-lsof"):
                         tty.expect("④ 로그 관찰")
                         deadline = time.monotonic()+5
@@ -407,21 +416,20 @@ def check_case(case):
                         tty.back()
                         tty.answer("번호를 선택하세요:", "m")
                         tty.expect("기록 학습 모드만 사용할 수 있습니다.")
-                    elif case == "deny":
-                        tty.expect("실행 거부")
-                        tty.back()
                     else:
-                        tty.answer("[화면 4/12] Enter로 계속하세요:")
+                        tty.answer("[화면 3/10] Enter로 계속하세요:")
                         tty.expect("⑥ 결과 요약")
                         if case == "unexpected":
                             tty.expect("예상한 결과와 다릅니다")
-                        tty.after("n" if case == "fallback" else "y")
+                        tty.after()
                         if case == "fallback":
-                            tty.expect("After 승인 거부")
+                            tty.expect("[FAIL] 재점검")
+                            tty.back()
+                            tty.answer("번호를 선택하세요:", "4")
                         else:
-                            tty.answer("[화면 9/12] Enter로 계속하세요:")
+                            tty.answer("[화면 7/10] Enter로 계속하세요:")
                             tty.expect("⑥ 결과 요약")
-                        tty.answer("Enter로 계속하세요:")
+                            tty.answer("Enter로 계속하세요:")
                         tty.expect("⑧ Before & After")
                         tty.expect("이번 실측")
                         if case == "fallback":
