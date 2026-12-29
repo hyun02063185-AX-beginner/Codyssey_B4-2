@@ -384,7 +384,6 @@ def notes(s):
 
 
 def show(s):
-    print("⑥ 결과 요약" + ("" if s["record"] else " · 이번 실측"))
     cpu_rows = [["최대 CPU 표본", cpu_text(s["cpu"])]]
     if s["kind"] == "cpu":
         cpu_rows = [["앱 Current Load 최대", cpu_text(s["app_load"])],
@@ -420,9 +419,9 @@ def compare(kind, cache, root, fallback=False, mode="actual"):
             values.append([NAMES[key], phase.capitalize(), "/".join(map(norm, s["conditions"])),
                            duration, num(s["rss"], 1), num(s["cpu"]),
                            "기존 기록" if s["record"] else "이번 실측", norm(s["limit"])])
-    if mode == "record" or any(s["record"] for s in results):
-        print(RECORD)
-    print("⑧ Before & After · 출처별 관측")
+    # demo.sh already shows this line at the top of every record-mode screen.
+    if mode != "record" and any(s["record"] for s in results):
+        print("출처가 '기존 기록'인 행: " + RECORD)
     table(["장애", "단계", "조건", "생존(초)", "RSS MiB", "CPU%", "출처", "제한(초)"], values)
     if any(s["stop"] == "max_runtime" for s in results):
         print("제한까지 생존한 실행은 이후 동작 미확인.")
@@ -465,7 +464,9 @@ def main(args):
         data = recorded(Path(root), kind, phase)
         print("원본 기록: " + data[5])
         display(*data[:4], kind, phase, color == "1")
-        show(summary(*data, kind, phase))
+    elif command == "record-summary":
+        kind, phase, root = args[1:]
+        show(summary(*recorded(Path(root), kind, phase), kind, phase))
     elif command == "live":
         kind, phase, exp, color, limit = args[1:]
         live(Path(exp), kind, phase, color == "1", int(limit))
