@@ -458,6 +458,22 @@ def check_case(case):
                 if "NO_COLOR" in env:
                     assert b"\x1b" not in tty.output.replace(CLEAR, b""), "NO_COLOR is set"
                 output = tty.output.decode(errors="replace")
+        if case in ("lock", "record"):
+            base = "https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen="
+            expected = (
+                [(9, "스레드와 공유 자원", "9"),
+                 (10, "교착상태의 발생 원리", "10"),
+                 (11, "교착상태의 관찰과 진단", "11"),
+                 (12, "교착상태의 조치와 예방", "12&v=2")]
+                if case == "lock" else [(13, "세 가지 장애 종합 정리", "13")]
+            )
+            story = output.split("⑨ 관련 미션 스토리", 1)[1]
+            story = story.split("o: 첫 화면 열기" if case == "lock" else "Enter로 계속하세요:", 1)[0]
+            actual = [line for line in story.splitlines()
+                      if re.match(r"^\d+\. |^https://", line)]
+            expected_lines = [line for number, title, address in expected
+                              for line in (f"{number}. {title}", base + address)]
+            assert actual == expected_lines, (actual, expected_lines)
         assert not (path/"tty-raw").exists(), "orbctl was given a terminal"
         if case == "viewer":
             assert "fixture viewer error" in output, output

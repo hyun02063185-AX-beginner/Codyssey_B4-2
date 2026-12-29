@@ -781,7 +781,7 @@ grep -E 'futex_wait|do_select|^(duration_ms|stop_reason|wrapper_sent)=' docs/evi
 sed -n '/run 20261204T121118-m13-cpu-occ30/,/run 20261204T121350/p' docs/evidence/m1.2-m1.4/cpu-threshold.txt | grep -E 'All tasks completed|,S,do_select|,S,futex_wait'
 ```
 
-관련 스토리: [9 스레드와 공유 자원](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=9) · [10 교착상태의 발생](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=10) · [11 교착상태 진단과 회피](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=11)
+관련 스토리: [9 스레드와 공유 자원](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=9) · [10 교착상태의 발생 원리](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=10) · [11 교착상태의 관찰과 진단](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=11) · [12 교착상태의 조치와 예방](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=12&v=2)
 
 [상세 명령](peer-review-command-guide.md#step-5) · 선택한 실시간 경로와 나머지 두 장애의 기록 설명을 마치면 [STEP 6 종합 분석](#step-6)으로 갑니다. 세 경로를 모두 시연했다면 바로 STEP 6으로 갑니다.
 
@@ -808,7 +808,7 @@ grep -n '^## ' docs/reports/issue-*.md
 
 각 리포트에서 현상·증거·원인·조치와 검증을 확인합니다. [OOM](reports/issue-1-oom-memoryguard.md) · [CPU](reports/issue-2-cpu-threshold.md) · [Deadlock](reports/issue-3-deadlock.md) · [통합 보고서](../MISSION_REPORT.md).
 
-관련 스토리: [12 세 가지 장애 종합 정리](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=12)
+관련 스토리: [13 세 가지 장애 종합 정리](https://hyun02063185-ax-beginner.github.io/codyssey-mission-tech-glossary/#/missions/main-M08/story?screen=13)
 
 <a id="qna"></a>
 ## 질의응답
