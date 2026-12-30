@@ -1,4 +1,46 @@
-# RESUME — B4-2 / 최종 정비: 미션 스토리 연결 (2026-12-29)
+# RESUME — B4-2 / 추가 실험: CPU·메모리 보호 동작의 경계 (2026-12-30)
+
+> **2026-12-30 · 실험과 보고서 작성 완료. GPT 검수 대기, `main` 미병합.** 작업 지시 "B4-2 추가 실험"에 따라 `main` `999991b`(PR #10 병합)에서 `experiment/b42-resource-thresholds`를 만들었다. 제공 앱을 `b4-2-lab`에서 **38회 순차 실행**했다(지시서가 실행 승인). **기존 증적 · 리포트 · Wrapper · Watch · 시연 프로그램 · 요구사항 판정 · 미션 스토리 변경 없음**(6/9 PASS, 1 PARTIAL, 2 작성·검토 대기. AI 사전평가 18/20 유지).
+
+- 작업 커밋 `53993ec`(이 기록은 바로 뒤 커밋)
+- 보고서: [resource-thresholds.md](../experiments/resource-thresholds.md) · 증거: [evidence/resource-thresholds/](../evidence/resource-thresholds/)
+- 실험 · 분석 · 문서 **Claude Code Opus 5.6 Medium**. Codex 미사용 · REVIEW_AGENT: GPT — 대기
+
+| 설정 | 계속 동작 | 앱 자체 종료 | 경계 반복 |
+| --- | --- | --- | --- |
+| `CPU_MAX_OCCUPY`(메모리 512) | 10~50: cooldown 반복 | 51~100: 위반 로그 뒤 SIGTERM | 49 2회, 50 3회, 51 3회 — 결과 일치 |
+| `MEMORY_LIMIT`(CPU 30) | 257~512: 정리 후 반복 | 50~256: MemoryGuard, SIGKILL | 256 3회, 257 3회 — 결과 일치 |
+
+- worker CPU는 1초 표본 최대 4~17%로 앱의 Current Load(최대 58.30%)와 다르다. **CPU 급상승은 이번에도 관측하지 못했다.**
+- Heap과 RSS는 약 18MiB 차이로 함께 움직인다. Heap이 25MB씩 늘어 실제 반응 지점은 설정값 이상의 첫 25MB 배수이다.
+
+| 파일 | 변경 |
+| --- | --- |
+| `docs/experiments/` | 보고서와 그래프 4개(신규) |
+| `docs/evidence/resource-thresholds/` | 실행별 증거 38개, 집계 3개, 사전 점검 기록(신규) |
+| `scripts/experiments/` | 순차 실행 `run-thresholds.sh`(기존 Wrapper 호출), 증거 추출 · 집계 `thresholds.py`, 그래프 `threshold_charts.py`(신규) |
+| `.gitignore` | `experiments/` 규칙이 새 문서 폴더까지 무시해 예외 2줄 추가. 원본 기록 파일 이름의 차단은 그대로 |
+
+| 검증 | 결과 |
+| --- | --- |
+| 실험 전 `prepare-demo.sh --bootstrap` | PASS 27 / FAIL 0. 루프백 전달 5회 확인 |
+| 매 실행 전후 점검 | 38회 모두 프로세스 · 포트 정리, `oom_kill` 0 → 0, 관측 `complete` |
+| 실행 중 Mac 포트 표본 3,259개 | 루프백 3,190, 리스너 없음 69, LAN 노출 0 |
+| 집계값 독립 재계산(`awk`) | RSS · CPU 최대값 38회 모두 일치. 나머지 열은 도구 집계만 |
+| 실험 후 `prepare-demo.sh` | PASS 26 / FAIL 0 / SKIP 1(전달 경로 실측) |
+| `demo-test.sh` / `prepare-demo-test.sh` | 36/36 · 113/113 (시연 파일은 변경 없음) |
+| 문서 상대 링크 77개 | 깨진 것 0 |
+
+**남은 사항**
+- 50.00%와 51.00% 사이의 정확한 종료 기준, 고정 조건 밖의 조합, 150초 이후 동작은 미확인이다. 경계 밖 조건은 대부분 1회 실행이다.
+- 기존 CPU 리포트의 "40·50·60 경계 미시험", OOM 리포트의 "256과 300 사이 미시험" 문장은 당시 기록으로 두었다. 이번 결과를 연결할지는 검수에서 정한다.
+- 아래 이전 기록의 "`main` 미병합"은 당시 상태이며 PR #10으로 병합됐다.
+
+**다음:** GPT 검수(경계 해석, 사실과 추론 구분, 판정 불변 확인) → Owner 승인 → 병합과 미션 스토리 반영 여부 결정.
+
+---
+
+# 이전 기록 — B4-2 / 최종 정비: 미션 스토리 연결 (2026-12-29)
 
 > **2026-12-29 · 구현과 Claude 검수 완료. GPT 최종 검수와 Owner 승인 대기, `main` 미병합.** 작업 지시 "B4-2 미션 최종 정비 및 마무리"에 따라 `main` `76f5521`(PR #9 병합)에서 `docs/b42-final-alignment`를 만들었다. **제공 앱 실행 없음. 시연 명령 · 실행 조건 · 관제 · 실측 데이터 · 요구사항 판정 변경 없음**(6/9 PASS, 1 PARTIAL(CPU 관측), 2 작성·검토 대기. 스택 추적 미확보, AI 사전평가 18/20 유지).
 
