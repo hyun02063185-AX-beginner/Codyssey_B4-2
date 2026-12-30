@@ -1,0 +1,132 @@
+=== driver
+oom_kill_before=0
+oom_kill_after=0
+mac_port_loopback_samples=10
+mac_port_none_samples=1
+=== run.txt
+name=th-mem-100-r1
+experiment_dir=/var/lib/agent-lab/experiments/20261230T123214-th-mem-100-r1
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=100
+env_CPU_MAX_OCCUPY=30
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+tools_sha256=monitor.sh:0954a8d6b36f,run-agent.sh:bb13e0afae48,check-env.sh:fba6feafbd5d,supervise.py:7ae26cafeccb
+start_ts=2026-12-30T12:32:14.151+0900
+start_epoch_ms=1798601534151
+started=yes
+pid=18744
+start_ticks=7882825
+pgid=18744
+watch_pid=18745
+worker_pid=18757
+worker_start_ticks=7882832
+worker_found_ts=2026-12-30T12:32:14.357+0900
+worker_watch_pid=18758
+stop_reason=none
+end_ts=2026-12-30T12:32:25.484+0900
+end_epoch_ms=1798601545484
+duration_ms=11333
+wrapper_sent=none
+exit_kind=signal
+signal=KILL
+signal_num=9
+core_dumped=no
+exit_status=137
+ru_maxrss_kib=120732
+ru_utime_s=0.10
+ru_stime_s=0.17
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=12
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=12
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+=== agent_app.log (offset 73539, this run only)
+2026-12-30 12:32:14,275 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:32:14,275 [INFO] Agent listening at port 15034
+2026-12-30 12:32:16,318 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:32:19,374 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:32:22,428 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:32:25,481 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:32:25,481 [CRITICAL] [MemoryGuard] Memory limit exceeded (100MB >= 100MB) / (Recommend Over 256MB)
+2026-12-30 12:32:25,481 [CRITICAL] [MemoryGuard] Self-terminating process 18757 to prevent system instability.
+=== app.stdout.log
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-runner' (uid=999)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=100MB, CPU_MAX_OCCUPY=30%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-30 12:32:14,275 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:32:14,275 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 100MB 		[ WARNING: Recommend Over 256MB ]
+ [ CPU    ] Limit: 30%  		[ OK ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-30 12:32:16,318 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:32:19,374 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:32:22,428 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:32:25,481 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:32:25,481 [CRITICAL] [MemoryGuard] Memory limit exceeded (100MB >= 100MB) / (Recommend Over 256MB)
+2026-12-30 12:32:25,481 [CRITICAL] [MemoryGuard] Self-terminating process 18757 to prevent system instability.
+=== app.stderr.log
+
+=== worker/proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:32:14.368+0900,0.00,S,,,18512,28672,1,15831492,yes
+2026-12-30T12:32:15.366+0900,1.00,S,0.00,0.33,18512,28672,1,15830752,yes
+2026-12-30T12:32:16.374+0900,2.01,S,3.97,0.83,44116,54276,1,15804316,yes
+2026-12-30T12:32:17.371+0900,3.00,S,0.00,0.17,44116,54276,1,15803836,yes
+2026-12-30T12:32:18.369+0900,4.00,S,0.00,0.17,44116,54276,1,15803108,yes
+2026-12-30T12:32:19.368+0900,5.00,R,3.00,0.83,65968,79880,1,15781060,yes
+2026-12-30T12:32:20.366+0900,6.00,S,0.00,0.50,69720,79880,1,15776944,yes
+2026-12-30T12:32:21.366+0900,7.00,S,0.00,0.33,69720,79880,1,15776704,yes
+2026-12-30T12:32:22.366+0900,8.00,S,0.00,0.17,69720,79880,1,15775948,yes
+2026-12-30T12:32:23.373+0900,9.01,S,3.97,0.99,95324,105484,1,15750140,yes
+2026-12-30T12:32:24.383+0900,10.02,S,0.00,0.33,95324,105484,1,15749396,yes
+2026-12-30T12:32:25.372+0900,11.01,S,0.00,0.34,95324,105484,1,15748652,yes
+=== parent proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:32:14.163+0900,0.00,R,,,2240,2900,1,15855820,no
+2026-12-30T12:32:15.175+0900,1.01,S,5.93,2.30,2244,2904,1,15830752,yes
+2026-12-30T12:32:16.175+0900,2.01,S,0.00,0.17,2244,2904,1,15830752,yes
+2026-12-30T12:32:17.166+0900,3.00,S,0.00,0.84,2244,2904,1,15803836,yes
+2026-12-30T12:32:18.174+0900,4.01,S,0.00,0.17,2244,2904,1,15803584,yes
+2026-12-30T12:32:19.172+0900,5.01,S,0.00,0.33,2244,2904,1,15803108,yes
+2026-12-30T12:32:20.172+0900,6.01,S,0.00,1.00,2244,2904,1,15777164,yes
+2026-12-30T12:32:21.172+0900,7.01,S,0.00,0.33,2244,2904,1,15776704,yes
+2026-12-30T12:32:22.171+0900,8.00,S,0.00,0.17,2244,2904,1,15776200,yes
+2026-12-30T12:32:23.169+0900,9.00,S,0.00,1.00,2244,2904,1,15750124,yes
+2026-12-30T12:32:24.167+0900,10.00,S,0.00,0.50,2244,2904,1,15749636,yes
+2026-12-30T12:32:25.166+0900,11.00,S,0.00,0.17,2244,2904,1,15748904,yes

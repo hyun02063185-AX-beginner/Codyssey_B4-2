@@ -1,0 +1,182 @@
+=== driver
+oom_kill_before=0
+oom_kill_after=0
+mac_port_loopback_samples=26
+mac_port_none_samples=2
+=== run.txt
+name=th-cpu-100-r1
+experiment_dir=/var/lib/agent-lab/experiments/20261230T123140-th-cpu-100-r1
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=100
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+tools_sha256=monitor.sh:0954a8d6b36f,run-agent.sh:bb13e0afae48,check-env.sh:fba6feafbd5d,supervise.py:7ae26cafeccb
+start_ts=2026-12-30T12:31:40.321+0900
+start_epoch_ms=1798601500321
+started=yes
+pid=18359
+start_ticks=7879442
+pgid=18359
+watch_pid=18360
+worker_pid=18372
+worker_start_ticks=7879449
+worker_found_ts=2026-12-30T12:31:40.525+0900
+worker_watch_pid=18373
+stop_reason=none
+end_ts=2026-12-30T12:32:10.640+0900
+end_epoch_ms=1798601530640
+duration_ms=30319
+wrapper_sent=none
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=18468
+ru_utime_s=0.42
+ru_stime_s=0.03
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=31
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=31
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+=== agent_app.log (offset 72589, this run only)
+2026-12-30 12:31:40,457 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:31:40,457 [INFO] Agent listening at port 15034
+2026-12-30 12:31:42,468 [INFO] [CpuWorker] Started. Maximum CPU Limit: 100%
+2026-12-30 12:31:42,468 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:31:45,586 [INFO] [CpuWorker] Current Load: 13.83%
+2026-12-30 12:31:48,706 [INFO] [CpuWorker] Current Load: 18.24%
+2026-12-30 12:31:51,825 [INFO] [CpuWorker] Current Load: 26.54%
+2026-12-30 12:31:54,944 [INFO] [CpuWorker] Current Load: 31.97%
+2026-12-30 12:31:58,063 [INFO] [CpuWorker] Current Load: 32.52%
+2026-12-30 12:32:01,182 [INFO] [CpuWorker] Current Load: 38.27%
+2026-12-30 12:32:04,301 [INFO] [CpuWorker] Current Load: 40.79%
+2026-12-30 12:32:07,419 [INFO] [CpuWorker] Current Load: 49.28%
+2026-12-30 12:32:10,537 [INFO] [CpuWorker] Current Load: 55.92%
+2026-12-30 12:32:10,638 [CRITICAL] [CpuWorker] CPU Threshold Violated! (55.92000000000001%).
+=== app.stdout.log
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-runner' (uid=999)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=100%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-30 12:31:40,457 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:31:40,457 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 512MB 		[ OK ]
+ [ CPU    ] Limit: 100%  		[ WARNING: Recommend Under 50% ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-30 12:31:42,468 [INFO] [CpuWorker] Started. Maximum CPU Limit: 100%
+2026-12-30 12:31:42,468 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:31:45,586 [INFO] [CpuWorker] Current Load: 13.83%
+2026-12-30 12:31:48,706 [INFO] [CpuWorker] Current Load: 18.24%
+2026-12-30 12:31:51,825 [INFO] [CpuWorker] Current Load: 26.54%
+2026-12-30 12:31:54,944 [INFO] [CpuWorker] Current Load: 31.97%
+2026-12-30 12:31:58,063 [INFO] [CpuWorker] Current Load: 32.52%
+2026-12-30 12:32:01,182 [INFO] [CpuWorker] Current Load: 38.27%
+2026-12-30 12:32:04,301 [INFO] [CpuWorker] Current Load: 40.79%
+2026-12-30 12:32:07,419 [INFO] [CpuWorker] Current Load: 49.28%
+2026-12-30 12:32:10,537 [INFO] [CpuWorker] Current Load: 55.92%
+2026-12-30 12:32:10,638 [CRITICAL] [CpuWorker] CPU Threshold Violated! (55.92000000000001%).
+=== app.stderr.log
+
+=== worker/proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:31:40.538+0900,0.00,S,,,18616,28672,1,15815780,yes
+2026-12-30T12:31:41.537+0900,1.00,S,0.00,0.33,18616,28672,1,15815060,yes
+2026-12-30T12:31:42.537+0900,2.00,S,1.00,0.50,18680,28672,1,15814568,yes
+2026-12-30T12:31:43.536+0900,3.00,S,0.00,0.50,18680,28672,1,15814672,yes
+2026-12-30T12:31:44.544+0900,4.01,S,0.00,0.17,18680,28672,1,15814420,yes
+2026-12-30T12:31:45.543+0900,5.01,S,0.00,0.17,18680,28672,1,15814168,yes
+2026-12-30T12:31:46.543+0900,6.01,S,1.00,0.50,18680,28672,1,15814168,yes
+2026-12-30T12:31:47.542+0900,7.01,S,0.00,0.17,18680,28672,1,15813944,yes
+2026-12-30T12:31:48.542+0900,8.01,S,0.00,0.33,18680,28672,1,15813692,yes
+2026-12-30T12:31:49.542+0900,9.01,S,2.00,0.83,18680,28672,1,15841296,yes
+2026-12-30T12:31:50.542+0900,10.01,S,0.00,0.00,18680,28672,1,15841296,yes
+2026-12-30T12:31:51.540+0900,11.00,S,0.00,0.33,18680,28672,1,15841044,yes
+2026-12-30T12:31:52.537+0900,12.00,S,3.01,0.83,18680,28672,1,15841044,yes
+2026-12-30T12:31:53.537+0900,13.00,S,0.00,0.33,18680,28672,1,15840792,yes
+2026-12-30T12:31:54.536+0900,14.00,S,0.00,0.33,18680,28672,1,15838568,yes
+2026-12-30T12:31:55.535+0900,15.00,S,3.00,0.83,18680,28672,1,15838092,yes
+2026-12-30T12:31:56.534+0900,16.00,S,0.00,0.33,18680,28672,1,15838340,yes
+2026-12-30T12:31:57.544+0900,17.01,S,0.00,0.17,18680,28672,1,15838340,yes
+2026-12-30T12:31:58.544+0900,18.01,S,3.00,0.83,18680,28672,1,15838340,yes
+2026-12-30T12:31:59.544+0900,19.01,S,0.00,0.33,18680,28672,1,15838340,yes
+2026-12-30T12:32:00.544+0900,20.01,S,0.00,0.17,18680,28672,1,15838340,yes
+2026-12-30T12:32:01.542+0900,21.01,S,4.01,1.00,18680,28672,1,15838340,yes
+2026-12-30T12:32:02.542+0900,22.01,S,0.00,0.17,18680,28672,1,15838340,yes
+2026-12-30T12:32:03.541+0900,23.01,S,0.00,0.33,18680,28672,1,15838088,yes
+2026-12-30T12:32:04.541+0900,24.00,S,4.00,1.17,18680,28672,1,15837840,yes
+2026-12-30T12:32:05.540+0900,25.00,S,0.00,0.33,18680,28672,1,15837336,yes
+2026-12-30T12:32:06.539+0900,26.00,S,0.00,0.00,18680,28672,1,15837336,yes
+2026-12-30T12:32:07.538+0900,27.00,S,5.00,1.16,18680,28672,1,15836948,yes
+2026-12-30T12:32:08.538+0900,28.00,S,0.00,0.33,18680,28672,1,15836696,yes
+2026-12-30T12:32:09.536+0900,29.00,S,0.00,0.17,18680,28672,1,15836444,yes
+2026-12-30T12:32:10.544+0900,30.01,R,0.99,0.50,18680,28672,1,15835700,yes
+=== parent proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:31:40.331+0900,0.00,R,,,2264,2900,1,15847296,no
+2026-12-30T12:31:41.328+0900,1.00,S,7.02,2.50,2268,2904,1,15815536,yes
+2026-12-30T12:31:42.326+0900,2.00,S,0.00,0.33,2268,2904,1,15814820,yes
+2026-12-30T12:31:43.326+0900,3.00,S,0.00,0.66,2268,2904,1,15814672,yes
+2026-12-30T12:31:44.325+0900,4.00,S,0.00,0.17,2268,2904,1,15814420,yes
+2026-12-30T12:31:45.335+0900,5.01,S,0.00,0.33,2268,2904,1,15814168,yes
+2026-12-30T12:31:46.333+0900,6.01,S,0.00,0.33,2268,2904,1,15814168,yes
+2026-12-30T12:31:47.332+0900,7.01,S,0.00,0.33,2268,2904,1,15813944,yes
+2026-12-30T12:31:48.332+0900,8.01,S,0.00,0.33,2268,2904,1,15813692,yes
+2026-12-30T12:31:49.331+0900,9.01,S,0.00,0.50,2268,2904,1,15841188,yes
+2026-12-30T12:31:50.332+0900,10.01,S,0.00,0.33,2268,2904,1,15841296,yes
+2026-12-30T12:31:51.330+0900,11.00,S,0.00,0.33,2268,2904,1,15841044,yes
+2026-12-30T12:31:52.329+0900,12.00,S,0.00,0.67,2268,2904,1,15841044,yes
+2026-12-30T12:31:53.328+0900,13.00,S,0.00,0.33,2268,2904,1,15840792,yes
+2026-12-30T12:31:54.327+0900,14.00,S,0.00,0.50,2268,2904,1,15838764,yes
+2026-12-30T12:31:55.328+0900,15.00,S,0.00,0.83,2268,2904,1,15838092,yes
+2026-12-30T12:31:56.327+0900,16.00,S,0.00,0.17,2268,2904,1,15838288,yes
+2026-12-30T12:31:57.326+0900,17.00,S,0.00,0.33,2268,2904,1,15838340,yes
+2026-12-30T12:31:58.334+0900,18.01,S,0.00,0.66,2268,2904,1,15838340,yes
+2026-12-30T12:31:59.331+0900,19.01,S,0.00,0.17,2268,2904,1,15838340,yes
+2026-12-30T12:32:00.331+0900,20.00,S,0.00,0.33,2268,2904,1,15838340,yes
+2026-12-30T12:32:01.328+0900,21.00,S,0.00,1.00,2268,2904,1,15838340,yes
+2026-12-30T12:32:02.329+0900,22.00,S,0.00,0.17,2268,2904,1,15838340,yes
+2026-12-30T12:32:03.328+0900,23.00,S,0.00,0.17,2268,2904,1,15838088,yes
+2026-12-30T12:32:04.327+0900,24.00,S,0.00,0.83,2268,2904,1,15837836,yes
+2026-12-30T12:32:05.325+0900,25.00,S,0.00,0.67,2268,2904,1,15837588,yes
+2026-12-30T12:32:06.335+0900,26.01,S,0.00,0.33,2268,2904,1,15837336,yes
+2026-12-30T12:32:07.324+0900,27.00,S,0.00,0.34,2268,2904,1,15837200,yes
+2026-12-30T12:32:08.331+0900,28.01,S,0.00,0.99,2268,2904,1,15836948,yes
+2026-12-30T12:32:09.331+0900,29.00,S,0.00,0.17,2268,2904,1,15836444,yes
+2026-12-30T12:32:10.330+0900,30.00,S,0.00,0.33,2268,2904,1,15835940,yes

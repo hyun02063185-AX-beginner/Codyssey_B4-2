@@ -1,0 +1,164 @@
+=== driver
+oom_kill_before=0
+oom_kill_after=0
+mac_port_loopback_samples=20
+mac_port_none_samples=2
+=== run.txt
+name=th-mem-200-r1
+experiment_dir=/var/lib/agent-lab/experiments/20261230T123249-th-mem-200-r1
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=200
+env_CPU_MAX_OCCUPY=30
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+tools_sha256=monitor.sh:0954a8d6b36f,run-agent.sh:bb13e0afae48,check-env.sh:fba6feafbd5d,supervise.py:7ae26cafeccb
+start_ts=2026-12-30T12:32:49.962+0900
+start_epoch_ms=1798601569962
+started=yes
+pid=19256
+start_ticks=7886406
+pgid=19256
+watch_pid=19257
+worker_pid=19269
+worker_start_ticks=7886412
+worker_found_ts=2026-12-30T12:32:50.166+0900
+worker_watch_pid=19270
+stop_reason=none
+end_ts=2026-12-30T12:33:13.375+0900
+end_epoch_ms=1798601593375
+duration_ms=23412
+wrapper_sent=none
+exit_kind=signal
+signal=KILL
+signal_num=9
+core_dumped=no
+exit_status=137
+ru_maxrss_kib=223272
+ru_utime_s=0.11
+ru_stime_s=0.18
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=24
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=24
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+=== agent_app.log (offset 74925, this run only)
+2026-12-30 12:32:50,074 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:32:50,074 [INFO] Agent listening at port 15034
+2026-12-30 12:32:52,088 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:32:55,107 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:32:58,126 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:33:01,145 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:33:04,208 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:33:07,261 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-30 12:33:10,315 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-30 12:33:13,371 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-30 12:33:13,371 [CRITICAL] [MemoryGuard] Memory limit exceeded (200MB >= 200MB) / (Recommend Over 256MB)
+2026-12-30 12:33:13,371 [CRITICAL] [MemoryGuard] Self-terminating process 19269 to prevent system instability.
+=== app.stdout.log
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-runner' (uid=999)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=200MB, CPU_MAX_OCCUPY=30%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-30 12:32:50,074 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:32:50,074 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 200MB 		[ WARNING: Recommend Over 256MB ]
+ [ CPU    ] Limit: 30%  		[ OK ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-30 12:32:52,088 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:32:55,107 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:32:58,126 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:33:01,145 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:33:04,208 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:33:07,261 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-30 12:33:10,315 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-30 12:33:13,371 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-30 12:33:13,371 [CRITICAL] [MemoryGuard] Memory limit exceeded (200MB >= 200MB) / (Recommend Over 256MB)
+2026-12-30 12:33:13,371 [CRITICAL] [MemoryGuard] Self-terminating process 19269 to prevent system instability.
+=== app.stderr.log
+
+=== worker/proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:32:50.175+0900,0.00,S,,,18576,28672,1,15856716,yes
+2026-12-30T12:32:51.183+0900,1.01,S,0.00,0.33,18576,28672,1,15854364,yes
+2026-12-30T12:32:52.183+0900,2.01,S,0.00,0.17,44180,54276,1,15828620,yes
+2026-12-30T12:32:53.182+0900,3.01,S,0.00,0.33,44180,54276,1,15827888,yes
+2026-12-30T12:32:54.180+0900,4.00,S,0.00,0.33,44180,54276,1,15827636,yes
+2026-12-30T12:32:55.180+0900,5.00,S,1.00,0.50,69784,79880,1,15801452,yes
+2026-12-30T12:32:56.179+0900,6.00,S,0.00,0.33,69784,79880,1,15800456,yes
+2026-12-30T12:32:57.179+0900,7.00,S,0.00,0.33,69784,79880,1,15799196,yes
+2026-12-30T12:32:58.178+0900,8.00,S,0.00,0.33,95388,105484,1,15773012,yes
+2026-12-30T12:32:59.177+0900,9.00,S,0.00,0.33,95388,105484,1,15771764,yes
+2026-12-30T12:33:00.176+0900,10.00,S,0.00,0.17,95388,105484,1,15771260,yes
+2026-12-30T12:33:01.175+0900,11.00,S,0.00,0.33,120992,131088,1,15745316,yes
+2026-12-30T12:33:02.182+0900,12.01,S,0.00,0.17,120992,131088,1,15744812,yes
+2026-12-30T12:33:03.182+0900,13.01,S,0.00,0.33,120992,131088,1,15743576,yes
+2026-12-30T12:33:04.180+0900,14.00,R,2.00,0.67,133828,156692,1,15730680,yes
+2026-12-30T12:33:05.181+0900,15.00,S,3.00,0.83,146596,156692,1,15716888,yes
+2026-12-30T12:33:06.180+0900,16.00,S,0.00,0.33,146596,156692,1,15716644,yes
+2026-12-30T12:33:07.178+0900,17.00,S,0.00,0.33,146596,156692,1,15716172,yes
+2026-12-30T12:33:08.177+0900,18.00,S,3.00,0.83,172200,182296,1,15690228,yes
+2026-12-30T12:33:09.175+0900,19.00,S,0.00,0.33,172200,182296,1,15689472,yes
+2026-12-30T12:33:10.183+0900,20.01,S,0.00,0.17,172200,182296,1,15688968,yes
+2026-12-30T12:33:11.184+0900,21.01,S,4.00,1.00,197804,207900,1,15663036,yes
+2026-12-30T12:33:12.183+0900,22.01,S,0.00,0.33,197804,207900,1,15662304,yes
+2026-12-30T12:33:13.183+0900,23.01,S,0.00,0.33,197804,207900,1,15661812,yes
+=== parent proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:32:49.973+0900,0.00,R,,,2244,2900,1,15867576,no
+2026-12-30T12:32:50.982+0900,1.01,S,4.95,2.14,2248,2904,1,15856104,yes
+2026-12-30T12:32:51.979+0900,2.00,S,0.00,0.17,2248,2904,1,15854060,yes
+2026-12-30T12:32:52.979+0900,3.00,S,0.00,0.33,2248,2904,1,15828368,yes
+2026-12-30T12:32:53.978+0900,4.00,S,0.00,0.17,2248,2904,1,15827636,yes
+2026-12-30T12:32:54.978+0900,5.00,S,0.00,0.83,2248,2904,1,15826892,yes
+2026-12-30T12:32:55.977+0900,6.00,S,0.00,0.33,2248,2904,1,15800708,yes
+2026-12-30T12:32:56.978+0900,7.00,S,0.00,0.33,2248,2904,1,15800204,yes
+2026-12-30T12:32:57.977+0900,8.00,S,0.00,0.00,2248,2904,1,15798944,yes
+2026-12-30T12:32:58.988+0900,9.01,S,0.00,0.49,2248,2904,1,15772520,yes
+2026-12-30T12:32:59.977+0900,10.00,S,0.00,0.34,2248,2904,1,15771260,yes
+2026-12-30T12:33:00.975+0900,11.00,S,0.00,0.17,2248,2904,1,15770756,yes
+2026-12-30T12:33:01.982+0900,12.01,S,0.00,0.33,2248,2904,1,15745316,yes
+2026-12-30T12:33:02.981+0900,13.01,S,0.00,0.33,2248,2904,1,15744332,yes
+2026-12-30T12:33:03.982+0900,14.01,S,0.00,0.17,2248,2904,1,15743576,yes
+2026-12-30T12:33:04.981+0900,15.00,S,0.00,1.00,2248,2904,1,15717392,yes
+2026-12-30T12:33:05.981+0900,16.00,S,0.00,0.67,2248,2904,1,15716888,yes
+2026-12-30T12:33:06.981+0900,17.00,S,0.00,0.17,2248,2904,1,15716424,yes
+2026-12-30T12:33:07.981+0900,18.00,S,0.00,1.00,2248,2904,1,15690480,yes
+2026-12-30T12:33:08.978+0900,19.00,S,0.00,0.17,2248,2904,1,15689976,yes
+2026-12-30T12:33:09.978+0900,20.00,S,0.00,0.17,2248,2904,1,15689472,yes
+2026-12-30T12:33:10.977+0900,21.00,S,0.00,1.16,2248,2904,1,15663288,yes
+2026-12-30T12:33:11.975+0900,22.00,S,0.00,0.17,2248,2904,1,15662544,yes
+2026-12-30T12:33:12.974+0900,23.00,S,0.00,0.33,2248,2904,1,15662064,yes

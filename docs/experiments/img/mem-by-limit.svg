@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 984 440" width="984" height="440" role="img" font-family="-apple-system,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',sans-serif"><title>MEMORY_LIMIT 설정값별 최대 메모리와 종료 여부</title><rect width="100%" height="100%" fill="#ffffff"/><text x="24.0" y="30.0" font-size="17" fill="#191919" text-anchor="start" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">MEMORY_LIMIT 설정값별 최대 메모리와 종료 여부</text>
+<text x="24.0" y="52.0" font-size="13" fill="#666666" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">CPU_MAX_OCCUPY=30, 스레드 false. 반복한 조건은 전체 실행의 최대값</text>
+<rect x="64" y="71" width="12" height="10" rx="2" fill="#257de0"/>
+<text x="82.0" y="80.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">앱 Heap 최대 (MB)</text>
+<rect x="208.79999999999995" y="71" width="12" height="10" rx="2" fill="#f47230"/>
+<text x="226.8" y="80.0" font-size="12" fill="#191919" text-anchor="start" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">Linux worker RSS 최대 (MiB, 1초 표본)</text>
+<line x1="64.0" y1="344.0" x2="960.0" y2="344.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="348.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">0</text>
+<line x1="64.0" y1="304.0" x2="960.0" y2="304.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="308.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">100</text>
+<line x1="64.0" y1="264.0" x2="960.0" y2="264.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="268.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">200</text>
+<line x1="64.0" y1="224.0" x2="960.0" y2="224.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="228.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">300</text>
+<line x1="64.0" y1="184.0" x2="960.0" y2="184.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="188.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">400</text>
+<line x1="64.0" y1="144.0" x2="960.0" y2="144.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="148.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">500</text>
+<line x1="64.0" y1="104.0" x2="960.0" y2="104.0" stroke="#e4e4e4" stroke-width="1"/>
+<text x="56.0" y="108.0" font-size="12" fill="#666666" text-anchor="end" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">600</text>
+<path fill="#257de0" d="M71.4,344.0V328.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M91.4,344.0V330.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="80.4" y="319.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">50</text>
+<text x="100.3" y="321.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">43</text>
+<text x="90.4" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">50</text>
+<text x="90.4" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="90.4" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">5초</text>
+<path fill="#257de0" d="M124.1,344.0V308.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M144.1,344.0V310.8q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="133.1" y="299.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">100</text>
+<text x="153.0" y="301.8" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">93</text>
+<text x="143.1" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">100</text>
+<text x="143.1" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="143.1" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">11초</text>
+<path fill="#257de0" d="M176.8,344.0V288.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M196.8,344.0V290.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="185.8" y="279.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150</text>
+<text x="205.7" y="281.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">143</text>
+<text x="195.8" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">150</text>
+<text x="195.8" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="195.8" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">17초</text>
+<path fill="#257de0" d="M229.6,344.0V268.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M249.5,344.0V270.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="238.5" y="259.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">200</text>
+<text x="258.4" y="261.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">193</text>
+<text x="248.5" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">200</text>
+<text x="248.5" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="248.5" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">23초</text>
+<path fill="#257de0" d="M282.3,344.0V248.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M302.2,344.0V250.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="291.2" y="239.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">250</text>
+<text x="311.1" y="241.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">243</text>
+<text x="301.2" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">250</text>
+<text x="301.2" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="301.2" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">30초</text>
+<path fill="#257de0" d="M335.0,344.0V238.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M354.9,344.0V240.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="343.9" y="229.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">275</text>
+<text x="363.8" y="231.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">268</text>
+<text x="353.9" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">255</text>
+<text x="353.9" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="353.9" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">33초</text>
+<path fill="#257de0" d="M387.7,344.0V238.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M407.6,344.0V240.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="396.6" y="229.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">275</text>
+<text x="416.5" y="231.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">268</text>
+<text x="406.6" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">256</text>
+<text x="406.6" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">■ 종료</text>
+<text x="406.6" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">33초</text>
+<path fill="#257de0" d="M440.4,344.0V238.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M460.3,344.0V240.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="449.3" y="229.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">275</text>
+<text x="469.3" y="231.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">269</text>
+<text x="459.3" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">257</text>
+<text x="459.3" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="459.3" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M493.1,344.0V238.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M513.0,344.0V240.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="502.0" y="229.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">275</text>
+<text x="522.0" y="231.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">268</text>
+<text x="512.0" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">258</text>
+<text x="512.0" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="512.0" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M545.8,344.0V238.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M565.7,344.0V232.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="554.7" y="229.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">275</text>
+<text x="574.7" y="223.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">288</text>
+<text x="564.7" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">275</text>
+<text x="564.7" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="564.7" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M598.5,344.0V228.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M618.4,344.0V230.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="607.5" y="219.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">300</text>
+<text x="627.4" y="221.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">294</text>
+<text x="617.4" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">276</text>
+<text x="617.4" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="617.4" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M651.2,344.0V228.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M671.1,344.0V230.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="660.2" y="219.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">300</text>
+<text x="680.1" y="221.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">293</text>
+<text x="670.1" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">300</text>
+<text x="670.1" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="670.1" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M703.9,344.0V208.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M723.8,344.0V210.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="712.9" y="199.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">350</text>
+<text x="732.8" y="201.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">344</text>
+<text x="722.8" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">350</text>
+<text x="722.8" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="722.8" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M756.6,344.0V188.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M776.5,344.0V190.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="765.6" y="179.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">400</text>
+<text x="785.5" y="181.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">394</text>
+<text x="775.5" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">400</text>
+<text x="775.5" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="775.5" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M809.3,344.0V168.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M829.2,344.0V170.6q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="818.3" y="159.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">450</text>
+<text x="838.2" y="161.6" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">444</text>
+<text x="828.2" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">450</text>
+<text x="828.2" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="828.2" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M862.0,344.0V148.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M881.9,344.0V150.7q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="871.0" y="139.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">500</text>
+<text x="890.9" y="141.7" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">493</text>
+<text x="880.9" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">500</text>
+<text x="880.9" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="880.9" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<path fill="#257de0" d="M914.7,344.0V138.0q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<path fill="#f47230" d="M934.6,344.0V138.8q0,-4.0 4.0,-4.0h9.9q4.0,0 4.0,4.0V344.0z"/>
+<text x="923.7" y="129.0" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">525</text>
+<text x="943.6" y="129.8" font-size="11" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">523</text>
+<text x="933.6" y="364.0" font-size="13" fill="#191919" text-anchor="middle" font-weight="600" stroke="#ffffff" stroke-width="3" paint-order="stroke">512</text>
+<text x="933.6" y="384.0" font-size="12" fill="#191919" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">○ 생존</text>
+<text x="933.6" y="401.0" font-size="11" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">150초</text>
+<text x="512.0" y="426.0" font-size="12" fill="#666666" text-anchor="middle" font-weight="400" stroke="#ffffff" stroke-width="3" paint-order="stroke">MEMORY_LIMIT 설정값 (MB)</text></svg>

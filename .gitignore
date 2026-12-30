@@ -32,6 +32,8 @@ preflight.txt
 app-logdir-*.txt
 app-logs/
 experiments/
+!docs/experiments/
+!scripts/experiments/
 selftest/
 watch-*/
 

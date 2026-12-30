@@ -1,0 +1,37 @@
+# prepare-demo.sh --bootstrap, 2026-12-30, 실험 전. 판정 줄만 옮김 (경로와 OrbStack 업데이트 안내 제외)
+LAN 노출 꺼짐
+재시작 필요 없음
+[PASS] 호스트 OS/아키텍처: macOS x86_64
+[PASS] 호스트 명령: 필요한 명령 확인 완료
+[PASS] 제공 ZIP SHA-256: 기대값과 일치
+[PASS] orbctl: 명령 사용 가능
+[PASS] OrbStack 상태: Running
+[PASS] Machine: b4-2-lab running
+[PASS] 게스트 hostname: b4-2-lab
+[PASS] 게스트 OS: Ubuntu
+[PASS] 게스트 아키텍처: x86_64 (amd64)
+[PASS] 게스트 sudo: sudo -n 사용 가능
+[PASS] agent-runner 계정: 계정 존재
+[PASS] 게스트 도구: ps top ss pstree python3 pgrep 확인 완료
+[PASS] 게스트 바이너리 SHA-256: 아키텍처의 기대값과 일치
+[PASS] 배포 도구 monitor.sh: 저장소 SHA-256과 일치
+[PASS] 배포 도구 run-agent.sh: 저장소 SHA-256과 일치
+[PASS] 배포 도구 check-env.sh: 저장소 SHA-256과 일치
+[PASS] 배포 도구 supervise.py: 저장소 SHA-256과 일치
+[PASS] 배포 도구 fake-agent.py: 저장소 SHA-256과 일치
+[PASS] 배포 도구 monitor-selftest.sh: 저장소 SHA-256과 일치
+[PASS] 배포 도구 exec-fail-fixture: 저장소 SHA-256과 일치
+[PASS] 실행 파일 권한: root 소유, 다른 계정 쓰기 불가, 실행 가능
+[PASS] check-env: 종료 코드 0
+[PASS] 게스트 tcp/15034: LISTEN 없음 (check-env)
+[PASS] 제공 앱 프로세스: 실행 중인 앱 없음
+[PASS] Mac tcp/15034: LISTEN 없음
+[PASS] LAN 포트 노출: machines.expose_ports_to_lan: false
+Mac: 루프백 전달
+Mac: 루프백 전달
+Mac: 루프백 전달
+Mac: 루프백 전달
+Mac: 루프백 전달
+[PASS] 전달 경로 실측: 5회 표본과 포트 정리 확인
+결과: PASS 27 / FAIL 0 / SKIP 0
+[DONE] 시연 준비 완료

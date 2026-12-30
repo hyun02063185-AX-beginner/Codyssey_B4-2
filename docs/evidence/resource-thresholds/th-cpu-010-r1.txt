@@ -1,0 +1,713 @@
+=== driver
+oom_kill_before=0
+oom_kill_after=0
+mac_port_loopback_samples=132
+mac_port_none_samples=1
+=== run.txt
+name=th-cpu-010-r1
+experiment_dir=/var/lib/agent-lab/experiments/20261230T121629-th-cpu-010-r1
+host=b4-2-lab
+run_user=agent-runner
+command=/opt/agent-app/agent-leak-app
+command_resolved=/opt/agent-app/agent-leak-app
+is_provided_app=yes
+approved_app_run=yes
+env_MEMORY_LIMIT=512
+env_CPU_MAX_OCCUPY=10
+env_MULTI_THREAD_ENABLE=false
+env_AGENT_PORT=15034
+interval_s=1
+max_runtime_s=150
+tools_sha256=monitor.sh:0954a8d6b36f,run-agent.sh:bb13e0afae48,check-env.sh:fba6feafbd5d,supervise.py:7ae26cafeccb
+start_ts=2026-12-30T12:16:29.790+0900
+start_epoch_ms=1798600589790
+started=yes
+pid=10061
+start_ticks=7788388
+pgid=10061
+watch_pid=10062
+worker_pid=10074
+worker_start_ticks=7788397
+worker_found_ts=2026-12-30T12:16:29.993+0900
+worker_watch_pid=10075
+stop_requested_ts=2026-12-30T12:18:59.891+0900
+stop_reason=max_runtime
+end_ts=2026-12-30T12:18:59.896+0900
+end_epoch_ms=1798600739896
+duration_ms=150106
+wrapper_sent=TERM
+exit_kind=signal
+signal=TERM
+signal_num=15
+core_dumped=no
+exit_status=143
+ru_maxrss_kib=556156
+ru_utime_s=0.54
+ru_stime_s=1.70
+worker_left_running=no
+watch_exit=0
+watch_stopped_by_wrapper=no
+watch_end_reason=target_gone
+watch_live_samples=151
+worker_watch_exit=0
+worker_watch_stopped_by_wrapper=no
+worker_watch_end_reason=target_gone
+worker_watch_live_samples=150
+worker_observation=complete
+observation=complete
+app_logs_copied=1
+=== agent_app.log (offset 20342, this run only)
+2026-12-30 12:16:29,929 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:16:29,930 [INFO] Agent listening at port 15034
+2026-12-30 12:16:31,941 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+2026-12-30 12:16:31,941 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-30 12:16:31,941 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-30 12:16:31,941 [INFO] [Scheduler] Starting task execution...
+2026-12-30 12:16:31,941 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-30 12:16:31,993 [INFO] [Thread-A] Calculating... (40%)
+2026-12-30 12:16:32,044 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-30 12:16:32,095 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-30 12:16:32,145 [INFO] [Thread-B] Calculating... (40%)
+2026-12-30 12:16:32,196 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-30 12:16:32,248 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-30 12:16:32,300 [INFO] [Thread-C] Calculating... (40%)
+2026-12-30 12:16:32,352 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-30 12:16:32,402 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-30 12:16:32,453 [INFO] [Thread-A] Calculating... (80%)
+2026-12-30 12:16:32,504 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-30 12:16:32,555 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-30 12:16:32,607 [INFO] [Thread-B] Calculating... (80%)
+2026-12-30 12:16:32,658 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-30 12:16:32,710 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-30 12:16:32,761 [INFO] [Thread-C] Calculating... (80%)
+2026-12-30 12:16:32,812 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-30 12:16:32,863 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-30 12:16:32,914 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-30 12:16:32,965 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-30 12:16:33,016 [INFO] [Scheduler] All tasks completed.
+2026-12-30 12:16:33,054 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:16:33,054 [INFO] [CpuWorker] Started. Maximum CPU Limit: 10%
+2026-12-30 12:16:33,054 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:16:35,167 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:16:36,109 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:16:36,173 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:16:39,163 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:16:39,292 [INFO] [CpuWorker] Current Load: 9.04%
+2026-12-30 12:16:41,405 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:16:42,220 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:16:42,411 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:16:44,523 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:16:45,275 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:16:45,528 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:16:48,328 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-30 12:16:48,646 [INFO] [CpuWorker] Current Load: 6.86%
+2026-12-30 12:16:50,758 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:16:51,395 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-30 12:16:51,764 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:16:54,451 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-30 12:16:54,883 [INFO] [CpuWorker] Current Load: 6.44%
+2026-12-30 12:16:57,509 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-30 12:16:58,000 [INFO] [CpuWorker] Current Load: 7.49%
+2026-12-30 12:17:00,566 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-30 12:17:01,119 [INFO] [CpuWorker] Current Load: 9.16%
+2026-12-30 12:17:03,230 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:03,623 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-30 12:17:04,236 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:06,348 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:06,694 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-30 12:17:07,354 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:09,757 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-30 12:17:10,472 [INFO] [CpuWorker] Current Load: 8.63%
+2026-12-30 12:17:12,584 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:12,816 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-30 12:17:13,589 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:15,703 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:15,875 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-30 12:17:16,709 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:18,820 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:18,936 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-30 12:17:19,826 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:22,041 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-30 12:17:22,943 [INFO] [CpuWorker] Current Load: 9.14%
+2026-12-30 12:17:25,055 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:25,097 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-30 12:17:26,061 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:28,151 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-30 12:17:29,178 [INFO] [CpuWorker] Current Load: 6.01%
+2026-12-30 12:17:31,208 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-30 12:17:32,295 [INFO] [CpuWorker] Current Load: 8.94%
+2026-12-30 12:17:34,237 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-30 12:17:34,237 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-30 12:17:34,246 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+2026-12-30 12:17:35,413 [INFO] [CpuWorker] Current Load: 9.40%
+2026-12-30 12:17:37,526 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:38,532 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:39,277 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:17:41,649 [INFO] [CpuWorker] Current Load: 6.00%
+2026-12-30 12:17:42,296 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:17:44,767 [INFO] [CpuWorker] Current Load: 5.83%
+2026-12-30 12:17:45,315 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:17:46,879 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:47,886 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:48,370 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:17:51,003 [INFO] [CpuWorker] Current Load: 9.85%
+2026-12-30 12:17:51,424 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:17:53,115 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:54,121 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:54,481 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-30 12:17:56,233 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:57,239 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:57,539 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-30 12:17:59,350 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:00,356 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:00,593 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-30 12:18:03,474 [INFO] [CpuWorker] Current Load: 6.98%
+2026-12-30 12:18:03,646 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-30 12:18:05,585 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:06,591 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:06,701 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-30 12:18:09,755 [INFO] [CpuWorker] Current Load: 9.88%
+2026-12-30 12:18:09,756 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-30 12:18:11,868 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:12,821 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-30 12:18:12,913 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:15,025 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:15,877 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-30 12:18:16,031 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:18,143 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:18,929 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-30 12:18:19,150 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:21,262 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:21,984 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-30 12:18:22,267 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:25,039 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-30 12:18:25,385 [INFO] [CpuWorker] Current Load: 7.29%
+2026-12-30 12:18:27,497 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:28,094 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-30 12:18:28,502 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:30,613 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:31,152 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-30 12:18:31,619 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:34,217 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-30 12:18:34,736 [INFO] [CpuWorker] Current Load: 7.25%
+2026-12-30 12:18:36,848 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:37,274 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-30 12:18:37,853 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:40,332 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-30 12:18:40,332 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-30 12:18:40,339 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+2026-12-30 12:18:40,970 [INFO] [CpuWorker] Current Load: 7.48%
+2026-12-30 12:18:43,081 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:44,087 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:45,368 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:18:47,204 [INFO] [CpuWorker] Current Load: 9.05%
+2026-12-30 12:18:48,385 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:18:49,317 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:50,322 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:51,403 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:18:52,434 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:53,440 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:54,420 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:18:56,557 [INFO] [CpuWorker] Current Load: 9.44%
+2026-12-30 12:18:57,438 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:18:58,668 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:59,674 [INFO] [CpuWorker] Current Load: 10.00%
+=== app.stdout.log
+>>> Starting Agent Boot Sequence...
+[1/6] Checking User Account               [OK]
+   ... Running as service user 'agent-runner' (uid=999)
+[2/6] Verifying Environment Variables     [OK]
+   ... All required Envs correct
+[3/6] Checking Required Files             [OK]
+   ... Verified 'secret.key' with correct key string.
+[4/6] Checking Port Availability          [OK]
+   ... Port 15034 is available.
+[5/6] Verifying Log Permission            [OK]
+   ... Log directory is writable: /var/log/agent-app
+[6/6] Verifying Mission Environment       [OK]
+   ... MEMORY_LIMIT=512MB, CPU_MAX_OCCUPY=10%, MULTI_THREAD_ENABLE=False
+------------------------------------------------------------
+All Boot Checks Passed!
+Agent READY
+2026-12-30 12:16:29,929 [INFO] [SafetyGuard] Process priority lowered (nice=10).
+2026-12-30 12:16:29,930 [INFO] Agent listening at port 15034
+
+==================================================
+ [ Agent Initiate ] Resource Check 
+==================================================
+ [ MEMORY ] Limit: 512MB 		[ OK ]
+ [ CPU    ] Limit: 10%  		[ OK ]
+ [ THREAD ] Concurrency: False 		[ OK ]
+--------------------------------------------------
+ >>> SYSTEM STATUS: STABLE. STARTING WORKLOAD MONITORING...
+==================================================
+
+2026-12-30 12:16:31,941 [INFO] >>> Scenario Selected: [Healthy System Monitoring]
+
+>>> [SYSTEM] ALL CONFIGURATIONS OPTIMAL. RUNNING STABILITY TEST... <<<
+
+2026-12-30 12:16:31,941 [INFO] [Scheduler] Task Scheduler Initialized.
+2026-12-30 12:16:31,941 [INFO] [Scheduler] Registered Tasks: ['Thread-A', 'Thread-B', 'Thread-C']
+2026-12-30 12:16:31,941 [INFO] [Scheduler] Starting task execution...
+2026-12-30 12:16:31,941 [INFO] [Thread-A] Task Started. Calculating... (20%)
+2026-12-30 12:16:31,993 [INFO] [Thread-A] Calculating... (40%)
+2026-12-30 12:16:32,044 [INFO] [Thread-A] Preempted. Progress saved at (40%)
+2026-12-30 12:16:32,095 [INFO] [Thread-B] Task Started. Calculating... (20%)
+2026-12-30 12:16:32,145 [INFO] [Thread-B] Calculating... (40%)
+2026-12-30 12:16:32,196 [INFO] [Thread-B] Preempted. Progress saved at (40%)
+2026-12-30 12:16:32,248 [INFO] [Thread-C] Task Started. Calculating... (20%)
+2026-12-30 12:16:32,300 [INFO] [Thread-C] Calculating... (40%)
+2026-12-30 12:16:32,352 [INFO] [Thread-C] Preempted. Progress saved at (40%)
+2026-12-30 12:16:32,402 [INFO] [Thread-A] Resumed. Calculating... (60%)
+2026-12-30 12:16:32,453 [INFO] [Thread-A] Calculating... (80%)
+2026-12-30 12:16:32,504 [INFO] [Thread-A] Preempted. Progress saved at (80%)
+2026-12-30 12:16:32,555 [INFO] [Thread-B] Resumed. Calculating... (60%)
+2026-12-30 12:16:32,607 [INFO] [Thread-B] Calculating... (80%)
+2026-12-30 12:16:32,658 [INFO] [Thread-B] Preempted. Progress saved at (80%)
+2026-12-30 12:16:32,710 [INFO] [Thread-C] Resumed. Calculating... (60%)
+2026-12-30 12:16:32,761 [INFO] [Thread-C] Calculating... (80%)
+2026-12-30 12:16:32,812 [INFO] [Thread-C] Preempted. Progress saved at (80%)
+2026-12-30 12:16:32,863 [INFO] [Thread-A] Resumed. Calculating... (100%)
+2026-12-30 12:16:32,914 [INFO] [Thread-B] Resumed. Calculating... (100%)
+2026-12-30 12:16:32,965 [INFO] [Thread-C] Resumed. Calculating... (100%)
+2026-12-30 12:16:33,016 [INFO] [Scheduler] All tasks completed.
+2026-12-30 12:16:33,054 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:16:33,054 [INFO] [CpuWorker] Started. Maximum CPU Limit: 10%
+2026-12-30 12:16:33,054 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:16:35,167 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:16:36,109 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:16:36,173 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:16:39,163 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:16:39,292 [INFO] [CpuWorker] Current Load: 9.04%
+2026-12-30 12:16:41,405 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:16:42,220 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:16:42,411 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:16:44,523 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:16:45,275 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:16:45,528 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:16:48,328 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-30 12:16:48,646 [INFO] [CpuWorker] Current Load: 6.86%
+2026-12-30 12:16:50,758 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:16:51,395 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-30 12:16:51,764 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:16:54,451 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-30 12:16:54,883 [INFO] [CpuWorker] Current Load: 6.44%
+2026-12-30 12:16:57,509 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-30 12:16:58,000 [INFO] [CpuWorker] Current Load: 7.49%
+2026-12-30 12:17:00,566 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-30 12:17:01,119 [INFO] [CpuWorker] Current Load: 9.16%
+2026-12-30 12:17:03,230 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:03,623 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-30 12:17:04,236 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:06,348 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:06,694 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-30 12:17:07,354 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:09,757 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-30 12:17:10,472 [INFO] [CpuWorker] Current Load: 8.63%
+2026-12-30 12:17:12,584 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:12,816 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-30 12:17:13,589 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:15,703 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:15,875 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-30 12:17:16,709 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:18,820 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:18,936 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-30 12:17:19,826 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:22,041 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-30 12:17:22,943 [INFO] [CpuWorker] Current Load: 9.14%
+2026-12-30 12:17:25,055 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:25,097 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-30 12:17:26,061 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:28,151 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-30 12:17:29,178 [INFO] [CpuWorker] Current Load: 6.01%
+2026-12-30 12:17:31,208 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-30 12:17:32,295 [INFO] [CpuWorker] Current Load: 8.94%
+2026-12-30 12:17:34,237 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-30 12:17:34,237 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-30 12:17:34,246 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+
+>>> [SYSTEM] MEMORY RECOVERED (Cache Cleared) <<<
+
+2026-12-30 12:17:35,413 [INFO] [CpuWorker] Current Load: 9.40%
+2026-12-30 12:17:37,526 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:38,532 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:39,277 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:17:41,649 [INFO] [CpuWorker] Current Load: 6.00%
+2026-12-30 12:17:42,296 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:17:44,767 [INFO] [CpuWorker] Current Load: 5.83%
+2026-12-30 12:17:45,315 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:17:46,879 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:47,886 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:48,370 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:17:51,003 [INFO] [CpuWorker] Current Load: 9.85%
+2026-12-30 12:17:51,424 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:17:53,115 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:17:54,121 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:17:54,481 [INFO] [MemoryWorker] Current Heap: 150MB
+2026-12-30 12:17:56,233 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:17:57,239 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:17:57,539 [INFO] [MemoryWorker] Current Heap: 175MB
+2026-12-30 12:17:59,350 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:00,356 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:00,593 [INFO] [MemoryWorker] Current Heap: 200MB
+2026-12-30 12:18:03,474 [INFO] [CpuWorker] Current Load: 6.98%
+2026-12-30 12:18:03,646 [INFO] [MemoryWorker] Current Heap: 225MB
+2026-12-30 12:18:05,585 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:06,591 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:06,701 [INFO] [MemoryWorker] Current Heap: 250MB
+2026-12-30 12:18:09,755 [INFO] [CpuWorker] Current Load: 9.88%
+2026-12-30 12:18:09,756 [INFO] [MemoryWorker] Current Heap: 275MB
+2026-12-30 12:18:11,868 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:12,821 [INFO] [MemoryWorker] Current Heap: 300MB
+2026-12-30 12:18:12,913 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:15,025 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:15,877 [INFO] [MemoryWorker] Current Heap: 325MB
+2026-12-30 12:18:16,031 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:18,143 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:18,929 [INFO] [MemoryWorker] Current Heap: 350MB
+2026-12-30 12:18:19,150 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:21,262 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:21,984 [INFO] [MemoryWorker] Current Heap: 375MB
+2026-12-30 12:18:22,267 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:25,039 [INFO] [MemoryWorker] Current Heap: 400MB
+2026-12-30 12:18:25,385 [INFO] [CpuWorker] Current Load: 7.29%
+2026-12-30 12:18:27,497 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:28,094 [INFO] [MemoryWorker] Current Heap: 425MB
+2026-12-30 12:18:28,502 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:30,613 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:31,152 [INFO] [MemoryWorker] Current Heap: 450MB
+2026-12-30 12:18:31,619 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:34,217 [INFO] [MemoryWorker] Current Heap: 475MB
+2026-12-30 12:18:34,736 [INFO] [CpuWorker] Current Load: 7.25%
+2026-12-30 12:18:36,848 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:37,274 [INFO] [MemoryWorker] Current Heap: 500MB
+2026-12-30 12:18:37,853 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:40,332 [INFO] [MemoryWorker] Current Heap: 525MB
+2026-12-30 12:18:40,332 [WARNING] [MemoryWorker] Memory Usage Reached Limit (525MB). Starting cleanup...
+2026-12-30 12:18:40,339 [INFO] [System] Memory Cache Flushed. Process Stabilized.
+
+>>> [SYSTEM] MEMORY RECOVERED (Cache Cleared) <<<
+
+2026-12-30 12:18:40,970 [INFO] [CpuWorker] Current Load: 7.48%
+2026-12-30 12:18:43,081 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:44,087 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:45,368 [INFO] [MemoryWorker] Current Heap: 25MB
+2026-12-30 12:18:47,204 [INFO] [CpuWorker] Current Load: 9.05%
+2026-12-30 12:18:48,385 [INFO] [MemoryWorker] Current Heap: 50MB
+2026-12-30 12:18:49,317 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:50,322 [INFO] [CpuWorker] Current Load: 10.00%
+2026-12-30 12:18:51,403 [INFO] [MemoryWorker] Current Heap: 75MB
+2026-12-30 12:18:52,434 [INFO] [CpuWorker] Cooldown complete (5.00%). Resuming load increase...
+2026-12-30 12:18:53,440 [INFO] [CpuWorker] Current Load: 5.00%
+2026-12-30 12:18:54,420 [INFO] [MemoryWorker] Current Heap: 100MB
+2026-12-30 12:18:56,557 [INFO] [CpuWorker] Current Load: 9.44%
+2026-12-30 12:18:57,438 [INFO] [MemoryWorker] Current Heap: 125MB
+2026-12-30 12:18:58,668 [INFO] [CpuWorker] Peak reached (10.00%). Starting cooldown...
+2026-12-30 12:18:59,674 [INFO] [CpuWorker] Current Load: 10.00%
+=== app.stderr.log
+
+=== worker/proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:16:30.006+0900,0.00,S,,,18392,28672,1,15822920,yes
+2026-12-30T12:16:31.014+0900,1.01,S,0.00,0.17,18392,28672,1,15821912,yes
+2026-12-30T12:16:32.015+0900,2.01,S,0.00,0.67,18456,28672,1,15820904,yes
+2026-12-30T12:16:33.014+0900,3.01,S,1.00,0.33,18456,28672,1,15820656,yes
+2026-12-30T12:16:34.013+0900,4.01,S,4.00,1.16,44292,202764,3,15793740,yes
+2026-12-30T12:16:35.013+0900,5.01,S,0.00,0.33,44292,202764,3,15793740,yes
+2026-12-30T12:16:36.012+0900,6.01,S,0.00,0.17,44292,202764,3,15801096,yes
+2026-12-30T12:16:37.014+0900,7.01,S,4.99,1.16,69896,228368,3,15774952,yes
+2026-12-30T12:16:38.013+0900,8.01,S,0.00,0.33,69896,228368,3,15774460,yes
+2026-12-30T12:16:39.012+0900,9.01,S,0.00,0.33,69896,228368,3,15784632,yes
+2026-12-30T12:16:40.018+0900,10.01,S,3.97,0.83,95500,253972,3,15758728,yes
+2026-12-30T12:16:41.007+0900,11.00,S,0.00,0.34,95500,253972,3,15757984,yes
+2026-12-30T12:16:42.007+0900,12.00,S,1.00,0.33,95500,253972,3,15757744,yes
+2026-12-30T12:16:43.006+0900,13.00,S,5.00,1.17,121104,279576,3,15731904,yes
+2026-12-30T12:16:44.007+0900,14.00,S,0.00,0.50,121104,279576,3,15731664,yes
+2026-12-30T12:16:45.007+0900,15.00,S,0.00,0.33,121104,279576,3,15731216,yes
+2026-12-30T12:16:46.007+0900,16.00,S,5.00,1.00,146708,305180,3,15705284,yes
+2026-12-30T12:16:47.007+0900,17.00,S,0.00,0.17,146708,305180,3,15705032,yes
+2026-12-30T12:16:48.007+0900,18.00,S,0.00,0.33,146708,305180,3,15704532,yes
+2026-12-30T12:16:49.005+0900,19.00,S,4.01,1.17,172312,330784,3,15700828,yes
+2026-12-30T12:16:50.005+0900,20.00,S,0.00,0.17,172312,330784,3,15700404,yes
+2026-12-30T12:16:51.004+0900,21.00,S,0.00,0.33,172312,330784,3,15699928,yes
+2026-12-30T12:16:52.006+0900,22.00,S,4.99,1.16,197916,356388,3,15674236,yes
+2026-12-30T12:16:53.005+0900,23.00,S,0.00,1.00,197916,356388,3,15673984,yes
+2026-12-30T12:16:54.004+0900,24.00,S,0.00,0.33,197916,356388,3,15673736,yes
+2026-12-30T12:16:55.005+0900,25.00,S,5.00,1.00,223520,381992,3,15647804,yes
+2026-12-30T12:16:56.005+0900,26.00,S,0.00,0.17,223520,381992,3,15647552,yes
+2026-12-30T12:16:57.013+0900,27.01,S,0.00,0.33,223520,381992,3,15646808,yes
+2026-12-30T12:16:58.012+0900,28.01,S,6.01,1.17,249124,407596,3,15621116,yes
+2026-12-30T12:16:59.010+0900,29.00,S,0.00,0.33,249124,407596,3,15620864,yes
+2026-12-30T12:17:00.011+0900,30.00,S,0.00,0.17,249124,407596,3,15620372,yes
+2026-12-30T12:17:01.010+0900,31.00,S,4.00,1.01,274728,433200,3,15594200,yes
+2026-12-30T12:17:02.012+0900,32.01,S,1.00,0.83,274728,433200,3,15594208,yes
+2026-12-30T12:17:03.012+0900,33.01,S,0.00,0.67,274728,433200,3,15593764,yes
+2026-12-30T12:17:04.011+0900,34.00,S,4.01,0.84,300332,458804,3,15568072,yes
+2026-12-30T12:17:05.010+0900,35.00,S,1.00,0.33,300332,458804,3,15567820,yes
+2026-12-30T12:17:06.011+0900,36.00,S,0.00,0.33,300332,458804,3,15567064,yes
+2026-12-30T12:17:07.010+0900,37.00,S,5.00,1.17,325936,484408,3,15541624,yes
+2026-12-30T12:17:08.010+0900,38.00,S,1.00,0.50,325936,484408,3,15541624,yes
+2026-12-30T12:17:09.009+0900,39.00,S,0.00,0.00,325936,484408,3,15541624,yes
+2026-12-30T12:17:10.008+0900,40.00,S,5.01,1.16,351540,510012,3,15515704,yes
+2026-12-30T12:17:11.008+0900,41.00,S,1.00,0.33,351540,510012,3,15515468,yes
+2026-12-30T12:17:12.006+0900,42.00,S,0.00,0.33,351540,510012,3,15515468,yes
+2026-12-30T12:17:13.013+0900,43.01,S,3.97,2.31,377144,535616,3,15489384,yes
+2026-12-30T12:17:14.011+0900,44.00,S,1.00,0.50,377144,535616,3,15489396,yes
+2026-12-30T12:17:15.011+0900,45.00,S,0.00,0.17,377144,535616,3,15488944,yes
+2026-12-30T12:17:16.011+0900,46.00,S,4.00,1.16,402748,561220,3,15463592,yes
+2026-12-30T12:17:17.009+0900,47.00,S,0.00,0.17,402748,561220,3,15463340,yes
+2026-12-30T12:17:18.008+0900,48.00,S,0.00,0.33,402748,561220,3,15462348,yes
+2026-12-30T12:17:19.007+0900,49.00,S,5.00,1.00,428352,586824,3,15436908,yes
+2026-12-30T12:17:20.006+0900,50.00,S,1.00,0.33,428352,586824,3,15436660,yes
+2026-12-30T12:17:21.014+0900,51.01,S,0.00,0.17,428352,586824,3,15436408,yes
+2026-12-30T12:17:22.014+0900,52.01,S,8.00,0.84,437596,612428,3,15427224,yes
+2026-12-30T12:17:23.012+0900,53.01,S,4.01,0.84,453956,612428,3,15410476,yes
+2026-12-30T12:17:24.010+0900,54.00,S,0.00,0.50,453956,612428,3,15410236,yes
+2026-12-30T12:17:25.010+0900,55.00,S,0.00,0.17,453956,612428,3,15409984,yes
+2026-12-30T12:17:26.010+0900,56.00,S,4.00,1.00,479560,638032,3,15384292,yes
+2026-12-30T12:17:27.010+0900,57.00,S,0.00,0.50,479560,638032,3,15383536,yes
+2026-12-30T12:17:28.009+0900,58.00,S,0.00,0.17,479560,638032,3,15383296,yes
+2026-12-30T12:17:29.009+0900,59.00,S,4.00,1.00,505164,663636,3,15357604,yes
+2026-12-30T12:17:30.006+0900,60.00,S,1.00,0.17,505164,663636,3,15357112,yes
+2026-12-30T12:17:31.006+0900,61.00,S,0.00,0.33,505164,663636,3,15358904,yes
+2026-12-30T12:17:32.005+0900,62.00,S,5.00,1.00,530768,689240,3,15333212,yes
+2026-12-30T12:17:33.014+0900,63.01,S,0.99,0.50,530768,689240,3,15333236,yes
+2026-12-30T12:17:34.012+0900,64.01,S,0.00,0.33,530724,689240,3,15347784,yes
+2026-12-30T12:17:35.012+0900,65.01,S,2.00,0.67,18644,177160,3,15869116,yes
+2026-12-30T12:17:36.069+0900,66.06,S,0.95,0.47,18644,177160,3,15868404,yes
+2026-12-30T12:17:37.010+0900,67.00,S,0.00,0.18,18644,177160,3,15867660,yes
+2026-12-30T12:17:38.008+0900,68.00,S,0.00,0.33,18644,177160,3,15867156,yes
+2026-12-30T12:17:39.006+0900,69.00,S,1.00,0.50,18644,177160,3,15866904,yes
+2026-12-30T12:17:40.007+0900,70.00,S,0.00,0.33,44236,177160,3,15840456,yes
+2026-12-30T12:17:41.006+0900,71.00,S,0.00,0.17,44236,177160,3,15839952,yes
+2026-12-30T12:17:42.007+0900,72.00,S,1.00,0.50,44236,177160,3,15839208,yes
+2026-12-30T12:17:43.006+0900,73.00,S,0.00,0.50,69836,177160,3,15812280,yes
+2026-12-30T12:17:44.005+0900,74.00,S,0.00,0.50,69836,177160,3,15811780,yes
+2026-12-30T12:17:45.005+0900,75.00,S,0.00,0.33,69836,177160,3,15810520,yes
+2026-12-30T12:17:46.006+0900,76.00,S,1.00,0.50,95452,242696,3,15784840,yes
+2026-12-30T12:17:47.005+0900,77.00,S,0.00,0.00,95452,242696,3,15784096,yes
+2026-12-30T12:17:48.006+0900,78.00,S,1.00,0.33,95452,242696,3,15784096,yes
+2026-12-30T12:17:49.006+0900,79.00,S,4.00,1.00,121040,242696,3,15758152,yes
+2026-12-30T12:17:50.008+0900,80.00,S,0.00,0.33,121040,242696,3,15757900,yes
+2026-12-30T12:17:51.008+0900,81.00,S,0.00,0.50,121040,242696,3,15757648,yes
+2026-12-30T12:17:52.009+0900,82.00,S,4.00,0.83,146656,308232,3,15731716,yes
+2026-12-30T12:17:53.011+0900,83.00,S,0.00,0.33,146656,308232,3,15730972,yes
+2026-12-30T12:17:54.010+0900,84.00,S,1.00,0.33,146656,308232,3,15730972,yes
+2026-12-30T12:17:55.010+0900,85.00,S,5.00,1.16,172244,308232,3,15704792,yes
+2026-12-30T12:17:56.013+0900,86.01,S,0.00,0.33,172244,308232,3,15704552,yes
+2026-12-30T12:17:57.014+0900,87.01,S,0.00,0.33,172244,308232,3,15703808,yes
+2026-12-30T12:17:58.013+0900,88.01,S,5.00,1.16,197860,373768,3,15677876,yes
+2026-12-30T12:17:59.012+0900,89.01,S,0.00,0.17,197860,373768,3,15677624,yes
+2026-12-30T12:18:00.011+0900,90.00,S,0.00,0.33,197860,373768,3,15677120,yes
+2026-12-30T12:18:01.011+0900,91.00,S,4.00,1.16,223448,373768,3,15655632,yes
+2026-12-30T12:18:02.011+0900,92.01,S,0.00,0.17,223448,373768,3,15656224,yes
+2026-12-30T12:18:03.012+0900,93.01,S,0.00,0.33,223448,373768,3,15655720,yes
+2026-12-30T12:18:04.011+0900,94.00,S,5.01,1.17,249064,439304,3,15629620,yes
+2026-12-30T12:18:05.011+0900,95.00,S,0.00,0.17,249064,439304,3,15629396,yes
+2026-12-30T12:18:06.012+0900,96.01,S,0.00,0.33,249064,439304,3,15628412,yes
+2026-12-30T12:18:07.012+0900,97.01,S,4.00,1.00,274652,439304,3,15602484,yes
+2026-12-30T12:18:08.012+0900,98.01,S,0.00,0.33,274652,439304,3,15601980,yes
+2026-12-30T12:18:09.010+0900,99.00,S,0.00,0.33,274652,439304,3,15601488,yes
+2026-12-30T12:18:10.011+0900,100.00,S,6.00,1.00,300268,504840,3,15576048,yes
+2026-12-30T12:18:11.011+0900,101.00,S,0.00,0.33,300268,504840,3,15575796,yes
+2026-12-30T12:18:12.011+0900,102.00,S,0.00,0.33,300268,504840,3,15577872,yes
+2026-12-30T12:18:13.010+0900,103.00,S,4.00,0.84,325856,504840,3,15555920,yes
+2026-12-30T12:18:14.010+0900,104.00,S,0.00,0.33,325856,504840,3,15555980,yes
+2026-12-30T12:18:15.011+0900,105.00,S,0.00,0.50,325856,504840,3,15555236,yes
+2026-12-30T12:18:16.010+0900,106.00,S,4.00,1.00,351472,570376,3,15528800,yes
+2026-12-30T12:18:17.009+0900,107.00,S,1.00,0.50,351472,570376,3,15528548,yes
+2026-12-30T12:18:18.009+0900,108.00,S,0.00,0.17,351472,570376,3,15527040,yes
+2026-12-30T12:18:19.009+0900,109.00,S,4.00,0.83,377060,570376,3,15497928,yes
+2026-12-30T12:18:20.010+0900,110.00,S,1.00,0.50,377060,570376,3,15497756,yes
+2026-12-30T12:18:21.009+0900,111.00,S,0.00,0.33,377060,570376,3,15497504,yes
+2026-12-30T12:18:22.008+0900,112.00,S,4.00,0.83,402676,635912,3,15471572,yes
+2026-12-30T12:18:23.008+0900,113.00,S,0.00,0.50,402676,635912,3,15472008,yes
+2026-12-30T12:18:24.008+0900,114.00,S,0.00,0.33,402676,635912,3,15471792,yes
+2026-12-30T12:18:25.006+0900,115.00,S,0.00,0.67,406584,635912,3,15467556,yes
+2026-12-30T12:18:26.005+0900,116.00,S,5.00,0.67,428264,635912,3,15445608,yes
+2026-12-30T12:18:27.014+0900,117.01,S,0.00,0.33,428264,635912,3,15444852,yes
+2026-12-30T12:18:28.012+0900,118.01,S,0.00,0.50,428264,635912,3,15444600,yes
+2026-12-30T12:18:29.011+0900,119.01,S,4.00,1.16,453880,701448,3,15422496,yes
+2026-12-30T12:18:30.010+0900,120.00,S,0.00,0.17,453880,701448,3,15424016,yes
+2026-12-30T12:18:31.011+0900,121.00,S,0.00,0.66,453880,701448,3,15423012,yes
+2026-12-30T12:18:32.035+0900,122.03,S,4.88,0.82,479468,701448,3,15397640,yes
+2026-12-30T12:18:33.015+0900,123.01,S,0.00,0.17,479468,701448,3,15397400,yes
+2026-12-30T12:18:34.005+0900,124.00,S,0.00,0.50,479468,701448,3,15396936,yes
+2026-12-30T12:18:35.012+0900,125.01,S,5.95,1.65,505084,766984,3,15371664,yes
+2026-12-30T12:18:36.011+0900,126.00,S,0.00,0.17,505084,766984,3,15371508,yes
+2026-12-30T12:18:37.009+0900,127.00,S,0.00,0.33,505084,766984,3,15371256,yes
+2026-12-30T12:18:38.007+0900,128.00,S,6.01,1.17,530672,766984,3,15345060,yes
+2026-12-30T12:18:39.007+0900,129.00,S,0.00,0.33,530672,766984,3,15344080,yes
+2026-12-30T12:18:40.007+0900,130.00,S,0.00,0.33,530672,766984,3,15344692,yes
+2026-12-30T12:18:41.006+0900,131.00,S,5.00,1.16,172244,308232,3,15702640,yes
+2026-12-30T12:18:42.008+0900,132.00,S,0.00,0.17,172244,308232,3,15701884,yes
+2026-12-30T12:18:43.008+0900,133.00,S,0.00,0.33,172244,308232,3,15701632,yes
+2026-12-30T12:18:44.007+0900,134.00,S,0.00,0.33,172244,308232,3,15701380,yes
+2026-12-30T12:18:45.006+0900,135.00,S,1.00,1.16,172244,308232,3,15701380,yes
+2026-12-30T12:18:46.005+0900,136.00,S,0.00,0.33,172244,308232,3,15701128,yes
+2026-12-30T12:18:47.006+0900,137.00,S,0.00,0.17,172244,308232,3,15700372,yes
+2026-12-30T12:18:48.005+0900,138.00,S,1.00,0.50,172244,308232,3,15699880,yes
+2026-12-30T12:18:49.013+0900,139.01,S,0.00,0.33,172244,308232,3,15699628,yes
+2026-12-30T12:18:50.013+0900,140.01,S,0.00,0.33,172244,308232,3,15699628,yes
+2026-12-30T12:18:51.016+0900,141.01,S,1.00,0.50,172244,308232,3,15699376,yes
+2026-12-30T12:18:52.011+0900,142.01,S,0.00,0.17,172244,308232,3,15701716,yes
+2026-12-30T12:18:53.012+0900,143.01,S,0.00,0.33,172244,308232,3,15701464,yes
+2026-12-30T12:18:54.010+0900,144.00,S,1.00,0.50,172244,308232,3,15701216,yes
+2026-12-30T12:18:55.010+0900,145.00,S,0.00,0.33,172244,308232,3,15701216,yes
+2026-12-30T12:18:56.010+0900,146.00,S,0.00,0.67,172244,308232,3,15700968,yes
+2026-12-30T12:18:57.009+0900,147.00,S,1.00,0.33,172244,308232,3,15700968,yes
+2026-12-30T12:18:58.009+0900,148.00,S,0.00,0.33,172244,308232,3,15700476,yes
+2026-12-30T12:18:59.007+0900,149.00,S,0.00,0.33,172244,308232,3,15700476,yes
+=== parent proc.csv (selected columns)
+ts,elapsed_s,state,proc_cpu_pct,sys_cpu_pct,rss_kib,vmsize_kib,threads,mem_avail_kib,listen
+2026-12-30T12:16:29.800+0900,0.00,R,,,2260,2900,1,15853688,no
+2026-12-30T12:16:30.798+0900,1.00,S,7.01,2.50,2264,2904,1,15822216,yes
+2026-12-30T12:16:31.812+0900,2.02,S,0.00,0.66,2264,2904,1,15821408,yes
+2026-12-30T12:16:32.802+0900,3.01,S,0.00,0.34,2264,2904,1,15820656,yes
+2026-12-30T12:16:33.803+0900,4.01,S,0.00,1.00,2264,2904,1,15794484,yes
+2026-12-30T12:16:34.803+0900,5.01,S,0.00,0.50,2264,2904,1,15793740,yes
+2026-12-30T12:16:35.804+0900,6.01,S,0.00,0.33,2264,2904,1,15801096,yes
+2026-12-30T12:16:36.804+0900,7.01,S,0.00,1.00,2264,2904,1,15774952,yes
+2026-12-30T12:16:37.803+0900,8.01,S,0.00,0.33,2264,2904,1,15774460,yes
+2026-12-30T12:16:38.803+0900,9.01,S,0.00,0.17,2264,2904,1,15786132,yes
+2026-12-30T12:16:39.802+0900,10.01,S,0.00,1.17,2264,2904,1,15758728,yes
+2026-12-30T12:16:40.799+0900,11.00,S,0.00,0.33,2264,2904,1,15758476,yes
+2026-12-30T12:16:41.797+0900,12.00,S,0.00,0.17,2264,2904,1,15757744,yes
+2026-12-30T12:16:42.797+0900,13.00,S,0.00,1.33,2264,2904,1,15732112,yes
+2026-12-30T12:16:43.797+0900,14.00,S,0.00,0.17,2264,2904,1,15731664,yes
+2026-12-30T12:16:44.797+0900,15.00,S,0.00,0.33,2264,2904,1,15731452,yes
+2026-12-30T12:16:45.797+0900,16.00,S,0.00,1.16,2264,2904,1,15705524,yes
+2026-12-30T12:16:46.797+0900,17.00,S,0.00,0.33,2264,2904,1,15705032,yes
+2026-12-30T12:16:47.794+0900,18.00,S,0.00,0.17,2264,2904,1,15705036,yes
+2026-12-30T12:16:48.802+0900,19.01,S,0.00,1.15,2264,2904,1,15678852,yes
+2026-12-30T12:16:49.800+0900,20.00,S,0.00,0.33,2264,2904,1,15700896,yes
+2026-12-30T12:16:50.798+0900,21.00,S,0.00,0.33,2264,2904,1,15700404,yes
+2026-12-30T12:16:51.796+0900,22.00,S,0.00,0.84,2264,2904,1,15674488,yes
+2026-12-30T12:16:52.796+0900,23.00,S,0.00,1.16,2264,2904,1,15674236,yes
+2026-12-30T12:16:53.804+0900,24.01,S,0.00,0.33,2264,2904,1,15673736,yes
+2026-12-30T12:16:54.802+0900,25.01,S,0.00,0.83,2264,2904,1,15648056,yes
+2026-12-30T12:16:55.800+0900,26.00,S,0.00,0.50,2264,2904,1,15647552,yes
+2026-12-30T12:16:56.800+0900,27.00,S,0.00,0.17,2264,2904,1,15647312,yes
+2026-12-30T12:16:57.814+0900,28.02,S,0.00,0.82,2264,2904,1,15621368,yes
+2026-12-30T12:16:58.800+0900,29.00,S,0.00,0.51,2264,2904,1,15620864,yes
+2026-12-30T12:16:59.798+0900,30.00,S,0.00,0.33,2264,2904,1,15620624,yes
+2026-12-30T12:17:00.863+0900,31.07,S,0.00,0.94,2264,2904,1,15594680,yes
+2026-12-30T12:17:01.802+0900,32.01,S,0.00,0.53,2264,2904,1,15593948,yes
+2026-12-30T12:17:02.810+0900,33.01,S,0.00,0.83,2264,2904,1,15594016,yes
+2026-12-30T12:17:03.797+0900,34.00,S,0.00,1.01,2264,2904,1,15568324,yes
+2026-12-30T12:17:04.796+0900,35.00,S,0.00,0.50,2264,2904,1,15567820,yes
+2026-12-30T12:17:05.796+0900,36.00,S,0.00,0.33,2264,2904,1,15567820,yes
+2026-12-30T12:17:06.804+0900,37.01,S,0.00,1.16,2264,2904,1,15541624,yes
+2026-12-30T12:17:07.804+0900,38.01,S,0.00,0.17,2264,2904,1,15541624,yes
+2026-12-30T12:17:08.801+0900,39.00,S,0.00,0.33,2264,2904,1,15541624,yes
+2026-12-30T12:17:09.800+0900,40.00,S,0.00,1.00,2264,2904,1,15515704,yes
+2026-12-30T12:17:10.797+0900,41.00,S,0.00,0.50,2264,2904,1,15515708,yes
+2026-12-30T12:17:11.795+0900,42.00,S,0.00,0.17,2264,2904,1,15515468,yes
+2026-12-30T12:17:12.794+0900,43.00,S,0.00,1.00,2264,2904,1,15503612,yes
+2026-12-30T12:17:13.803+0900,44.01,S,0.00,1.64,2264,2904,1,15489396,yes
+2026-12-30T12:17:14.802+0900,45.01,S,0.00,0.33,2264,2904,1,15489436,yes
+2026-12-30T12:17:15.800+0900,46.00,S,0.00,0.50,2264,2904,1,15489004,yes
+2026-12-30T12:17:16.800+0900,47.00,S,0.00,1.00,2264,2904,1,15463340,yes
+2026-12-30T12:17:17.800+0900,48.00,S,0.00,0.17,2264,2904,1,15463104,yes
+2026-12-30T12:17:18.799+0900,49.00,S,0.00,0.17,2264,2904,1,15462348,yes
+2026-12-30T12:17:19.798+0900,50.00,S,0.00,1.00,2264,2904,1,15436660,yes
+2026-12-30T12:17:20.796+0900,51.00,S,0.00,0.50,2264,2904,1,15436660,yes
+2026-12-30T12:17:21.794+0900,52.00,S,0.00,0.17,2264,2904,1,15436408,yes
+2026-12-30T12:17:22.802+0900,53.01,S,0.00,1.16,2264,2904,1,15410476,yes
+2026-12-30T12:17:23.802+0900,54.01,S,0.00,0.67,2264,2904,1,15410236,yes
+2026-12-30T12:17:24.803+0900,55.01,S,0.00,0.33,2264,2904,1,15409984,yes
+2026-12-30T12:17:25.803+0900,56.01,S,0.00,1.00,2264,2904,1,15384292,yes
+2026-12-30T12:17:26.802+0900,57.01,S,0.00,0.33,2264,2904,1,15383788,yes
+2026-12-30T12:17:27.804+0900,58.01,S,0.00,0.33,2264,2904,1,15383296,yes
+2026-12-30T12:17:28.802+0900,59.01,S,0.00,0.83,2264,2904,1,15357844,yes
+2026-12-30T12:17:29.802+0900,60.01,S,0.00,0.33,2264,2904,1,15357604,yes
+2026-12-30T12:17:30.802+0900,61.01,S,0.00,0.33,2264,2904,1,15357112,yes
+2026-12-30T12:17:31.796+0900,62.00,S,0.00,1.01,2264,2904,1,15333212,yes
+2026-12-30T12:17:32.794+0900,63.00,S,0.00,0.33,2264,2904,1,15333212,yes
+2026-12-30T12:17:33.801+0900,64.00,S,0.00,0.33,2264,2904,1,15332984,yes
+2026-12-30T12:17:34.800+0900,65.00,S,0.00,0.83,2264,2904,1,15870600,yes
+2026-12-30T12:17:35.798+0900,66.00,S,0.00,0.33,2264,2904,1,15868868,yes
+2026-12-30T12:17:36.795+0900,67.00,S,0.00,0.17,2264,2904,1,15867900,yes
+2026-12-30T12:17:37.804+0900,68.01,S,0.00,0.33,2264,2904,1,15867660,yes
+2026-12-30T12:17:38.805+0900,69.01,S,0.00,0.50,2264,2904,1,15866904,yes
+2026-12-30T12:17:39.795+0900,70.00,S,0.00,0.34,2264,2904,1,15840456,yes
+2026-12-30T12:17:40.803+0900,71.01,S,0.00,0.33,2264,2904,1,15840204,yes
+2026-12-30T12:17:41.803+0900,72.01,S,0.00,0.50,2264,2904,1,15839700,yes
+2026-12-30T12:17:42.802+0900,73.01,S,0.00,0.17,2264,2904,1,15813012,yes
+2026-12-30T12:17:43.800+0900,74.00,S,0.00,0.67,2264,2904,1,15812028,yes
+2026-12-30T12:17:44.798+0900,75.00,S,0.00,0.50,2264,2904,1,15811528,yes
+2026-12-30T12:17:45.795+0900,76.00,S,0.00,0.17,2264,2904,1,15785080,yes
+2026-12-30T12:17:46.803+0900,77.01,S,0.00,0.33,2264,2904,1,15784336,yes
+2026-12-30T12:17:47.802+0900,78.01,S,0.00,0.33,2264,2904,1,15784096,yes
+2026-12-30T12:17:48.801+0900,79.00,S,0.00,1.00,2264,2904,1,15758152,yes
+2026-12-30T12:17:49.801+0900,80.00,S,0.00,0.17,2264,2904,1,15758152,yes
+2026-12-30T12:17:50.798+0900,81.00,S,0.00,0.17,2264,2904,1,15757648,yes
+2026-12-30T12:17:51.798+0900,82.00,S,0.00,1.16,2264,2904,1,15731716,yes
+2026-12-30T12:17:52.799+0900,83.00,S,0.00,0.33,2264,2904,1,15731224,yes
+2026-12-30T12:17:53.798+0900,84.00,S,0.00,0.50,2264,2904,1,15730972,yes
+2026-12-30T12:17:54.796+0900,85.00,S,0.00,1.17,2264,2904,1,15705040,yes
+2026-12-30T12:17:55.803+0900,86.01,S,0.00,0.17,2264,2904,1,15704792,yes
+2026-12-30T12:17:56.801+0900,87.00,S,0.00,0.33,2264,2904,1,15704300,yes
+2026-12-30T12:17:57.800+0900,88.00,S,0.00,1.17,2264,2904,1,15678116,yes
+2026-12-30T12:17:58.798+0900,89.00,S,0.00,0.33,2264,2904,1,15677624,yes
+2026-12-30T12:17:59.797+0900,90.00,S,0.00,0.17,2264,2904,1,15677372,yes
+2026-12-30T12:18:00.795+0900,91.00,S,0.00,1.00,2264,2904,1,15655884,yes
+2026-12-30T12:18:01.804+0900,92.01,S,0.00,0.33,2264,2904,1,15655392,yes
+2026-12-30T12:18:02.803+0900,93.01,S,0.00,0.17,2264,2904,1,15655972,yes
+2026-12-30T12:18:03.804+0900,94.01,S,0.00,1.16,2264,2904,1,15630080,yes
+2026-12-30T12:18:04.803+0900,95.01,S,0.00,0.50,2264,2904,1,15629368,yes
+2026-12-30T12:18:05.802+0900,96.01,S,0.00,0.33,2264,2904,1,15628904,yes
+2026-12-30T12:18:06.802+0900,97.01,S,0.00,1.00,2264,2904,1,15602484,yes
+2026-12-30T12:18:07.801+0900,98.00,S,0.00,0.17,2264,2904,1,15601980,yes
+2026-12-30T12:18:08.801+0900,99.00,S,0.00,0.33,2264,2904,1,15601488,yes
+2026-12-30T12:18:09.798+0900,100.00,S,0.00,1.17,2264,2904,1,15576048,yes
+2026-12-30T12:18:10.797+0900,101.00,S,0.00,0.17,2264,2904,1,15575796,yes
+2026-12-30T12:18:11.796+0900,102.00,S,0.00,0.33,2264,2904,1,15577872,yes
+2026-12-30T12:18:12.796+0900,103.00,S,0.00,0.50,2264,2904,1,15572436,yes
+2026-12-30T12:18:13.804+0900,104.01,S,0.00,0.83,2264,2904,1,15555980,yes
+2026-12-30T12:18:14.804+0900,105.01,S,0.00,0.50,2264,2904,1,15555236,yes
+2026-12-30T12:18:15.803+0900,106.01,S,0.00,0.17,2264,2904,1,15554536,yes
+2026-12-30T12:18:16.803+0900,107.01,S,0.00,1.00,2264,2904,1,15528548,yes
+2026-12-30T12:18:17.802+0900,108.01,S,0.00,0.33,2264,2904,1,15528048,yes
+2026-12-30T12:18:18.800+0900,109.00,S,0.00,0.33,2264,2904,1,15527032,yes
+2026-12-30T12:18:19.799+0900,110.00,S,0.00,1.16,2264,2904,1,15498008,yes
+2026-12-30T12:18:20.798+0900,111.00,S,0.00,0.17,2264,2904,1,15497756,yes
+2026-12-30T12:18:21.796+0900,112.00,S,0.00,0.33,2264,2904,1,15497264,yes
+2026-12-30T12:18:22.803+0900,113.01,S,0.00,0.99,2264,2904,1,15472168,yes
+2026-12-30T12:18:23.801+0900,114.00,S,0.00,0.17,2264,2904,1,15471792,yes
+2026-12-30T12:18:24.801+0900,115.00,S,0.00,0.67,2264,2904,1,15471300,yes
+2026-12-30T12:18:25.801+0900,116.00,S,0.00,1.00,2264,2904,1,15445608,yes
+2026-12-30T12:18:26.800+0900,117.00,S,0.00,0.17,2264,2904,1,15445356,yes
+2026-12-30T12:18:27.797+0900,118.00,S,0.00,0.33,2264,2904,1,15444600,yes
+2026-12-30T12:18:28.797+0900,119.00,S,0.00,1.33,2264,2904,1,15422988,yes
+2026-12-30T12:18:29.795+0900,120.00,S,0.00,0.33,2264,2904,1,15424016,yes
+2026-12-30T12:18:30.803+0900,121.01,S,0.00,0.33,2264,2904,1,15423516,yes
+2026-12-30T12:18:31.797+0900,122.00,S,0.00,1.01,2264,2904,1,15398144,yes
+2026-12-30T12:18:32.794+0900,123.00,S,0.00,0.34,2264,2904,1,15397400,yes
+2026-12-30T12:18:33.803+0900,124.01,S,0.00,0.33,2264,2904,1,15396916,yes
+2026-12-30T12:18:34.801+0900,125.00,S,0.00,1.67,2264,2904,1,15371916,yes
+2026-12-30T12:18:35.800+0900,126.00,S,0.00,0.33,2264,2904,1,15371680,yes
+2026-12-30T12:18:36.800+0900,127.00,S,0.00,0.33,2264,2904,1,15371256,yes
+2026-12-30T12:18:37.802+0900,128.01,S,0.00,1.00,2264,2904,1,15345564,yes
+2026-12-30T12:18:38.801+0900,129.00,S,0.00,0.50,2264,2904,1,15344576,yes
+2026-12-30T12:18:39.799+0900,130.00,S,0.00,0.17,2264,2904,1,15343840,yes
+2026-12-30T12:18:40.797+0900,131.00,S,0.00,1.17,2264,2904,1,15703848,yes
+2026-12-30T12:18:41.795+0900,132.00,S,0.00,0.33,2264,2904,1,15701884,yes
+2026-12-30T12:18:42.804+0900,133.01,S,0.00,0.17,2264,2904,1,15701632,yes
+2026-12-30T12:18:43.801+0900,134.00,S,0.00,0.33,2264,2904,1,15701632,yes
+2026-12-30T12:18:44.803+0900,135.01,S,0.00,0.33,2264,2904,1,15701380,yes
+2026-12-30T12:18:45.801+0900,136.00,S,0.00,1.16,2264,2904,1,15701380,yes
+2026-12-30T12:18:46.800+0900,137.00,S,0.00,0.17,2264,2904,1,15700372,yes
+2026-12-30T12:18:47.800+0900,138.00,S,0.00,0.50,2264,2904,1,15700132,yes
+2026-12-30T12:18:48.799+0900,139.00,S,0.00,0.17,2264,2904,1,15699880,yes
+2026-12-30T12:18:49.799+0900,140.00,S,0.00,0.50,2264,2904,1,15699628,yes
+2026-12-30T12:18:50.797+0900,141.00,S,0.00,0.33,2264,2904,1,15699628,yes
+2026-12-30T12:18:51.796+0900,142.00,S,0.00,0.50,2264,2904,1,15701716,yes
+2026-12-30T12:18:52.803+0900,143.01,S,0.00,0.33,2264,2904,1,15701464,yes
+2026-12-30T12:18:53.801+0900,144.00,S,0.00,0.33,2264,2904,1,15701468,yes
+2026-12-30T12:18:54.799+0900,145.00,S,0.00,0.17,2264,2904,1,15701216,yes
+2026-12-30T12:18:55.797+0900,146.00,S,0.00,0.83,2264,2904,1,15701220,yes
+2026-12-30T12:18:56.796+0900,147.00,S,0.00,0.50,2264,2904,1,15700968,yes
+2026-12-30T12:18:57.796+0900,148.00,S,0.00,0.17,2264,2904,1,15700476,yes
+2026-12-30T12:18:58.795+0900,149.00,S,0.00,0.17,2264,2904,1,15700476,yes
+2026-12-30T12:18:59.795+0900,150.00,S,0.00,0.50,2264,2904,1,15700224,yes
